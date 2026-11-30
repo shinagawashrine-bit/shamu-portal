@@ -17,7 +17,7 @@
   --bg: #f7f4f4; --card: #ffffff; --bg-2: #efe9ea; --line: #e2d8da;
   --text: #2a2224; --text-2: #5f5357; --text-3: #8e8185;
   --brand: #9c545b; --sat: #2f62b0; --brand-soft: #f3e3e5; --brand-ink: #ffffff;
-  --rokuji: #6b3a63; --rokuji-soft: #efe2ec;
+  --rokuji: #6b3a63; --rokuji-soft: #efe2ec; --shin: #0b7f8c; --shin-soft: #dcf1f3;
   --vet: #9c545b; --vet-soft: #f3e3e5;
   --mid: #9a6b12; --mid-soft: #f6ecd6;
   --new: #2f6f6a; --new-soft: #dcefec;
@@ -29,14 +29,14 @@
   --bg: #171314; --card: #211b1d; --bg-2: #2b2326; --line: #3a3034;
   --text: #f1e9eb; --text-2: #c7b9bd; --text-3: #94858a;
   --brand: #d38a92; --sat: #8fb0ea; --brand-soft: #3b2629; --brand-ink: #1b1214;
-  --rokuji: #d6a4cc; --rokuji-soft: #3a2537; --vet: #d38a92; --vet-soft: #3b2629;
+  --rokuji: #d6a4cc; --rokuji-soft: #3a2537; --shin: #6fd3dc; --shin-soft: #173a3d; --vet: #d38a92; --vet-soft: #3b2629;
   --mid: #e0b45a; --mid-soft: #3a2f1a; --new: #6cc1b8; --new-soft: #1c3533;
   --ok: #6cc58a; --ok-soft: #1d3324; --warn: #e6b04a; --warn-soft: #3a2e16; --ng: #ee8a8a; --ng-soft: #3d2121; color-scheme: dark } }
 :root[data-theme="dark"] {
   --bg: #171314; --card: #211b1d; --bg-2: #2b2326; --line: #3a3034;
   --text: #f1e9eb; --text-2: #c7b9bd; --text-3: #94858a;
   --brand: #d38a92; --sat: #8fb0ea; --brand-soft: #3b2629; --brand-ink: #1b1214;
-  --rokuji: #d6a4cc; --rokuji-soft: #3a2537; --vet: #d38a92; --vet-soft: #3b2629;
+  --rokuji: #d6a4cc; --rokuji-soft: #3a2537; --shin: #6fd3dc; --shin-soft: #173a3d; --vet: #d38a92; --vet-soft: #3b2629;
   --mid: #e0b45a; --mid-soft: #3a2f1a; --new: #6cc1b8; --new-soft: #1c3533;
   --ok: #6cc58a; --ok-soft: #1d3324; --warn: #e6b04a; --warn-soft: #3a2e16; --ng: #ee8a8a; --ng-soft: #3d2121; color-scheme: dark }
 body { background: var(--bg); color: var(--text); font-family: var(--f-body); font-size: 14px; line-height: 1.6 }
@@ -61,7 +61,7 @@ h2 { font-size: 16px; margin: 0 }
 .kpi .v { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums }
 .kpi .s { font-size: 12px; color: var(--text-2) }
 .badge { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 5px; font-size: 11px; font-weight: 700 }
-.r-rokuji { background: var(--rokuji-soft); color: var(--rokuji) } .r-vet { background: var(--vet-soft); color: var(--vet) }
+.r-rokuji { background: var(--rokuji-soft); color: var(--rokuji) } .r-shin { background: var(--shin-soft); color: var(--shin) } .r-vet { background: var(--vet-soft); color: var(--vet) }
 .r-mid { background: var(--mid-soft); color: var(--mid) } .r-new { background: var(--new-soft); color: var(--new) }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--text-2); align-items: center }
 .legend span { display: inline-flex; gap: 5px; align-items: center }
@@ -223,7 +223,7 @@ table.tl td.slot { cursor: pointer; padding: 3px 0 }
   .wrap, #view { padding: 0 !important; max-width: none !important; gap: 0 !important; display: block !important }
   #view > .card { border: 0 !important; padding: 0 !important; background: none !important }
   .sheetwrap { overflow: visible }
-  .sheet { --card: #fff; --text: #2a2224; --text-2: #5f5357; --text-3: #8e8185; --line: #d9cfd1; --bg-2: #efe9ea; --brand: #9c545b; --brand-soft: #f3e3e5; --new: #2f6f6a; --new-soft: #dcefec; --mid: #9a6b12; --mid-soft: #f6ecd6; --rokuji: #6b3a63; --rokuji-soft: #efe2ec; --vet: #9c545b; --vet-soft: #f3e3e5; --ng: #b23a3a; --ng-soft: #f8e0e0; --warn: #a86a00; --warn-soft: #fbefd6; --sat: #2f62b0;
+  .sheet { --card: #fff; --text: #2a2224; --text-2: #5f5357; --text-3: #8e8185; --line: #d9cfd1; --bg-2: #efe9ea; --brand: #9c545b; --brand-soft: #f3e3e5; --new: #2f6f6a; --new-soft: #dcefec; --mid: #9a6b12; --mid-soft: #f6ecd6; --rokuji: #6b3a63; --rokuji-soft: #efe2ec; --shin: #0b7f8c; --shin-soft: #dcf1f3; --vet: #9c545b; --vet-soft: #f3e3e5; --ng: #b23a3a; --ng-soft: #f8e0e0; --warn: #a86a00; --warn-soft: #fbefd6; --sat: #2f62b0;
     min-width: 0; width: 281mm; height: 194mm; aspect-ratio: auto; border: 0; border-radius: 0; padding: 0; box-shadow: none; background: #fff; color: var(--text); -webkit-print-color-adjust: exact; print-color-adjust: exact; break-inside: avoid }
   .sh-h .pm { border: 0; padding: 0 }
 }
@@ -254,7 +254,7 @@ table.tl td.slot { cursor: pointer; padding: 3px 0 }
 .hg th, .hg td { white-space: nowrap; font-size: 12px } .hg .hg-l { text-align: left } .hg .hg-c { color: var(--text-3) } .hg .hg-c.on { color: var(--text); background: var(--brand-soft) }
 .hg .hg-c.fin { box-shadow: inset 0 0 0 2px var(--brand) } .hg tr.hg-top > * { border-top: 2px solid var(--line) } .hg .hg-end { font-size: 12px }
 /* 配置表のPDF：テーマによらず白い紙の色、A4横の大きさで */
-.pdfsheet { --card: #fff; --text: #2a2224; --text-2: #5f5357; --text-3: #8e8185; --line: #d9cfd1; --bg-2: #efe9ea; --brand: #9c545b; --brand-soft: #f3e3e5; --new: #2f6f6a; --new-soft: #dcefec; --mid: #9a6b12; --mid-soft: #f6ecd6; --rokuji: #6b3a63; --rokuji-soft: #efe2ec; --vet: #9c545b; --vet-soft: #f3e3e5; --ng: #b23a3a; --ng-soft: #f8e0e0; --warn: #a86a00; --warn-soft: #fbefd6; --sat: #2f62b0;
+.pdfsheet { --card: #fff; --text: #2a2224; --text-2: #5f5357; --text-3: #8e8185; --line: #d9cfd1; --bg-2: #efe9ea; --brand: #9c545b; --brand-soft: #f3e3e5; --new: #2f6f6a; --new-soft: #dcefec; --mid: #9a6b12; --mid-soft: #f6ecd6; --rokuji: #6b3a63; --rokuji-soft: #efe2ec; --shin: #0b7f8c; --shin-soft: #dcf1f3; --vet: #9c545b; --vet-soft: #f3e3e5; --ng: #b23a3a; --ng-soft: #f8e0e0; --warn: #a86a00; --warn-soft: #fbefd6; --sat: #2f62b0;
   width: 1123px !important; height: 794px !important; min-width: 0 !important; aspect-ratio: auto !important; box-sizing: border-box; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding: 34px 38px 26px !important; background: #fff !important; color: var(--text) }
 .pdfsheet .sh-h .pm { border: 0; padding: 0; background: none }
 /* 配るシフト表：テーマによらず白い紙の色 */
@@ -662,6 +662,7 @@ window.sgHostUpdated = () => {
 /* ---- 経験・装束の判定 ---- */
 const RANKS = { rokuji: ['録事', '録', 'r-rokuji'], vet: ['ベテラン', 'ベ', 'r-vet'], mid: ['中堅', '中', 'r-mid'], new: ['新人', '新', 'r-new'] };
 const ORDER = ['rokuji', 'vet', 'mid', 'new'];
+const shinFirst = ms => ms.filter(m => m && m.asagi).concat(ms.filter(m => !(m && m.asagi)));   // 神職は録事より上（2026-11-30 本人）
 const years = m => Y - Number(m.first) + 1;
 const GRADES = [['1', '1年'], ['2', '2年'], ['3', '3年'], ['4', '4年'], ['院', '大学院'], ['grad', '卒業']];   // 学年（2026-11-11 本人：大学名と学年を表記）
 const gradeOf = m => m.grade || (m.school === 'grad' ? 'grad' : '');
@@ -675,7 +676,7 @@ function autoRank(m) { if (isRokuji(m)) return 'rokuji'; const n = years(m); ret
 const rankOf = m => isMan(m) ? 'mid' : m.rank && m.rank !== 'auto' ? m.rank : autoRank(m);   // 男性は組を作るときだけ中堅と同じ扱い
 const badge = r => `<span class="badge ${RANKS[r][2]}" title="${RANKS[r][0]}">${RANKS[r][1]}</span>`;
 // 人の印：録事は「録」、ほかは何年目かの数字（色は経験ごとのまま。2026-11-11 本人）
-const mbadge = m => { if (isMan(m)) return '<span class="badge r-mid" title="男性">男</span>'; const r = rankOf(m); return `<span class="badge ${RANKS[r][2]}" title="${RANKS[r][0]}・${years(m)}年目">${r === 'rokuji' ? '録' : years(m)}</span>`; };
+const mbadge = m => { if (isMan(m)) return '<span class="badge r-mid" title="男性">男</span>'; if (m.asagi) return `<span class="badge r-shin" title="神職・${years(m)}年目">神</span>`; const r = rankOf(m); return `<span class="badge ${RANKS[r][2]}" title="${RANKS[r][0]}・${years(m)}年目">${r === 'rokuji' ? '録' : years(m)}</span>`; };
 /* デモでは身長が未登録の人に仮の身長を入れて装束の番号まで作ってみる（2026-11-24 本人「デモだから」）。本番では使わない */
 const isDemoSG = () => typeof PROD === 'undefined' || !PROD;
 const kariH = m => { if (!m || Number(m.height) || !isDemoSG()) return 0; let h = 0; String(m.id).split('').forEach(c => h = (h * 31 + c.charCodeAt(0)) % 997); return (m.team === 'men' ? 165 : 150) + h % 16; };
@@ -1408,7 +1409,7 @@ function prepPdfHTML() { return `<div class="kj"><div class="kj-h"><span class="
 const PAGE_URL = MODE === 'host' ? location.href.split('#')[0] : 'https://claude.ai/artifact/Hh8PVyaZbNjfWQq2GG2iFQ';   // 神社くんの中ではこのページ（shogatsu.html）
 const IN_URL = PAGE_URL + '#nyuryoku';
 function vMembers() {
-  const rows = ORDER.flatMap(r => S.members.filter(m => rankOf(m) === r)).map(m => { const a = age(m); return `<tr><td>${mbadge(m)}</td><td><b>${esc(m.name)}</b>${m.rank !== 'auto' ? ' <span class="tag">手で変更</span>' : ''}</td><td class="n">${years(m)}年目</td><td class="n">${a == null ? '—' : a + '歳'}</td><td>${schoolLabel(m)}</td><td class="n">${m.height || '—'} cm</td><td class="n">${m.tabi ? Number(m.tabi).toFixed(1) : '—'}</td><td>${m.kigan ? (rankOf(m) === 'rokuji' ? '<span class="note">録事は授与所</span>' : '<span class="tag">祈願巫女</span>') : '—'}</td><td>${(m.friends || []).map(byId).filter(Boolean).map(f => esc(f.name)).join('、') || '—'}</td><td>${S.members.filter(x => x.id !== m.id && ngEither(m.id, x.id)).map(f => esc(f.name)).join('、') || '—'}</td><td>${S.sent && S.sent[m.id] ? `<span class="note">送信 ${sentLabel(S.sent[m.id])}</span>` : '<span class="tag ngt">未提出</span>'}</td><td><button class="btn" data-edit="${m.id}">編集</button></td></tr>`; }).join('');
+  const rows = shinFirst(ORDER.flatMap(r => S.members.filter(m => rankOf(m) === r))).map(m => { const a = age(m); return `<tr><td>${mbadge(m)}</td><td><b>${esc(m.name)}</b>${m.rank !== 'auto' ? ' <span class="tag">手で変更</span>' : ''}</td><td class="n">${years(m)}年目</td><td class="n">${a == null ? '—' : a + '歳'}</td><td>${schoolLabel(m)}</td><td class="n">${m.height || '—'} cm</td><td class="n">${m.tabi ? Number(m.tabi).toFixed(1) : '—'}</td><td>${m.kigan ? (rankOf(m) === 'rokuji' ? '<span class="note">録事は授与所</span>' : '<span class="tag">祈願巫女</span>') : '—'}</td><td>${(m.friends || []).map(byId).filter(Boolean).map(f => esc(f.name)).join('、') || '—'}</td><td>${S.members.filter(x => x.id !== m.id && ngEither(m.id, x.id)).map(f => esc(f.name)).join('、') || '—'}</td><td>${S.sent && S.sent[m.id] ? `<span class="note">送信 ${sentLabel(S.sent[m.id])}</span>` : '<span class="tag ngt">未提出</span>'}</td><td><button class="btn" data-edit="${m.id}">編集</button></td></tr>`; }).join('');
   return `
   <div class="card" style="display:grid;gap:12px">
     <div class="row"><h2>巫女（${S.members.length}人）</h2><span class="sp"></span><button class="btn pri" data-edit="">＋ 登録</button></div>
@@ -1537,7 +1538,7 @@ function delDay(k) {
 function shareSheetHTML() {   // A4横1枚に収める（巫女・男性・御朱印。2026-11-24 本人）
   const H = S.rules.haichi, PD0 = DAYS.filter(d => assigned(d.k).length || menAll().some(m => menJob(d.k, m.id))), PD = PD0.length ? PD0 : DAYS;
   const ws = S.members.filter(m => daysOf(m.id).length);
-  const ms = ORDER.flatMap(r => ws.filter(m => rankOf(m) === r));
+  const ms = shinFirst(ORDER.flatMap(r => ws.filter(m => rankOf(m) === r)));
   const men = menAll().filter(m => menDays(m.id));   // 御朱印は別に作るので載せない（2026-11-24 本人）
   const nRows = ms.length + men.length + (men.length ? 1 : 0) + 1;
   const rowH = Math.max(14, Math.min(30, Math.floor(555 / Math.max(1, nRows)))), fs = Math.min(14, rowH - 4), dot = Math.min(14, rowH - 5), mkH = Math.min(18, rowH - 3);
@@ -1805,7 +1806,7 @@ function vMenList() {   // 巫女の一覧と同じ列・同じ並び（2026-11-
   const M = menAll(), nm = ids => (ids || []).map(id => gById(id)).filter(Boolean).map(f => esc(f.name)).join('、') || '—';
   const rows = M.map(m => { const a = age(m); return `<tr><td>${mbadge(m)}</td><td><b>${esc(m.name)}</b></td><td class="n">${m.first ? years(m) + '年目' : '—'}</td><td class="n">${a == null ? '—' : a + '歳'}</td><td>${schoolLabel(m)}</td><td class="n">${m.height || '—'} cm</td><td class="n">${m.tabi ? Number(m.tabi).toFixed(1) : '—'}</td><td><span class="note">授与所</span></td><td>${nm(m.friends)}</td><td>${M.filter(x => x.id !== m.id && ((m.ng || []).includes(x.id) || (x.ng || []).includes(m.id))).map(f => esc(f.name)).join('、') || '—'}</td><td>${S.goSent && S.goSent[m.id] ? `<span class="note">送信 ${sentLabel(S.goSent[m.id])}</span>` : '<span class="tag ngt">未提出</span>'}</td><td><button class="btn" data-menedit="${m.id}">編集</button></td></tr>`; }).join('');
   return `<div class="card" style="display:grid;gap:12px" id="menlist">
-    <div class="row"><h2>男性（${M.length}人）</h2><span class="tag">全員 授与所</span><span class="sp"></span><button class="btn pri" data-menedit="">＋ 登録</button></div>
+    <div class="row"><h2>男性（${M.length}人）</h2><span class="sp"></span><button class="btn pri" data-menedit="">＋ 登録</button></div>
     <div class="scroll"><table class="t"><thead><tr><th></th><th>名前</th><th style="text-align:right">経験</th><th style="text-align:right">年齢</th><th>大学・学年</th><th style="text-align:right">身長</th><th style="text-align:right">足袋</th><th>祈願巫女</th><th>友達</th><th>NG</th><th>希望</th><th></th></tr></thead><tbody>${rows || '<tr><td colspan="12" class="kind">男性を登録してください</td></tr>'}</tbody></table></div>
     <div class="urlbox"><div class="urlbox-h">シフト登録URL（男性）</div>
       <div class="urlrow"><a class="url" id="gurl-men" href="${G_URLS.men}" target="_blank" rel="noopener">${G_URLS.men}</a><button type="button" class="btn" data-gcopy="men">コピー</button></div></div>
@@ -1971,7 +1972,7 @@ function mealPeople(k) {
   SHINSHOKU.forEach(n => out.push({ key: 's:' + n, name: n, grp: '神職', off: off.includes(n), tomari: tom.includes(n), family: tom.includes(n) }));
   tom.filter(n => !SHINSHOKU.includes(n)).forEach(n => out.push({ key: 't:' + n, name: n, grp: '台所', tomari: true, family: true }));   // 真奈美は台所（2026-11-11 本人）
   ((S.homeTemp || {})[k] || []).forEach(n => out.push({ key: 'x:' + n, name: n, grp: '臨時神職' }));   // ホームで出勤を登録した臨時職員は、神職の下に自動で（2026-11-11 本人）
-  ORDER.flatMap(r => assigned(k).map(byId).filter(m => m && rankOf(m) === r)).forEach(m => out.push({ key: 'm:' + m.id, name: m.name, grp: '巫女' }));
+  shinFirst(ORDER.flatMap(r => assigned(k).map(byId).filter(m => m && rankOf(m) === r))).forEach(m => out.push({ key: 'm:' + m.id, name: m.name, grp: '巫女' }));
   gAll(k).map(gById).filter(Boolean).forEach(m => out.push({ key: 'g:' + m.id, name: m.name, grp: '御朱印', canStay: true, tomari: !!stay[m.id] }));
   (mealOf(k).goEat || []).filter(id => !gAll(k).includes(id)).map(gById).filter(Boolean).forEach(m => out.push({ key: 'g:' + m.id, name: m.name, grp: '御朱印', eatOnly: true, canStay: true, tomari: !!stay[m.id] }));   // 仕事はないが食事だけする御朱印の人（1/1の藤村匠。徹夜のあと神社で寝て、起きて食べる。2026-11-24 本人。画面の足す欄は不要＝データで入れる）
   menIds(k, 'J').map(gById).forEach(m => out.push({ key: 'g:' + m.id, name: m.name, grp: '授与所（男性）' }));   // 泊まりは御朱印の人と宮司一家だけ
