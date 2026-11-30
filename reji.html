@@ -1607,7 +1607,7 @@ function monthView() {
     cells += `<div class="${cls}" data-act="pick" data-k="${k}">
       <div class="top"><span class="d-num">${d.getDate()}</span>${w && w.real ? `<span class="wx-mini" title="${WX_LABEL[w.kind]}">${WX_ICON[w.kind]}</span>` : ''}${L.leave ? offBadges(k) : '<span class="offs"></span>'}${dots && !names ? `<span class="dots in-top">${dots}</span>` : ''}${L.koyomi ? `<span class="rokuyo${ky.roku === '大安' ? ' taian' : ''}">${ky.roku}</span>` : ''}</div>
       ${names ? `<div class="row2"><span class="day-names">${hol ? `<span class="hol-name">${hol}</span>` : ''}${L.bunka ? ky.bunka.map(b => `<span class="bunka">${b}</span>`).join('') : ''}</span>${dots ? `<span class="dots">${dots}</span>` : ''}</div>` : ''}
-      ${s ? `<span class="season ${MODES[s.mode].cls}">${s.mode === 'off' ? '休（全員）' : s.label + '・' + MODES[s.mode].label}</span>` : ''}
+      ${s ? `<span class="season ${MODES[s.mode].cls}">${s.mode === 'off' ? '休（全員）' : s.label.replace('（平日）', '') + '・' + MODES[s.mode].label}</span>` : ''}
       <div class="lines">${cellLines(k)}</div>
     </div>`;
   }
@@ -3932,7 +3932,7 @@ async function afterLogin(r) {
 }
 
 /* ── 新しい版が出たら自動で読み直す（ホーム画面に追加した神社くんも、開き直したときに新しくなる） ── */
-const BUILD = '20261125112513';
+const BUILD = '20261130144318';
 const REJI_PAGE = true;   // レジ専用の入口（reji.html）のとき true。build.py が書き換える
 const pageStamp = Date.parse(document.lastModified) || Date.now();   // 開いている画面ファイルの日付
 async function checkUpdate() {
@@ -4761,7 +4761,7 @@ function vDiaryProd() {
   const cmp = S.ui.diaryCmp;
   const p1 = cmp === 'weekday' ? key(addDays(a.d, -364)) : key(new Date(a.d.getFullYear() - 1, a.d.getMonth(), a.d.getDate()));
   const p2 = cmp === 'weekday' ? key(addDays(a.d, -728)) : key(new Date(a.d.getFullYear() - 2, a.d.getMonth(), a.d.getDate()));
-  const kt = [a.ky.roku, a.ky.inu && '戌の日', a.ky.ichi && '一粒万倍日', a.ky.ten && '天赦日'].filter(Boolean).join('・');
+  const kt = [a.ky.roku, a.ky.inu && '戌の日', a.ky.ichi && '一粒万倍日', a.ky.ten && '天赦日'].filter(Boolean).join('<br>');
   const results = diaryQ ? Object.entries(S.diary).filter(([, v]) => v.text.includes(diaryQ)).concat(S.handovers.filter(h => h.text.includes(diaryQ)).map(h => [h.date, { text: '申し送り：' + h.text }])).sort((x, y) => x[0] < y[0] ? 1 : -1).slice(0, 30) : [];
   return `
   <div class="page-h"><h1>日報</h1></div>
