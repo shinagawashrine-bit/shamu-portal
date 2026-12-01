@@ -1831,6 +1831,7 @@ function addEventModal(k, type = 'visit') {
     </div>
     <div class="evsec" data-sec="sai" ${type !== 'sai' ? 'hidden' : ''}>
       <div class="field"><label>祭典・行事の名前</label><input class="input" id="sName" placeholder="例：○○祭"></div>
+      <div class="field"><label>区分</label>${rankSelect('sRank')}</div>
       <label class="row small" style="gap:6px;margin:-4px 0 12px"><input type="checkbox" id="sAllDay" style="width:18px;height:18px;accent-color:var(--brand)"> 終日（時間を決めずに一日中）</label>
       <div class="note">${ICON.info}<span>この日だけの祭典はここで追加します。毎月・毎年決まっている祭典（月次祭など）は「祭典の設定」で登録すると、自動でカレンダーに入ります。</span></div>
     </div>
@@ -2854,12 +2855,13 @@ function vSeasons() {
   <div class="grid2" style="align-items:start">
     <div class="card card-p">
       <div class="card-h"><h3>登録している祭典・行事</h3></div>
-      <ul class="mini-list">${S.rituals.filter(r => r.repeat !== 'once').sort((a, b) => (a.repeat === 'monthly' ? 0 : a.month * 100 + a.day) - (b.repeat === 'monthly' ? 0 : b.month * 100 + b.day)).map(r => `<li><div style="flex:1;min-width:0"><b>${esc(r.name)}</b><div class="small muted">${when(r)}・${r.allDay ? '終日' : `${r.start}〜${tstr(tmin(r.start) + r.dur)}`}</div></div><button class="btn sm ghost" data-act="editRitual" data-id="${r.id}">編集</button><button class="btn sm ghost" data-act="delRitual" data-id="${r.id}">削除</button></li>`).join('') || '<li class="muted">まだありません</li>'}</ul>
+      <ul class="mini-list">${S.rituals.filter(r => r.repeat !== 'once').sort((a, b) => (a.repeat === 'monthly' ? 0 : a.month * 100 + a.day) - (b.repeat === 'monthly' ? 0 : b.month * 100 + b.day)).map(r => `<li><div style="flex:1;min-width:0"><b>${esc(r.name)}</b>${r.rank ? ` <span class="tag gray">${esc(r.rank)}</span>` : ''}<div class="small muted">${when(r)}・${r.allDay ? '終日' : `${r.start}〜${tstr(tmin(r.start) + r.dur)}`}</div></div><button class="btn sm ghost" data-act="editRitual" data-id="${r.id}">編集</button><button class="btn sm ghost" data-act="delRitual" data-id="${r.id}">削除</button></li>`).join('') || '<li class="muted">まだありません</li>'}</ul>
       ${PROD ? '' : '<div class="small muted" style="margin-top:8px">月次祭（毎月1日11時・30分）は確認済み。ほかの祭典は後で設定します。</div>'}
     </div>
     <div class="card card-p">
       <div class="card-h"><h3>祭典を追加</h3></div>
       <div class="field"><label>名前</label><input class="input" id="rtName" placeholder="例：○○祭"></div>
+      <div class="field"><label>区分</label>${rankSelect('rtRank')}</div>
       <div class="field"><label>繰り返し</label><select class="input" id="rtRepeat" data-chg="rtRepeat"><option value="monthly">毎月（日付）</option><option value="yearly">毎年（日付）</option><option value="nth">毎年（第○曜日）</option><option value="near">毎年（○月○日に近い○曜日）</option></select></div>
       <div class="row" style="gap:8px;margin-bottom:12px">
         <select class="input rt-y" id="rtMonth" style="width:auto" hidden>${opt(12, i => `<option value="${i + 1}">${i + 1}月</option>`)}</select>
@@ -3287,7 +3289,7 @@ const ACT = {
       selDay = date; calCursor = new Date(parse(date).getFullYear(), parse(date).getMonth(), 1);
       save(); closeModal(); render(); return toast(`${t.name}さん ${md(parse(date))}の出勤を登録しました`);
     }
-    if (type === 'sai') { const name = val('sName'); if (!name) return toast('名前を入れてください'); const allDay = document.getElementById('sAllDay')?.checked; S.rituals.push({ id: 'rt' + Date.now(), name, repeat: 'once', date, start: allDay ? '00:00' : start, dur: allDay ? 0 : dur, allDay: !!allDay }); }
+    if (type === 'sai') { const name = val('sName'); if (!name) return toast('名前を入れてください'); const allDay = document.getElementById('sAllDay')?.checked; S.rituals.push({ id: 'rt' + Date.now(), name, rank: val('sRank') || '', repeat: 'once', date, start: allDay ? '00:00' : start, dur: allDay ? 0 : dur, allDay: !!allDay }); }
     selDay = date; calCursor = new Date(parse(date).getFullYear(), parse(date).getMonth(), 1);
     save(); closeModal(); render(); toast('予定を追加しました');
   },
@@ -3297,7 +3299,7 @@ const ACT = {
     let html = '', del = false;
     if (kind === 'visit') { const v = S.visits.find(x => x.id === id); html = `<p><b style="font-size:18px">${esc(v.who)}</b></p><p class="muted">${mdw(parse(v.date))} ${v.start}〜${tstr(tmin(v.start) + v.dur)}</p><p>用件：${esc(v.purpose || '—')}</p><p>対応：${v.host ? hostName(v.host) : '未定'}</p>`; del = true; }
     else if (kind === 'out') { const o = S.outings.find(x => x.id === id), t = outTimes(o); html = `<p><b style="font-size:18px">${outStaff(o).map(id => hostName(id) + 'さん').join('・')} → ${esc(o.place)}</b></p><p class="muted">${mdw(parse(o.date))}</p>${t.travel ? `<p>出発 <b>${tstr(t.depart)}</b>（移動${t.travel}分＋余裕${t.buffer}分）</p>` : ''}<p>先方 ${o.start}〜${tstr(t.end)}${t.direct ? '（17:00を過ぎるので直帰）' : ''}</p>${t.travel ? '' : '<p class="small muted">移動時間が入っていないので、出発時刻は出していません。</p>'}<p>用件：${esc(o.purpose || '—')}</p>`; del = true; }
-    else if (kind === 'sai') { const r = S.rituals.find(x => x.id === id); html = `<p><b style="font-size:18px">${esc(r.name)}</b></p><p class="muted">${ritualWhen(r)} ${r.allDay ? '終日' : r.start + '〜' + tstr(tmin(r.start) + r.dur)}</p>${r.repeat !== 'once' ? '<p class="small muted">繰り返しの祭典は「時期・祭典の設定」で変更します。</p>' : ''}`; del = r.repeat === 'once'; }
+    else if (kind === 'sai') { const r = S.rituals.find(x => x.id === id); html = `<p><b style="font-size:18px">${esc(r.name)}</b>${r.rank ? ` <span class="tag gray">${esc(r.rank)}</span>` : ''}</p><p class="muted">${ritualWhen(r)} ${r.allDay ? '終日' : r.start + '〜' + tstr(tmin(r.start) + r.dur)}</p>${r.repeat !== 'once' ? '<p class="small muted">繰り返しの祭典は「時期・祭典の設定」で変更します。</p>' : ''}`; del = r.repeat === 'once'; }
     else if (id.startsWith('grp|')) { const [, gk, gt] = id.split('|'); return kgGroupModal(gk, gt); }   // まとめた個人祈願
     else if ((S.res.find(x => x.id === id) || {}).manual) return kgDetailModal(S.res.find(x => x.id === id));   // 手で入れた祈願・外祭・結婚式
     else { const r = S.res.find(x => x.id === id); if (r.type === '外祭' || r.type === '企業・団体') return applicationForm(r); html = `<p><b style="font-size:18px">${esc(r.type)}${r.sub ? '（' + esc(r.sub) + '）' : ''}</b></p><p class="muted">${mdw(parse(r.date))} ${r.start}〜${tstr(tmin(r.start) + r.dur)}</p><p>${esc(r.name)}${r.people ? '・' + r.people + '名' : ''}${r.place ? '・' + esc(r.place) : ''}</p><p class="small muted">予約の変更は予約台帳（次の段階で作成）で行います。</p>`; }
@@ -3315,7 +3317,7 @@ const ACT = {
     if (!name) return toast('名前を入れてください');
     if (!allDay && !/^\d{1,2}:\d{2}$/.test(start)) return toast('時間は 10:00 の形で入れてください');
     const repeat = val('rtRepeat');
-    S.rituals.push({ id: 'rt' + Date.now(), name, repeat, month: repeat !== 'monthly' ? +val('rtMonth') : undefined, day: +val('rtDay'), nth: repeat === 'near' ? +val('rtShift') : +val('rtNth'), wd: +val('rtWd'), start: allDay ? '00:00' : start, dur: allDay ? 0 : +val('rtDur'), allDay });
+    S.rituals.push({ id: 'rt' + Date.now(), name, rank: val('rtRank') || '', repeat, month: repeat !== 'monthly' ? +val('rtMonth') : undefined, day: +val('rtDay'), nth: repeat === 'near' ? +val('rtShift') : +val('rtNth'), wd: +val('rtWd'), start: allDay ? '00:00' : start, dur: allDay ? 0 : +val('rtDur'), allDay });
     save(); render(); toast(`${name}を登録しました`);
   },
   /* 登録済みの祭典の名前・時刻を直す（2026-11-12 本人。日付・繰り返しを変えるときは削除して追加し直す） */
@@ -3326,6 +3328,7 @@ const ACT = {
     modal(`<div class="modal-h"><h3>祭典の編集</h3><span class="sp"></span><button class="icon-btn" data-act="closeModal">${ICON.x}</button></div>
     <div class="modal-b">
       <div class="field"><label>名前</label><input class="input" id="reName" value="${esc(r.name)}"></div>
+      <div class="field"><label>区分</label>${rankSelect('reRank', r.rank || '')}</div>
       <div class="small muted" style="margin:-4px 0 12px">${ritualWhen(r)}（日付・繰り返しを変えるときは、削除して追加し直してください）</div>
       <label class="row small" style="gap:6px;margin-bottom:12px"><input type="checkbox" id="reAllDay" data-chg="reAllDay" ${r.allDay ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--brand)"> 終日（時間を決めずに一日中）</label>
       <div class="row re-time" style="gap:8px;${r.allDay ? 'display:none' : ''}"><div class="field" style="margin:0"><label>開始</label><input class="input num" id="reStart" value="${r.allDay ? '11:00' : esc(r.start)}" style="width:90px"></div><div class="field" style="margin:0"><label>長さ</label><select class="input" id="reDur" style="width:auto">${durs.map(([m, l]) => `<option value="${m}" ${(r.allDay ? 30 : +r.dur) === m ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div>
@@ -3337,7 +3340,7 @@ const ACT = {
     const name = val('reName').trim(), allDay = document.getElementById('reAllDay').checked, start = val('reStart').trim();
     if (!name) return toast('名前を入れてください');
     if (!allDay && !/^\d{1,2}:\d{2}$/.test(start)) return toast('時間は 11:00 の形で入れてください');
-    r.name = name; r.allDay = allDay; r.start = allDay ? '00:00' : start.padStart(5, '0'); r.dur = allDay ? 0 : +val('reDur');
+    r.name = name; r.rank = val('reRank') || ''; r.allDay = allDay; r.start = allDay ? '00:00' : start.padStart(5, '0'); r.dur = allDay ? 0 : +val('reDur');
     save(); closeModal(); render(); toast(`${name}を${allDay ? '終日' : r.start + '〜' + tstr(tmin(r.start) + r.dur)}にしました`);
   },
   delRitual(el) { askConfirm('この祭典を削除しますか？', () => { S.rituals = S.rituals.filter(r => r.id !== el.dataset.id); save(); render(); }); },
@@ -3694,7 +3697,8 @@ function boot() {
    ========================================================= */
 const DEVICE_KEY = 'shamu-device', TOKEN_KEY = 'shamu-token', UI_KEY = 'shamu-ui', PENDING_KEY = 'shamu-pending', CACHE_KEY = 'shamu-cache';
 /* 前回読み込んだデータを端末に残す（次に開いたとき、すぐ画面を出すため。ログアウトで消す） */
-function keepCache(r) { try { localStorage.setItem(CACHE_KEY, JSON.stringify({ me: r.me, data: r.data, at: Date.now() })); } catch (e) { } }
+function keepCache(r) { try { localStorage.setItem(CACHE_KEY, JSON.stringify({ me: r.me, data: r.data, dt: P.deviceType, at: Date.now() })); } catch (e) { } }
+const pendKey = () => PENDING_KEY + '|' + ((P.me && P.me.id) || '');   // 送れなかった変更の控えは職員ごと（共有端末で次にログインした人の名前で送らない。2026-11-30）
 const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const lsSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { } };
 let P = { device: lsGet(DEVICE_KEY), token: lsGet(TOKEN_KEY), deviceType: null, people: null, me: null, last: null, busy: false, pending: null, lastInput: Date.now(), screen: 'loading', msg: '', newPinStep: 0, newPin: '' };
@@ -3738,7 +3742,7 @@ function fromServer(d, me) {
   // 個人祈願の予約（手で入れたもの）。カレンダー・日報の件数は S.res から数えるので、同じ形にして入れる
   const KT = { kigan: '個人祈祷', gaisai: '外祭', wedding: '結婚式' };   // 祈願・外祭・結婚式
   st.res = (d.kigan || []).map(r => { const kind = KT[r.kind] ? r.kind : 'kigan'; return { id: r.id, date: r.date, start: tm(r.start), dur: num(r.dur) || (kind === 'kigan' ? 30 : 60), type: KT[kind], kind, sub: r.wish || '', name: r.name || '', name2: r.name2 || '', memo: r.memo || '', by: r.by || '', at: num(r.at) || 0, manual: true }; });
-  st.rituals = (d.rituals || []).map(r => ({ id: r.id, name: r.name, repeat: r.repeat, day: num(r.day), month: num(r.month), nth: num(r.nth), wd: num(r.wd), date: r.repeat === 'monthly' ? undefined : r.date || undefined, skip: r.repeat === 'monthly' ? String(r.date || '').split(',').filter(Boolean).map(Number) : undefined, start: tm(r.start) || '00:00', dur: num(r.dur) || 0, allDay: yes(r.allDay) }));
+  st.rituals = (d.rituals || []).map(r => ({ id: r.id, name: r.name, rank: RITUAL_RANKS.includes(r.rank) ? r.rank : '', repeat: r.repeat, day: num(r.day), month: num(r.month), nth: num(r.nth), wd: num(r.wd), date: r.repeat === 'monthly' ? undefined : r.date || undefined, skip: r.repeat === 'monthly' ? String(r.date || '').split(',').filter(Boolean).map(Number) : undefined, start: tm(r.start) || '00:00', dur: num(r.dur) || 0, allDay: yes(r.allDay) }));
   st.seasons = {}; (d.seasons || []).forEach(r => st.seasons[r.id] = r.type);
   (d.weather || []).forEach(([t, code, tmax, tmin, prec, cloud]) => { if (!WX[t]) WX[t] = { code, tmax, tmin, prec, cloud, real: true }; });   // 受け口に記録した天気
   const reads = {}; (d.reads || []).forEach(r => { (reads[r.post] = reads[r.post] || {})[r.user] = num(r.at); });
@@ -3787,7 +3791,7 @@ function toRows(st) {
   R.tempWork = st.tempWork.map(w => ({ id: w.id, staff: w.staff, date: w.date }));
   R.visits = st.visits.map(v => ({ id: v.id, date: v.date, start: v.start, dur: v.dur, who: v.who, purpose: v.purpose || '', host: v.host || '' }));
   R.outings = st.outings.map(o => ({ id: o.id, date: o.date, start: o.start, dur: o.dur, staff: o.staff, staffs: o.staffs || [o.staff], place: o.place, purpose: o.purpose || '', travel: o.travel || 0, buffer: o.buffer ?? 15 }));
-  R.rituals = st.rituals.map(r => ({ id: r.id, name: r.name, repeat: r.repeat, day: r.day ?? '', month: r.month ?? '', nth: r.nth ?? '', wd: r.wd ?? '', date: r.repeat === 'monthly' ? (r.skip || []).join(',') : r.date || '', start: r.start, dur: r.dur, allDay: !!r.allDay }));
+  R.rituals = st.rituals.map(r => ({ id: r.id, name: r.name, rank: r.rank || '', repeat: r.repeat, day: r.day ?? '', month: r.month ?? '', nth: r.nth ?? '', wd: r.wd ?? '', date: r.repeat === 'monthly' ? (r.skip || []).join(',') : r.date || '', start: r.start, dur: r.dur, allDay: !!r.allDay }));
   R.seasons = Object.entries(st.seasons).map(([id, type]) => ({ id, type }));
   R.board = st.board.map(p => ({ id: p.id, title: p.title, body: p.body, by: p.by, at: p.at, target: Array.isArray(p.target) ? p.target : boardTargets(p) }));
   R.reads = []; st.board.forEach(p => Object.entries(p.reads || {}).forEach(([u, at]) => R.reads.push({ id: p.id + '|' + u, post: p.id, user: u, at })));
@@ -3843,13 +3847,13 @@ async function flush() {
       if (r.full && r.full.length) { await refresh(true); modal(`<div class="modal-h"><h3>予約が入りませんでした</h3></div><div class="modal-b"><p style="font-size:17px">ほかの端末から先に予約が入り、その時間は満員（または停止）になっていました。<br>お手数ですが、時間を選び直してください。</p></div><div class="modal-f"><span class="sp"></span><button class="btn pri kg-btn" data-act="closeModal">わかりました</button></div>`); }
       else if (r.denied && r.denied.length) { toast('権限のない変更があったため、一部は保存されませんでした'); await refresh(true); }
     }
-    lsSet(PENDING_KEY, null);
+    lsSet(pendKey(), null);
   } catch (e) {
     P.last = prev;
     if (e.code === 'session') return expired(e.message);
     // 送れなかった変更は端末に残し、つながったら自動で送り直す（画面を閉じても、次に開いたときに送る）
-    const keep = {}; (JSON.parse(lsGet(PENDING_KEY) || '[]')).concat(changes).forEach(c => keep[c.c + ':' + (c.row && c.row.id || c.id)] = c);
-    lsSet(PENDING_KEY, JSON.stringify(Object.values(keep)));
+    const keep = {}; (JSON.parse(lsGet(pendKey()) || '[]')).concat(changes).forEach(c => keep[c.c + ':' + (c.row && c.row.id || c.id)] = c);
+    lsSet(pendKey(), JSON.stringify(Object.values(keep)));
     if (!P.offlineToast) { P.offlineToast = true; toast('通信が切れています。つながったら自動で保存します'); }
     clearTimeout(syncTimer); syncTimer = setTimeout(flush, 20000);
     return;
@@ -3858,9 +3862,14 @@ async function flush() {
 }
 /* 前に送れなかった変更があれば、先に送る */
 async function sendPending() {
-  const pending = JSON.parse(lsGet(PENDING_KEY) || '[]'); if (!pending.length) return true;
-  try { for (let i = 0; i < pending.length; i += 150) await api('sync', { changes: pending.slice(i, i + 150) }); lsSet(PENDING_KEY, null); return true; }
+  const pending = JSON.parse(lsGet(pendKey()) || '[]'); if (!pending.length) return true;
+  let full = [];
+  try { for (let i = 0; i < pending.length; i += 150) { const r = await api('sync', { changes: pending.slice(i, i + 150) }); full = full.concat(r.full || []); } lsSet(pendKey(), null); }
   catch (e) { return false; }
+  // 通信が切れている間に満員・停止になって入らなかった予約は、日時と名前を出して知らせる（控えは消えるので、ここで書き留めてもらう）
+  const lost = pending.filter(c => c.c === 'kigan' && c.row && full.includes(String(c.row.id))).map(c => c.row);
+  if (lost.length) setTimeout(() => modal(`<div class="modal-h"><h3>予約が入りませんでした</h3></div><div class="modal-b"><p style="font-size:17px">通信が切れている間に入れた予約のうち、次の予約は満員（または停止）のため入りませんでした。時間を選び直してください。</p><ul style="font-size:17px;margin-top:8px">${lost.map(r => `<li>${esc(mdw(parse(r.date)))} ${esc(r.start || '')}　${esc(r.name || '')}${r.name ? ' 様' : ''}</li>`).join('')}</ul></div><div class="modal-f"><span class="sp"></span><button class="btn pri kg-btn" data-act="closeModal">わかりました</button></div>`), 300);
+  return true;
 }
 async function refresh(force) {
   if (!P.token || P.busy) return;
@@ -3871,8 +3880,9 @@ async function refresh(force) {
   if (!force && (document.getElementById('modalBg') || document.getElementById('warekiPicker') || editing || dirty || Date.now() - P.lastInput < 4000 || document.visibilityState !== 'visible')) return;
   const tok = P.token;   // 読み直しの途中でログアウト・期限切れになったら、後から届いた応答は捨てる（2026-11-12 Codex指摘）
   try {
-    const r = await api('data');
+    const r = await api('data', { active: Date.now() - P.lastInput < 120000 });   // 人が2分以内に触っていないときは active:false（共有端末の15分を延ばさない）
     if (!P.token || P.token !== tok) return;
+    if (r.device) P.deviceType = r.device.type;
     P.me = r.me; const ui = S && S.ui; S = fromServer(r.data, r.me); if (ui) S.ui = ui; P.last = snap(S); keepCache(r);
     if (!document.getElementById('modalBg')) render();
   } catch (e) { if (e.code === 'session' && P.token === tok) expired(e.message); }
@@ -3928,14 +3938,14 @@ async function loadPeople() {
 async function afterLogin(r) {
   P.token = r.token || P.token; lsSet(TOKEN_KEY, P.token); P.me = r.me; if (r.device) P.deviceType = r.device.type;
   if (r.me.mustChange) { P.screen = 'newpin'; P.newPinStep = 0; loginPin = ''; P.msg = '最初のログインです。自分だけの暗証番号に変えてください'; S = S || { ui: loadUi() }; S.session = null; render(); return; }
-  if (lsGet(PENDING_KEY) && await sendPending()) { try { r = Object.assign(r, await api('data')); } catch (e) { } }   // 前回送れなかった入力を先に送る
+  if (lsGet(pendKey()) && await sendPending()) { try { r = Object.assign(r, await api('data')); } catch (e) { } }   // 前回送れなかった入力を先に送る
   S = fromServer(r.data, r.me); P.last = snap(S); P.msg = ''; P.screen = 'app'; keepCache(r);
   if (S.session.role === 'staff' && (!location.hash || location.hash === '#/')) location.hash = '#/home';
   render();
 }
 
 /* ── 新しい版が出たら自動で読み直す（ホーム画面に追加した神社くんも、開き直したときに新しくなる） ── */
-const BUILD = '20261130163628';
+const BUILD = '20261201184300';
 const REJI_PAGE = false;   // レジ専用の入口（reji.html）のとき true。build.py が書き換える
 const pageStamp = Date.parse(document.lastModified) || Date.now();   // 開いている画面ファイルの日付
 async function checkUpdate() {
@@ -3965,13 +3975,15 @@ async function bootProd() {
   if (P.token) {
     // 前回のデータがあれば、まずそれで画面を出し、裏で最新を読み込んで差し替える（開いたときに待たない）
     let c = null; try { c = JSON.parse(lsGet(CACHE_KEY) || 'null'); } catch (e) { }
-    if (c && c.data && c.me && !c.me.mustChange) {
+    if (c && c.data && c.me && !c.me.mustChange && c.dt === 'personal') {   // 共有端末は、ログインと端末の種類をサーバーで確かめてから出す（2026-11-30）
+      P.deviceType = c.dt;
       P.me = c.me; S = fromServer(c.data, c.me); P.last = snap(S); P.screen = 'app';
       if (S.session.role === 'staff' && (!location.hash || location.hash === '#/')) location.hash = '#/home';
       render();
       try {
         await sendPending();
         const r = await api('data');
+        if (r.device) P.deviceType = r.device.type;
         if (diff(P.last, snap(S)).length) { flush(); return; }   // 待っている間に入力した分は先に保存する
         P.me = r.me; const ui = S.ui; S = fromServer(r.data, r.me); S.ui = ui; P.last = snap(S); keepCache(r);
         if (!document.getElementById('modalBg') && !diaryDirty()) render();
@@ -5224,7 +5236,8 @@ function vAnalyticsProd() {
   const peak = rows => { const tot = rows.reduce((n, r) => n + r.v, 0), p = rows.reduce((a, r) => r.v > a.v ? r : a, rows[0]); return `<b style="color:var(--text)">${p.t}</b>（${pc(p.v, tot)}）`; };
   const dow = [1, 2, 3, 4, 5, 6, 0].map(i => ({ t: `${WD[i]}曜日`, l: WD[i], red: i === 0, v: byKey('dow', 7)[i] })), hr = byKey('hour', 24).map((v, h) => ({ t: `${h}時台`, l: h % 3 ? '' : `${h}時`, v }));
   const hrTot = hr.reduce((n, r) => n + r.v, 0), band = (a, b) => hr.slice(a, b).reduce((n, r) => n + r.v, 0);
-  const bands = [['朝', '6〜12時', 6, 12], ['昼', '12〜18時', 12, 18], ['夜', '18〜24時', 18, 24], ['深夜', '0〜6時', 0, 6]].map(([l, t, a, b]) => `<span class="an-band"><b>${l}</b><span class="muted">${t}</span><b class="num">${pc(band(a, b), hrTot)}</b></span>`).join('');
+  // 営業時間（9〜17時。2026-12-01 本人）で分ける。時間外に見ている割合がわかる
+  const bands = [['開く前', '6〜9時', 6, 9], ['営業時間', '9〜17時', 9, 17], ['閉まったあと', '17〜24時', 17, 24], ['深夜', '0〜6時', 0, 6]].map(([l, t, a, b]) => `<span class="an-band"><b>${l}</b><span class="muted">${t}</span><b class="num">${pc(band(a, b), hrTot)}</b></span>`).join('');
   const dhCard = `<div class="card card-p an-wide"><div class="card-h"><h3>曜日・時間帯（${PL}）</h3></div>${dow.some(r => r.v) ? `<div class="an-dh"><div><div class="small muted" style="margin:0 0 10px">曜日：多いのは${peak(dow)}</div>${bars(dow, true)}</div><div><div class="small muted" style="margin:0 0 10px">時間帯：多いのは${peak(hr)}</div>${bars(hr)}<div class="an-bands">${bands}</div></div></div>` : `<div class="empty small">${isY ? 'この期間' : 'この月'}の記録はありません</div>`}</div>`;
   const later = t => `<div class="small muted" style="margin-top:10px">${t}</div>`;
   // 行動した数：HP側でボタンの計測が入ると、イベントとして自動で取り込まれる
@@ -5495,7 +5508,7 @@ if (PROD) {
    - 見られるのは宮司・職員・臨時職員（2026-11-12 本人）。助勤のログインには出さない
    ========================================================= */
 const SG_PAGE = PROD ? 'shogatsu.html' : 'shogatsu-demo.html';
-const SG_VER = 'a41bb025ed';   // 正月の画面の版（build.py が中身から作る）。URLに付けて、古い画面がブラウザに残らないようにする（2026-11-15）
+const SG_VER = '61570f138c';   // 正月の画面の版（build.py が中身から作る）。URLに付けて、古い画面がブラウザに残らないようにする（2026-11-15）
 const sgFrame = () => document.getElementById('sgFrame');
 const SG_BOOK = { tok: undefined, d: null, p: null, cbs: [] };   // 正月の団体予約の読み込み（ログインごと）
 window.SG_HOST = {

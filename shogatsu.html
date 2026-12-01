@@ -1568,6 +1568,28 @@ function shareSheetHTML() {   // A4横1枚に収める（巫女・男性・御�
     <div class="ss-f"><span><span class="on" style="--dot:14px"></span>奉仕</span>${anyLate ? `<span><span class="late" style="--dot:14px"></span>遅番（${hm(toMin(H.osobanFrom || '10:00'))}〜${hm(toMin(H.shigotoTo || '19:00'))}）</span>` : ''}${men.some(m => PD.some(d => menJob(d.k, m.id) === 'T')) ? `<span>${mk('徹')}徹夜 3:00〜9:00</span>` : ''}<span>大晦日の夜は ${KINDS[0][2]}</span><span class="sp"></span><span>${wafuToday()} 作成</span></div>
   </div>`;
 }
+/* 御朱印・台所に配るシフト表（巫女と同じA4横。名前と奉仕する日だけ。2026-11-30 本人） */
+function teamSheetHTML(t) {
+  const on = (d, id) => t === 'kitchen' ? kOf(d.k).includes(id) : gAll(d.k).includes(id);
+  const ms = gTeam(t).filter(m => DAYS.some(d => on(d, m.id)));
+  const PD0 = DAYS.filter(d => ms.some(m => on(d, m.id))), PD = PD0.length ? PD0 : DAYS;
+  const rowH = Math.max(14, Math.min(30, Math.floor(555 / Math.max(1, ms.length + 1)))), fs = Math.min(14, rowH - 4), dot = Math.min(14, rowH - 5);
+  const col = d => d.kind === 'eve' || d.kind === 'sanga' || d.hol || d.wd === 0 ? '#b23a3a' : d.wd === 6 ? '#2f62b0' : '#2a2224';
+  const cell = (d, m) => on(d, m.id) ? '<span class="on"></span>' : '';
+  const lastDay = m => { const x = PD.filter(d => on(d, m.id)).pop(); return x ? (/\//.test(x.label) ? `${Number(x.label.split('/')[1])}日` : x.label) : ''; };
+  const rows = ms.map((m, i) => `<tr style="height:${rowH}px;${i % 2 ? 'background:#faf6f6' : ''}"><td class="nm">${esc(m.name)}</td>${PD.map(d => `<td>${cell(d, m)}</td>`).join('')}<td class="cnt">${PD.filter(d => on(d, m.id)).length}</td><td class="lastd">${lastDay(m)}</td></tr>`).join('');
+  const head = PD.map(d => `<th style="color:${col(d)}">${d.label}<small>${d.kind === 'eve' ? '夜' : d.sub}</small></th>`).join('');
+  const total = PD.map(d => `<td class="cnt">${ms.filter(m => on(d, m.id)).length}</td>`).join('');
+  const last = PD[PD.length - 1], first = PD[0];
+  const from = first.kind === 'eve' ? `${wareki(Y - 1)}12月31日（夜）` : `${wareki(Y)}${first.label.replace('/', '月')}日（${first.sub}）`;
+  const to = last.kind === 'eve' ? '' : ` 〜 ${wareki(Y)}${last.label.replace('/', '月')}日（${last.sub}）`;
+  return `<div class="ss" style="--dot:${dot}px">
+    <div class="ss-top"><div><div class="ss-t">${wareki(Y)} 正月シフト表（${TEAMS[t]}）</div><div class="ss-p">${from}${to}</div></div><div class="ss-s">品川神社</div></div>
+    <table class="ss-g" style="font-size:${fs}px"><thead><tr><th class="nm">名前</th>${head}<th class="cnt">日数</th><th class="lastd">最終奉仕日</th></tr></thead>
+      <tbody>${rows}<tr class="ss-sum" style="height:${rowH}px"><td class="nm">人数</td>${total}<td></td><td></td></tr></tbody></table>
+    <div class="ss-f"><span><span class="on" style="--dot:14px"></span>奉仕</span>${PD.some(d => d.kind === 'eve') ? `<span>大晦日の夜は ${KINDS[0][2]}</span>` : ''}<span class="sp"></span><span>${wafuToday()} 作成</span></div>
+  </div>`;
+}
 const loadScript = src => new Promise((ok, ng) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const t = document.createElement('script'); t.src = src; t.onload = ok; t.onerror = ng; document.head.appendChild(t); });
 async function pdfLibs() {
   await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
@@ -1596,8 +1618,9 @@ async function savePdf(pages, filename, btn, msg, portrait) {
     msg.textContent = e && e.code === 'declined' ? '保存をやめました。' : e && e.code === 'rate_limited' ? '少し待ってからもう一度押してください。' : 'PDFを作れませんでした。もう一度押してください。';
   } finally { host.remove(); btn.disabled = false; }
 }
-function makePdf(btn, msg) {
-  return savePdf([() => { const t = document.createElement('div'); t.innerHTML = shareSheetHTML(); return t.firstElementChild; }], `正月シフト表_${wareki(Y)}.pdf`, btn, msg);
+function makePdf(btn, msg, team) {
+  const html = team ? teamSheetHTML(team) : shareSheetHTML();
+  return savePdf([() => { const t = document.createElement('div'); t.innerHTML = html; return t.firstElementChild; }], `正月シフト表_${team ? TEAMS[team] + '_' : ''}${wareki(Y)}.pdf`, btn, msg);
 }
 /* 配置表：画面の表をそのまま写し、色はいつも白い紙の色で */
 function sheetNode() { const sh = document.querySelector('#view .sheet').cloneNode(true); sh.classList.add('pdfsheet'); return sh; }
@@ -1622,15 +1645,15 @@ function haichiDlg() {
   document.getElementById('cancel').onclick = close;
   document.getElementById('hpdfgo').onclick = e => haichiPdf(document.querySelector('input[name=hrange]:checked').value === 'all', e.currentTarget, document.getElementById('hpdfmsg'));
 }
-function pdfDlg() {
-  document.getElementById('dlg').innerHTML = `<div class="overlay"><div class="dlg pdfdlg"><h2>配るシフト表</h2>
+function pdfDlg(team) {
+  document.getElementById('dlg').innerHTML = `<div class="overlay"><div class="dlg pdfdlg"><h2>配るシフト表${team ? `（${TEAMS[team]}）` : ''}</h2>
     <div class="note">名前と奉仕する日だけを載せます。A4横のPDFになります。</div>
-    <div class="ss-prev" id="ssprev">${shareSheetHTML()}</div>
+    <div class="ss-prev" id="ssprev">${team ? teamSheetHTML(team) : shareSheetHTML()}</div>
     <div class="row"><span class="note" id="pdfmsg"></span><span class="sp"></span><button type="button" class="btn" id="cancel">閉じる</button><button type="button" class="btn pri" id="pdfgo">PDFで保存</button></div></div></div>`;
   const pv = document.getElementById('ssprev'), sh = pv.firstElementChild, fit = () => { const k = pv.clientWidth / 1123; sh.style.transform = `scale(${k})`; pv.style.height = `${794 * k}px`; };
   fit(); window.addEventListener('resize', fit, { once: true });
   document.getElementById('cancel').onclick = close;
-  document.getElementById('pdfgo').onclick = e => makePdf(e.currentTarget, document.getElementById('pdfmsg'));
+  document.getElementById('pdfgo').onclick = e => makePdf(e.currentTarget, document.getElementById('pdfmsg'), team);
 }
 const close = () => { document.getElementById('dlg').innerHTML = ''; if (sgPending) setTimeout(window.sgHostUpdated, 0); };
 
@@ -1872,14 +1895,14 @@ function vGoshuin() {
   const kRows = K.map(m => `<tr><td class="name"><b>${esc(m.name)}</b> <span class="kind">${gDaysOf(m.id)}日</span><br>${gSub(m)}</td>${KD.map(d => `<td class="c" tabindex="0" data-kcell="${d.k}" data-id="${m.id}" title="${esc(m.name)} ${dayName(d)}">${gMark(m.id, d.k, kOf(d.k).includes(m.id))}</td>`).join('')}</tr>`).join('');
   const list = t => gTeam(t).map(m => `<li><button class="linkish" data-gedit="${m.id}">${esc(m.name)}</button>${m.note ? `<span class="kind">${esc(m.note)}</span>` : ''}<span class="sp"></span><button class="btn" style="white-space:nowrap" data-gedit="${m.id}">編集</button></li>`).join('') || '<li class="kind">まだいません</li>';
   return `<div class="card" style="display:grid;gap:12px">
-    <div class="row"><h2>御朱印のシフト</h2><span class="sp"></span><button class="btn pri" id="gmk">${gSure ? 'もう一度押すと作り直します（手で直した分は消えます）' : 'シフトを作る'}</button></div>
+    <div class="row"><h2>御朱印のシフト</h2><span class="sp"></span><button class="btn" data-tpdf="goshuin">PDFにする</button><button class="btn pri" id="gmk">${gSure ? 'もう一度押すと作り直します（手で直した分は消えます）' : 'シフトを作る'}</button></div>
     <div class="legend"><span><span class="m as" style="width:22px;height:18px;display:inline-flex;align-items:center;justify-content:center;border-radius:4px">朱</span>御朱印</span><span><span class="m ok">○</span>可</span><span><span class="m ng">×</span>不可</span><span><span class="m no">・</span>未</span></div>
     <div class="scroll"><table class="g"><thead><tr><th class="name">名前</th>${gHead(DAYS)}</tr></thead><tbody>
       <tr><td class="name"><b>必要人数</b></td>${needRow}</tr>
       <tr><td class="name"><b>割り当て</b></td>${gotRow}</tr>${gRows || `<tr><td class="name kind" colspan="${DAYS.length + 1}">御朱印の人を登録してください</td></tr>`}</tbody></table></div>
   </div>
   <div class="card" style="display:grid;gap:12px">
-    <div class="row"><h2>台所担当のシフト</h2></div>
+    <div class="row"><h2>台所担当のシフト</h2><span class="sp"></span><button class="btn" data-tpdf="kitchen">PDFにする</button></div>
     <div class="legend"><span><span class="m as" style="width:22px;height:18px;display:inline-flex;align-items:center;justify-content:center;border-radius:4px">台</span>台所</span><span><span class="m ok">○</span>可</span><span><span class="m ng">×</span>不可</span><span><span class="m no">・</span>未</span></div>
     <div class="scroll"><table class="g"><thead><tr><th class="name">名前</th>${gHead(KD)}</tr></thead><tbody>
       <tr><td class="name"><b>人数</b></td>${kWho}</tr>${kRows || `<tr><td class="name kind" colspan="${KD.length + 1}">台所の人を登録してください</td></tr>`}</tbody></table></div>
@@ -2204,6 +2227,7 @@ document.addEventListener('click', e => {
   const mk = e.target.closest('#mk'); if (mk) { const has = Object.values(S.assign).some(a => a.length); if (has && !mkSure) { mkSure = true; render(); return; } mkSure = false; draft(); save(); render(); return; }
   if (e.target.closest('#addday')) { addDayDlg(); return; }
   if (e.target.closest('#pdf')) { pdfDlg(); return; }
+  if (e.target.closest('[data-tpdf]')) { pdfDlg(e.target.closest('[data-tpdf]').dataset.tpdf); return; }
   const cp = e.target.closest('#incopy, [data-gcopy]'); if (cp) { const gt = cp.dataset.gcopy, url = gt ? G_URLS[gt] : IN_URL, box = document.getElementById(gt ? 'gurl-' + gt : 'inurl'); const done = t => { cp.textContent = t; setTimeout(() => cp.textContent = 'コピー', 1500); };
     try { navigator.clipboard.writeText(url).then(() => done('コピーしました'), () => { getSelection().selectAllChildren(box); done('選びました'); }); } catch (er) { getSelection().selectAllChildren(box); done('選びました'); } return; }
   if (e.target.closest('#hpdf')) { haichiDlg(); return; }
