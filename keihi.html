@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>経費</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+</head>
+<body>
+<style>
+/* 神社くんの色と文字（src/head.html）をそのまま使う。1列・スマホ優先、詳細は下から出る画面 */
+:root{
+  --text:#1d1d1f; --text-2:#6e6e73; --text-3:#86868b;
+  --bg:#ffffff; --bg-2:#f5f5f7; --card:#ffffff; --fill:#f2f2f4;
+  --line:#d2d2d7; --hair:#e8e8ed;
+  --brand:#9c545b; --brand-h:#87464d; --brand-soft:#f6ecec; --brand-ink:#ffffff;
+  --blue:#2f6fd0; --blue-soft:#e9f0fb;
+  --green:#2e8b57; --green-soft:#e6f4ec;
+  --gold:#b8860b; --gold-soft:#fbf3dc;
+  --warn:#c26b00; --warn-soft:#fff3e0;
+  --red:#d70015; --red-soft:#fdecee;
+  --paper:#fffdf8; --ink:#222;
+  --shadow:0 4px 24px rgba(0,0,0,.06); --shadow-2:0 12px 40px rgba(0,0,0,.18);
+  --nav:rgba(251,251,253,.86);
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --text:#f5f5f7; --text-2:#a1a1a6; --text-3:#86868b;
+    --bg:#000; --bg-2:#101012; --card:#1c1c1e; --fill:#2c2c2e;
+    --line:#3a3a3c; --hair:#2c2c2e;
+    --brand:#c9797f; --brand-h:#d99095; --brand-soft:#3a2426; --brand-ink:#1c1c1e;
+    --blue:#6ea0ec; --blue-soft:#1d2a3d; --green:#5cc08a; --green-soft:#1a2f24;
+    --gold:#e0b44c; --gold-soft:#3a3018; --warn:#ffb54d; --warn-soft:#3a2a12;
+    --red:#ff6961; --red-soft:#3b1a1c; --paper:#f4f1ea; --ink:#222;
+    --shadow:0 4px 24px rgba(0,0,0,.5); --shadow-2:0 12px 40px rgba(0,0,0,.6);
+    --nav:rgba(22,22,23,.86);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+    --text:#f5f5f7; --text-2:#a1a1a6; --text-3:#86868b;
+    --bg:#000; --bg-2:#101012; --card:#1c1c1e; --fill:#2c2c2e;
+    --line:#3a3a3c; --hair:#2c2c2e;
+    --brand:#c9797f; --brand-h:#d99095; --brand-soft:#3a2426; --brand-ink:#1c1c1e;
+    --blue:#6ea0ec; --blue-soft:#1d2a3d; --green:#5cc08a; --green-soft:#1a2f24;
+    --gold:#e0b44c; --gold-soft:#3a3018; --warn:#ffb54d; --warn-soft:#3a2a12;
+    --red:#ff6961; --red-soft:#3b1a1c; --paper:#f4f1ea; --ink:#222;
+    --shadow:0 4px 24px rgba(0,0,0,.5); --shadow-2:0 12px 40px rgba(0,0,0,.6);
+    --nav:rgba(22,22,23,.86);
+    color-scheme: dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg-2);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--nav)}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+
+/* 上の帯 */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--nav);backdrop-filter:saturate(1.8) blur(18px);-webkit-backdrop-filter:saturate(1.8) blur(18px);border-bottom:1px solid var(--hair)}
+.top-in{max-width:760px;margin:0 auto;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.mark{width:32px;height:32px;border-radius:9px;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px;flex:none}
+.ttl{display:flex;flex-direction:column;line-height:1.2;margin-right:auto}
+.ttl b{font-size:16px}
+.ttl span{font-size:11px;color:var(--text-2)}
+.who{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-2)}
+.demo-tag{font-size:11px;font-weight:600;color:var(--gold);background:var(--gold-soft);border-radius:6px;padding:2px 7px}
+.seg{display:inline-flex;background:var(--fill);border-radius:10px;padding:2px;gap:2px}
+.seg button{border:0;background:transparent;border-radius:8px;padding:5px 11px;font-size:13px;color:var(--text-2)}
+#howSeg{display:flex}
+#howSeg button{flex:1;padding:7px 0;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--text);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+
+.tabs{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;gap:4px;padding-block:0 8px}
+.tabs button{border:0;background:transparent;padding:6px 12px;border-radius:999px;font-size:14px;color:var(--text-2)}
+.tabs button[aria-pressed="true"]{background:var(--brand-soft);color:var(--brand);font-weight:600}
+.badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:999px;background:var(--brand);color:var(--brand-ink);font-size:11px;line-height:18px;text-align:center;font-weight:700}
+
+main{max-width:760px;margin:0 auto;padding-block:16px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+
+.btn{border:1px solid var(--line);border-radius:12px;padding:11px 18px;font-weight:600;font-size:15px;background:var(--card);color:var(--text)}
+.btn.pri,.btn.danger{border-color:transparent}
+.btn.line{background:var(--card);color:var(--brand);border-color:var(--brand)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.danger.solid{background:var(--red);color:#fff}
+.btn.ghost{border-color:transparent}
+.btn.pri{background:var(--brand);color:var(--brand-ink)}
+.btn.pri:disabled{opacity:.35;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--brand);padding-inline:8px}
+.btn.danger{background:var(--red-soft);color:var(--red)}
+.btn.sm{padding:7px 12px;font-size:13px;border-radius:10px}
+.btn.wide{width:100%}
+.new{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;border-radius:14px;border:0;background:var(--brand);color:var(--brand-ink);font-size:16px;font-weight:700;box-shadow:var(--shadow)}
+
+.card{background:var(--card);border-radius:16px;box-shadow:var(--shadow)}
+.notice{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--green-soft);border-radius:14px;flex-wrap:wrap}
+.notice b{font-size:15px}
+.notice .sub{font-size:12px;color:var(--text-2)}
+.notice .grow{flex:1;min-width:0}
+.notice .rdet{flex-basis:100%}
+
+.month{font-size:13px;font-weight:600;color:var(--text-2);margin:4px 4px 6px}
+.list{background:var(--card);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.row{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;border:0;background:transparent;padding:12px 14px;border-top:1px solid var(--hair)}
+.row:first-child{border-top:0}
+.row:hover{background:var(--fill)}
+.thumb{width:44px;height:52px;border-radius:6px;object-fit:cover;object-position:top;background:var(--fill);border:1px solid var(--hair)}
+.row .mid{min-width:0}
+.row.off{opacity:.45}
+.row .l1{display:flex;gap:8px;align-items:baseline;min-width:0}
+.row .dt{flex:none;font-weight:600}
+.row .shop{font-weight:600;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;line-height:1.35}
+.row .l2{font-size:12px;color:var(--text-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;line-height:1.4;margin-top:2px}
+@media (max-width:420px){.row{gap:10px;padding:11px 12px}.row .shop,.row .dt{font-size:14px}}
+.row .right{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.amt{font-weight:600;font-variant-numeric:tabular-nums}
+.no{font-size:11px;color:var(--text-3);font-variant-numeric:tabular-nums}
+.pill{font-size:11px;font-weight:600;border-radius:6px;padding:1px 7px;white-space:nowrap}
+.p-wait{background:var(--blue-soft);color:var(--blue)}
+.p-back{background:var(--warn-soft);color:var(--warn)}
+.p-ok{background:var(--green-soft);color:var(--green)}
+.p-cancel{background:var(--fill);color:var(--text-3)}
+.p-refund{background:var(--gold-soft);color:var(--gold)}
+.empty{padding:28px 16px;text-align:center;color:var(--text-3);font-size:14px}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:var(--card);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)}
+.stats.three{grid-template-columns:repeat(3,1fr)}
+.stat.tile{border:2px solid transparent;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.stat.tile[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft)}
+.stat.tile[aria-pressed="true"] span{color:var(--brand);font-weight:600}
+.wk-dialog{width:min(400px,calc(100vw - 24px));padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);margin:auto}
+.wk-dialog::backdrop{background:rgba(0,0,0,.35)}
+.wk-nav,.wk-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wk-foot{justify-content:flex-end}
+.wk-opts{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:12px 0;text-align:center;font-size:12px;color:var(--text-2)}
+.wk-opts.months{grid-template-columns:repeat(4,minmax(0,1fr))}
+.wk-opts .btn{min-width:0;padding:6px 0;min-height:32px}
+.wk-opts .btn:not(.pri){color:var(--text)}
+.ymbtn{background:none;border:0;padding:4px 6px;font:inherit;color:inherit;cursor:pointer}
+.month .ymbtn{font-size:13px;font-weight:600;color:var(--text-2)}
+.datebtn{flex:1;text-align:left;font-weight:400;font-size:16px;padding:9px 11px;border-radius:10px;background:var(--bg)}
+.ympick{display:flex;align-items:center;justify-content:center;gap:16px}
+.ympick b{font-size:17px;min-width:8em;text-align:center}
+.ympick .btn{font-size:18px;padding:4px 14px}
+.ymsum{display:flex;justify-content:center;gap:20px;font-size:13px;color:var(--text-2)}
+.ymsum b{color:var(--text);font-size:15px}
+.stat span{display:block;font-size:12px;color:var(--text-2)}
+.stat b{font-size:20px;font-variant-numeric:tabular-nums}
+.stat small{font-size:12px;color:var(--text-2);margin-left:4px}
+
+/* 下から出る画面 */
+.sheet-wrap{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.38);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg-2);width:100%;max-width:620px;max-height:94vh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;box-shadow:var(--shadow-2)}
+@media (min-width:700px){.sheet-wrap{align-items:center}.sheet{border-radius:20px;max-height:90vh}}
+.sh-head{display:flex;align-items:center;gap:8px;padding:14px 16px 10px;border-bottom:1px solid var(--hair)}
+.sh-head b{font-size:17px;margin-right:auto}
+.sh-body{overflow-y:auto;padding:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+.sh-foot{padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--hair);display:flex;gap:10px;background:var(--bg-2);border-radius:0 0 20px 20px}
+.sh-foot{flex-wrap:wrap}
+.sh-foot .btn{flex:1}
+.why-row{flex-basis:100%;display:flex;align-items:center;gap:10px}
+.why-row label{font-size:13px;color:var(--text-2);flex:none}
+.why-row input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:9px 11px;font-size:16px}
+.x{border:0;background:var(--fill);width:30px;height:30px;border-radius:50%;font-size:16px;line-height:30px;color:var(--text-2)}
+
+.sec{background:var(--card);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.sec h3{margin:0;font-size:13px;color:var(--text-2);font-weight:600;display:flex;align-items:center;gap:8px}
+.photos{display:flex;gap:10px;overflow-x:auto;padding-bottom:2px}
+.ph{position:relative;flex:none}
+.ph img{width:96px;height:124px;object-fit:cover;object-position:top;border-radius:8px;border:1px solid var(--hair);display:block;background:#fff}
+.ph button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:var(--text);color:var(--bg);font-size:12px;line-height:22px;padding:0}
+.addph{flex:none;width:96px;height:124px;border-radius:8px;border:1.5px dashed var(--line);background:transparent;color:var(--text-2);font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.addph b{font-size:22px;font-weight:400;line-height:1;margin-bottom:2px}
+.addph span{line-height:1.3}
+.pickmenu{width:min(360px,calc(100vw - 32px));padding:10px;border:0;border-radius:16px;background:var(--card);color:var(--text);margin:auto auto 16px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.pickmenu::backdrop{background:rgba(0,0,0,.35)}
+.pickmenu .pm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pickmenu .pm button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 4px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);font-size:14px;font-weight:600}
+.pickmenu .pm svg{width:26px;height:26px;color:var(--brand)}
+.pickmenu .pmx{width:100%;margin-top:8px}
+.pick{display:flex;gap:8px;flex-wrap:wrap}
+.fld{display:grid;grid-template-columns:86px 1fr;gap:10px;align-items:center}
+.fld label{font-size:13px;color:var(--text-2)}
+.req{display:inline-block;margin-left:6px;padding:0 5px;border:1px solid var(--red);border-radius:4px;color:var(--red);font-size:10px;font-weight:600;line-height:16px;vertical-align:1px}
+.sec h3 .req{margin-left:0}
+.fld input,.fld textarea{width:100%;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:9px 11px;font-size:16px}
+.fld textarea{resize:vertical;min-height:44px}
+.yen{position:relative}
+.yen input{padding-left:26px;font-variant-numeric:tabular-nums}
+.yen::before{content:"¥";position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text-2)}
+.read{font-size:11px;color:var(--blue);background:var(--blue-soft);border-radius:5px;padding:1px 6px;font-weight:600}
+.fix{font-size:11px;color:var(--warn);background:var(--warn-soft);border-radius:5px;padding:1px 6px;font-weight:600}
+.reading{display:flex;align-items:center;gap:10px;color:var(--text-2);font-size:14px}
+.spin{width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 13px;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink);font-weight:600}
+.chip.big{flex:1 1 auto;min-width:0;text-align:center;border-radius:12px;padding:12px 8px;white-space:nowrap;font-size:14px}
+.chips:has(.chip.big){flex-wrap:nowrap;gap:6px}
+@media (max-width:360px){.chip.big{font-size:12.5px;padding:11px 4px;letter-spacing:-.02em}.chips:has(.chip.big){gap:4px}}
+.change{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.change div{border-radius:12px;padding:10px 12px;background:var(--fill)}
+.change span{display:block;font-size:12px;color:var(--text-2)}
+.change b{font-size:20px;font-variant-numeric:tabular-nums}
+.change .bill{background:var(--green-soft)}
+.change .coin{background:var(--gold-soft)}
+.warnline{font-size:13px;color:var(--red)}
+.ta{width:100%;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:9px 11px;font-size:16px;resize:vertical}
+.cashbox{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:10px 12px}
+.fld2.cash{grid-column:1;grid-row:2 / 4}
+.fld2.bill{grid-column:2;grid-row:2}
+.fld2.coin{grid-column:2;grid-row:3}
+.cb-h{font-size:12px;font-weight:600;color:var(--text-2);padding:0!important;background:none!important}
+.cashbox input{text-align:right}
+.fld2.cash .yen{flex:1;display:flex}
+.fld2.cash input{height:100%;font-size:20px;font-weight:600}
+.cashbox{gap:6px 10px}
+.fld2.bill,.fld2.coin{flex-direction:row;align-items:center;gap:8px}
+.fld2.cash{flex-direction:row;align-items:stretch;gap:8px}
+.fld2.cash label{flex:none;width:2.2em;align-self:center}
+.fld2.bill label,.fld2.coin label{flex:none;width:2.2em}
+.fld2.bill .yen,.fld2.coin .yen{flex:1;min-width:0}
+.fld2.bill input,.fld2.coin input{padding-block:6px}
+.change.cv{gap:6px 10px}
+.change.cv>div{padding:6px 12px}
+.change.cv .bill,.change.cv .coin{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.change.cv .bill span,.change.cv .coin span{display:inline}
+.change.cv .bill b,.change.cv .coin b{font-size:16px}
+.change.cv .cv-cash b{font-size:20px}
+.cb-col{display:flex;flex-direction:column;gap:10px;min-width:0}
+.fld2{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fld2 label{font-size:12px;color:var(--text-2)}
+.fld2 input{width:100%;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:9px 11px;font-size:16px}
+.fld2.bill input{background:var(--green-soft);border-color:transparent}
+.fld2.coin input{background:var(--gold-soft);border-color:transparent}
+.change.cv{grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto}
+.change.cv .cv-cash{grid-column:1;grid-row:2 / 4;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:8px}
+.change.cv .cv-cash span{display:inline}
+.change.cv .cv-cash b{font-size:20px}
+.change.cv .bill{grid-column:2;grid-row:2}
+.change.cv .coin{grid-column:2;grid-row:3}
+.fld2 .yen input{padding-left:26px}
+.read,.fix{white-space:nowrap}
+@media (max-width:360px){.fld{grid-template-columns:70px 1fr;gap:8px}.datebtn{white-space:nowrap;font-size:15px;padding-inline:9px}.read,.fix{font-size:10px;padding:1px 4px}}
+.quick{display:flex;gap:6px;flex-wrap:wrap}
+.done{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 8px;text-align:center}
+.done span{font-size:13px;color:var(--text-2)}
+.done .big{font-size:44px;font-weight:700;letter-spacing:.04em;font-variant-numeric:tabular-nums;color:var(--brand)}
+.kv{display:grid;grid-template-columns:72px 1fr;gap:6px 10px;font-size:14px}
+.kv dt{color:var(--text-2);font-size:13px}
+.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.alert{border-radius:12px;padding:10px 12px;font-size:14px}
+.alert.back{background:var(--warn-soft);color:var(--warn)}
+.alert.cancel{background:var(--fill);color:var(--text-2)}
+.hist{font-size:12px;color:var(--text-2);display:flex;flex-direction:column;gap:4px}
+.inline{display:flex;gap:8px}
+.inline input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:9px 11px;font-size:16px}
+.viewer{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;padding:24px}
+.viewer img{max-height:100%;max-width:100%;border-radius:6px;background:#fff}
+.bigph{width:100%;max-height:360px;object-fit:contain;background:var(--fill);border-radius:10px;cursor:zoom-in}
+.refund{display:flex;align-items:center;gap:12px;padding:14px;border-top:1px solid var(--hair);flex-wrap:wrap}
+.refund:first-child{border-top:0}
+.refund .grow{flex:1;min-width:0}
+.refund .nm{font-weight:600}
+.refund .sub{font-size:12px;color:var(--text-2)}
+.catlist{display:flex;flex-direction:column;gap:8px}
+.catrow{display:flex;align-items:center;gap:6px}
+.catrow input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px;font-size:16px;color:var(--text)}
+.catrow .cnt{font-size:12px;color:var(--text-2);min-width:2.6em;text-align:right}
+.catrow .btn.sm{padding:7px 10px}
+.catrow .grip{flex:none;display:flex;align-items:center;justify-content:center;width:32px;height:38px;color:var(--text-3,var(--text-2));cursor:grab;touch-action:none}
+.catrow.drag{opacity:.85;background:var(--card);box-shadow:0 4px 14px rgba(0,0,0,.15);border-radius:10px;position:relative;z-index:1}
+.catrow.drag .grip{cursor:grabbing}
+.catrow.add{margin-top:6px;padding-top:12px;border-top:1px solid var(--hair)}
+.refund .rdet{flex-basis:100%;border:1px solid var(--hair)}
+.foot{display:flex;justify-content:center}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;z-index:40;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
+.hidefile{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+/* 神社くんに埋め込んだとき（2026-12-02）：上の帯の名前は神社くん側に出るので消す。本番は見本の人の切り替えも消す */
+body.embed .top .mark, body.embed .top .ttl{display:none}
+body.embed .top-in{padding-block:6px}
+body.prod .top-in{display:none}
+body.prod .tabs{padding-top:8px}
+body.embed::before{display:none}
+body.embed .top{top:0}
+.busy{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.08);display:grid;place-items:center}
+.busy span{background:var(--card);border-radius:12px;padding:10px 16px;box-shadow:var(--shadow-2);font-size:14px;display:flex;gap:8px;align-items:center}
+</style>
+
+<header class="top">
+  <div class="top-in">
+    <div class="mark">神</div>
+    <div class="ttl"><b>経費</b><span>神社くん</span></div>
+    <div class="who"><span class="demo-tag">見本</span>
+      <div class="seg" id="whoSeg" role="group" aria-label="使う人"></div>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs" hidden></nav>
+</header>
+<main id="main"></main>
+<div id="layer"></div>
+<input type="file" id="camIn" class="hidefile rin" accept="image/*" capture="environment">
+<input type="file" id="picIn" class="hidefile rin" accept="image/*" multiple>
+<input type="file" id="fileIn" class="hidefile rin" accept="image/*,application/pdf" multiple>
+
+<script>
+(function(){
+'use strict';
+/* ---------- 保存先（2026-12-02 神社くんに結合）----------
+   host＋本番：神社くんの受け口（支出台帳）に保存。職員には自分の分だけ届く
+   それ以外  ：見本（この端末にだけ保存。見本の人を切り替えられる） */
+const HOST = (()=>{ try{ return window.parent!==window && window.parent.KH_HOST ? window.parent.KH_HOST : null; }catch(e){ return null; } })();
+const PROD = !!(HOST && HOST.prod);
+if(HOST){ document.body.classList.add('embed'); if(PROD) document.body.classList.add('prod'); try{ const th=HOST.theme(); if(th) document.documentElement.setAttribute('data-theme',th); }catch(e){} }
+/* ---------- 設定（本番は設定の表） ---------- */
+let PEOPLE = [ {id:'katsushi',name:'勝史'}, {id:'suzuki',name:'鈴木'}, {id:'imai',name:'今井'} ];   // 並びは 宮司・勝史・鈴木・今井（宮司は精算しない）
+let APPROVER = 'katsushi';
+const CATS = ['祭事','本殿','社務所','境内','台所','例大祭','正月','接待等','その他'];   // 分類（勝史が承認時に選ぶ。本番は設定の表）
+const PAYS = [ {id:'cash',name:'社務所の現金'}, {id:'card',name:'クレジットカード'}, {id:'tate',name:'立替'} ];
+const BILL_LINE = 1000;   // これ以上は札で返す
+const KEY = 'shamu-keihi-demo-v6';
+const pname = id => (PEOPLE.find(p=>p.id===id)||{name:id}).name;
+const payName = id => (PAYS.find(p=>p.id===id)||{name:id}).name;
+const yen = n => (n==null||n==='')?'—':'¥'+Number(n).toLocaleString('ja-JP');
+const pad = (n,l=2)=>String(n).padStart(l,'0');
+const today = new Date();
+const iso = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const daysAgo = n => { const d=new Date(today); d.setDate(d.getDate()-n); return d; };
+const ymOf = s => s.slice(2,4)+s.slice(5,7);
+const bym = i => ymOf(i.date||i.at);
+const byDate = (a,b)=>(b.date||b.at).localeCompare(a.date||a.at)||b.no.localeCompare(a.no);
+const JY = new Intl.DateTimeFormat('ja-JP-u-ca-japanese',{era:'long',year:'numeric'});
+const wYear = (y,m=12) => JY.format(new Date(y,m-1,1));
+const ymLabel = ym => { const y=2000+Number(ym.slice(0,2)), m=Number(ym.slice(2)); return wYear(y,m)+m+'月'; };
+const wDate = s => { if(!s) return ''; const [y,m,d]=s.split('-').map(Number); return wYear(y,m)+m+'月'+d+'日'; };
+const WDN=['日','月','火','水','木','金','土'];
+const sy = y => wYear(y).replace(/^[^\d元]+/,'');
+/* 和暦の年月・日付を選ぶ（神社くんと同じ形） */
+function pickWareki({month,value,allow,onPick,label}){
+  document.getElementById('wkPick')?.remove();
+  const dlg=document.createElement('dialog'); dlg.id='wkPick'; dlg.className='wk-dialog'; dlg.setAttribute('aria-label',label||'');
+  const now=new Date(); let cy, cm;
+  if(month){ cy=value?2000+Number(value.slice(0,2)):now.getFullYear(); }
+  else { const v=value||iso(now); cy=Number(v.slice(0,4)); cm=Number(v.slice(5,7)); }
+  const show=()=>{
+    let opts;
+    if(month){
+      opts=Array.from({length:12},(_,i)=>{ const v=String(cy).slice(2)+pad(i+1); return `<button type="button" class="btn sm${v===value?' pri':''}" data-v="${v}" ${allow(v)?'':'disabled'}>${i+1}月</button>`; }).join('');
+    } else {
+      const first=new Date(cy,cm-1,1).getDay(), last=new Date(cy,cm,0).getDate();
+      opts=WDN.map(w=>`<span>${w}</span>`).join('')+'<span></span>'.repeat(first)
+        +Array.from({length:last},(_,i)=>{ const v=cy+'-'+pad(cm)+'-'+pad(i+1); return `<button type="button" class="btn sm${v===value?' pri':''}" data-v="${v}" ${allow(v)?'':'disabled'}>${i+1}</button>`; }).join('');
+    }
+    dlg.innerHTML=`<div class="wk-nav"><button type="button" class="btn sm" data-s="-1">${month?sy(cy-1):(cm===1?12:cm-1)+'月'}</button><strong>${month?wYear(cy):wYear(cy,cm)+cm+'月'}</strong><button type="button" class="btn sm" data-s="1">${month?sy(cy+1):(cm===12?1:cm+1)+'月'}</button></div>
+      <div class="wk-opts${month?' months':''}">${opts}</div>
+      <div class="wk-foot"><button type="button" class="btn sm" data-x>閉じる</button></div>`;
+  };
+  dlg.addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    if(b.dataset.s){ const n=Number(b.dataset.s); if(month) cy+=n; else { cm+=n; if(cm<1){cm=12;cy--;} if(cm>12){cm=1;cy++;} } show(); return; }
+    if(b.hasAttribute('data-x')){ dlg.close(); return; }
+    if(b.dataset.v){ dlg.close(); onPick(b.dataset.v); }
+  });
+  dlg.addEventListener('close',()=>dlg.remove());
+  show(); document.body.appendChild(dlg); dlg.showModal();
+}
+const md = s => s ? (Number(s.slice(5,7))+'/'+Number(s.slice(8,10))) : '—';
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const autoCh = c => ({bill:Math.floor(c/BILL_LINE)*BILL_LINE, coin:c%BILL_LINE});
+const change = it => { if(it.pay!=='cash'||!it.given||it.total==null) return null; const c=it.given-it.total; if(c<0) return {neg:true,c}; const a=autoCh(c); const bill=it.bill!=null?it.bill:a.bill, coin=it.coin!=null?it.coin:a.coin; return {bill,coin,c,diff:bill+coin-c}; };
+const cashView = (given,ch,st='') => `<div class="change cv"${st?` style="${st}"`:''}><div class="cb-h" style="grid-column:1;grid-row:1">預かり金額</div><div class="cb-h" style="grid-column:2;grid-row:1">お釣り</div><div class="cv-cash"><span>現金</span><b>${yen(given)}</b></div><div class="bill"><span>札</span><b>${yen(ch.bill)}</b></div><div class="coin"><span>小銭</span><b>${yen(ch.coin)}</b></div></div>`;
+const cashMsg = ch => !ch ? '' : ch.neg ? '<div class="warnline">現金が金額より少ない</div>' : ch.diff ? `<div class="warnline">お釣り ${yen(ch.c)} と合わない（差 ${yen(Math.abs(ch.diff))}）</div>` : '';
+
+/* ---------- 見本のレシート（絵） ---------- */
+function receipt(spec){
+  const W=420, lh=26;
+  const lines = spec.lines;
+  const H = 70 + lines.length*lh + 40;
+  const c=document.createElement('canvas'); c.width=W; c.height=H;
+  const g=c.getContext('2d');
+  g.fillStyle=spec.bg||'#fffefb'; g.fillRect(0,0,W,H);
+  g.fillStyle='#222'; g.textBaseline='middle';
+  let y=40;
+  lines.forEach(l=>{
+    const size=l.s||17;
+    g.font=(l.b?'700 ':'400 ')+size+'px "Hiragino Mincho ProN","Yu Mincho",serif';
+    if(l.hand){ g.font='400 '+size+'px "Klee","Hiragino Maru Gothic ProN","Yu Gothic",cursive'; }
+    if(l.c){ g.textAlign='center'; g.fillText(l.t,W/2,y); }
+    else if(l.r!=null){ g.textAlign='left'; g.fillText(l.t,28,y); g.textAlign='right'; g.fillText(l.r,W-28,y); }
+    else { g.textAlign='left'; g.fillText(l.t,28,y); }
+    if(l.line){ g.strokeStyle='#999'; g.setLineDash([3,3]); g.beginPath(); g.moveTo(24,y+lh/2); g.lineTo(W-24,y+lh/2); g.stroke(); g.setLineDash([]); }
+    if(l.under){ g.strokeStyle='#333'; g.beginPath(); g.moveTo(60,y+16); g.lineTo(W-60,y+16); g.stroke(); }
+    y+=l.gap||lh;
+  });
+  if(spec.stamp){ g.strokeStyle='#c0392b'; g.lineWidth=2; g.beginPath(); g.arc(W-70,H-60,26,0,Math.PI*2); g.stroke(); g.fillStyle='#c0392b'; g.font='700 13px serif'; g.textAlign='center'; g.fillText(spec.stamp,W-70,H-60); }
+  return c.toDataURL('image/jpeg',.82);
+}
+const SAMPLES = [
+  { id:'s1', label:'コンビニ', read:{date:iso(daysAgo(0)),shop:'北品川ストア',total:1184}, img:d=>receipt({lines:[
+    {t:'北品川ストア',c:1,b:1,s:20},{t:'品川区北品川1-2-3',c:1,s:13},{t:'TEL 03-0000-0000',c:1,s:13,line:1},
+    {t:d.replace(/-/g,'/')+' 10:42',s:14},{t:'単3電池 4本',r:'¥598'},{t:'ゴミ袋 45L',r:'¥328'},{t:'ガムテープ',r:'¥258',line:1},
+    {t:'合計',r:'¥1,184',b:1,s:20},{t:'(内消費税 ¥107)',s:13},{t:'お預り',r:'¥10,000'},{t:'お釣り',r:'¥8,816'}]}) },
+  { id:'s2', label:'ホームセンター', read:{date:iso(daysAgo(0)),shop:'ホームセンター みなと',total:6550}, img:d=>receipt({lines:[
+    {t:'ホームセンター みなと',c:1,b:1,s:20},{t:'港南店',c:1,s:13,line:1},
+    {t:d.replace(/-/g,'/')+' 14:05',s:14},{t:'竹ぼうき ×2',r:'¥1,960'},{t:'剪定ばさみ',r:'¥2,980'},{t:'軍手 10双',r:'¥398'},{t:'麻ひも',r:'¥598'},{t:'結束バンド',r:'¥614',line:1},
+    {t:'合計',r:'¥6,550',b:1,s:20},{t:'(内消費税 ¥595)',s:13},{t:'現金',r:'¥10,000'},{t:'お釣り',r:'¥3,450'}]}) },
+  { id:'s3', label:'手書きの領収書', read:{date:'',shop:'菓子処 みなと屋',total:8000}, img:d=>receipt({bg:'#fbf7ee',stamp:'みなと屋',lines:[
+    {t:'領  収  書',c:1,b:1,s:24,gap:44},{t:'品川神社 様',s:18,under:1,gap:44},{t:'¥3,000-',c:1,s:28,hand:1,under:1,gap:44},
+    {t:'但 御菓子代として',s:15,hand:1},{t:'上記正に領収いたしました',s:13,gap:34},{t:'令和'+(Number(d.slice(0,4))-2018)+'年 '+Number(d.slice(5,7))+'月 '+Number(d.slice(8,10))+'日',s:15,hand:1},{t:'菓子処 みなと屋',s:16,b:1}]}) },
+  { id:'s4', label:'ネット注文（PDF）', read:{date:iso(daysAgo(1)),shop:'オフィス用品の通販',total:12180}, img:d=>receipt({bg:'#ffffff',lines:[
+    {t:'領収書',c:1,b:1,s:22,line:1},{t:'品川神社 様',s:16},{t:'ご注文日 '+d.replace(/-/g,'/'),s:14},{t:'ご注文番号 250-1234567',s:14,line:1},
+    {t:'コピー用紙 A4 5,000枚',r:'¥3,280'},{t:'トナー（黒）',r:'¥8,900',line:1},{t:'ご請求額',r:'¥12,180',b:1,s:20},{t:'お支払い方法 クレジットカード',s:13},{t:'オフィス用品の通販',s:14}]}) },
+];
+const imgCache={};
+const sampleImg = (id,d) => { d=d||iso(today); const k=id+d; return imgCache[k] || (imgCache[k]=SAMPLES.find(s=>s.id===id).img(d)); };
+
+/* ---------- 記録（見本はこの端末の中だけ） ---------- */
+function seed(){
+  const items=[], seq={};
+  const add = o => { const ym=ymOf(o.at); seq[ym]=(seq[ym]||0)+1; const it=Object.assign({no:ym+'-'+pad(seq[ym],3),ym,items:'',memo:'',given:null,state:'申請中',history:[],refund:null,recvAt:null,backWhy:''},o); items.push(it); return it; };
+  const prev = daysAgo(today.getDate()+3);   // 先月
+  add({by:'suzuki',at:iso(prev),files:[{s:'s1',dt:iso(prev)}],read:{date:iso(prev),shop:'北品川ストア',total:1184},date:iso(prev),shop:'北品川ストア',total:1184,purpose:'社務所の電池とゴミ袋',cat:'社務所',pay:'tate',state:'承認済',items:'電池・ゴミ袋・ガムテープ'});
+  add({by:'suzuki',at:iso(prev),files:[{s:'s3',dt:iso(prev)}],read:{date:'',shop:'菓子処 みなと屋',total:8000},date:iso(prev),shop:'菓子処 みなと屋',total:3000,purpose:'○○神社の宮司さんの来社のお菓子',cat:'接待等',pay:'tate',state:'承認済',history:[{at:iso(prev),by:'suzuki',ch:[['金額','¥8,000','¥3,000'],['購入日','—',md(iso(prev))]]}]});
+  add({by:'katsushi',at:iso(daysAgo(2)),files:[{s:'s4',dt:iso(daysAgo(3))}],read:{date:iso(daysAgo(3)),shop:'オフィス用品の通販',total:12180},date:iso(daysAgo(3)),shop:'オフィス用品の通販',total:12180,purpose:'事務所のコピー用紙とトナー',cat:'社務所',pay:'card',state:'承認済'});
+  add({by:'suzuki',at:iso(daysAgo(1)),files:[{s:'s2',dt:iso(daysAgo(1))}],read:{date:iso(daysAgo(1)),shop:'ホームセンター みなと',total:6550},date:iso(daysAgo(1)),shop:'ホームセンター みなと',total:6550,purpose:'境内の掃除と剪定の道具',pay:'cash',given:10000,items:'竹ぼうき・剪定ばさみ・軍手'});
+  add({by:'imai',at:iso(daysAgo(1)),files:[{s:'s1',dt:iso(daysAgo(1))}],read:{date:iso(daysAgo(1)),shop:'北品川ストア',total:1184},date:iso(daysAgo(1)),shop:'北品川ストア',total:1184,purpose:'授与所のレジの電池とゴミ袋',pay:'cash',given:2000});
+  add({by:'imai',at:iso(daysAgo(0)),files:[{s:'s4',dt:iso(daysAgo(1))}],read:{date:iso(daysAgo(1)),shop:'オフィス用品の通販',total:12180},date:iso(daysAgo(1)),shop:'オフィス用品の通販',total:12180,purpose:'コピー用紙',pay:'card',state:'差戻し',backWhy:'何に使うものか書いてください'});
+  return {items,seq,refunds:[],how:'cash',cats:CATS.slice()};
+}
+let db;
+function load(){ try{ const s=localStorage.getItem(KEY); if(s){ db=JSON.parse(s); if(!db.cats) db.cats=CATS.slice(); return; } }catch(e){} db=seed(); }
+let warned=false;
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(db)); }catch(e){ if(!warned){ warned=true; toast('この画面を閉じると見本は元に戻ります'); } } }
+if(!PROD) load(); else db={items:[],refunds:[],how:'cash',cats:[],seq:{}};
+
+let me = 'suzuki';
+let tab = 'mine';
+/* 領収書の画像：見本の絵／この端末で選んだもの／受け口から読み込んだもの（FC）。PDFは印の絵 */
+const FC={}, PI={};
+const BLANK='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="3" height="4"><rect width="3" height="4" fill="#e8e8ed"/></svg>');
+const isPdf = f => f && f.type==='application/pdf';
+const imgOf = (f,it) => !f ? BLANK : f.s ? sampleImg(f.s,f.dt) : isPdf(f) ? (PI[f.name||'PDF']||(PI[f.name||'PDF']=pdfIcon(f.name||'PDF'))) : f.d ? f.d : (f.id&&FC[f.id]) ? FC[f.id] : (it&&it.thumb) || BLANK;
+function loadFile(no,f){
+  if(FC[f.id]) return Promise.resolve(FC[f.id]);
+  return HOST.api('file',{no,id:f.id}).then(r=>FC[f.id]='data:'+r.type+';base64,'+r.b64);
+}
+/* 本物の画像がまだのところ（data-fid）を受け口から読み込んで差し替える */
+function fillImgs(root,no){
+  if(!PROD) return;
+  root.querySelectorAll('img[data-fid]').forEach(im=>{ const f={id:im.dataset.fid,type:im.dataset.ftype}; if(isPdf(f)||FC[f.id]) return; loadFile(no,f).then(src=>{ if(im.isConnected) im.src=src; },()=>{}); });
+}
+function openFile(no,f,it){
+  if(!PROD || !f.id){ if(!isPdf(f)) viewer(imgOf(f,it)); return; }
+  const w = isPdf(f) ? window.open('','_blank') : null;
+  loadFile(no,f).then(src=>{
+    if(!isPdf(f)){ viewer(src); return; }
+    const bin=atob(src.split(',')[1]), u8=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
+    const url=URL.createObjectURL(new Blob([u8],{type:'application/pdf'}));
+    if(w) w.location.href=url; else window.open(url,'_blank');
+  },()=>{ if(w) w.close(); toast('読み込めませんでした'); });
+}
+/* 受け口とのやりとり（本番） */
+function busy(on){ let b=document.querySelector('.busy'); if(on&&!b){ b=document.createElement('div'); b.className='busy'; b.innerHTML='<span><span class="spin"></span>保存中</span>'; document.body.appendChild(b); } if(!on&&b) b.remove(); }
+function setState(st){
+  me=st.me; APPROVER=st.approver; PEOPLE=st.people||[];
+  db={items:st.items||[],refunds:st.refunds||[],how:st.how||'cash',cats:st.cats||[],seq:{}};
+  if(me!==APPROVER) tab='mine';
+}
+async function run(op,a,quiet){
+  if(!quiet) busy(true);
+  try{ const r=await HOST.api(op,a||{}); if(r.st) setState(r.st); return r; }
+  catch(e){ toast(e.message||'保存できませんでした'); return null; }
+  finally{ if(!quiet) busy(false); }
+}
+
+/* ---------- 画面 ---------- */
+const $ = (s,el=document)=>el.querySelector(s);
+const main=$('#main'), layer=$('#layer');
+
+function renderWho(){
+  if(PROD) return;
+  $('#whoSeg').innerHTML = PEOPLE.map(p=>`<button type="button" aria-pressed="${p.id===me}" data-who="${p.id}">${p.name}</button>`).join('');
+}
+$('#whoSeg').addEventListener('click',e=>{ const b=e.target.closest('[data-who]'); if(!b) return; me=b.dataset.who; if(me!==APPROVER) tab='mine'; render(); });
+
+function renderTabs(){
+  const t=$('#tabs');
+  $('.top').hidden = PROD && me!==APPROVER;
+  if(me!==APPROVER){ t.hidden=true; return; }
+  t.hidden=false;
+  const wait=db.items.filter(i=>i.state==='申請中').length;
+  const ref=refundGroups().length;
+  t.innerHTML = [['mine','申請'],['approve','承認'+(wait?`<span class="badge">${wait}</span>`:'')],['refund','返金'+(ref?`<span class="badge">${ref}</span>`:'')],['set','設定']]
+    .map(([k,l])=>`<button type="button" data-tab="${k}" aria-pressed="${tab===k}">${l}</button>`).join('');
+}
+$('#tabs').addEventListener('click',e=>{ const b=e.target.closest('[data-tab]'); if(!b) return; tab=b.dataset.tab; render(); });
+
+function statePill(it){
+  if(it.state==='申請中') return '<span class="pill p-wait">申請中</span>';
+  if(it.state==='差戻し') return '<span class="pill p-back">差戻し</span>';
+  if(it.state==='取消') return '<span class="pill p-cancel">取消</span>';
+  if(it.pay==='tate'){
+    const r=it.refund && db.refunds.find(x=>x.id===it.refund);
+    if(!r) return '<span class="pill p-refund">返金待ち</span>';
+    if(r.how==='bank') return '<span class="pill p-ok">振込済</span>';
+    return r.recvAt ? '<span class="pill p-ok">受取済</span>' : `<span class="pill p-refund">${it.by===me?'受取確認':'受取待ち'}</span>`;
+  }
+  return '<span class="pill p-ok">承認済</span>';
+}
+function rowHTML(it,showWho){
+  const f=it.files[0];
+  return `<button type="button" class="row${it.state==='取消'?' off':''}" data-open="${it.no}">
+    <img class="thumb" src="${it.thumb||imgOf(f,it)}" alt="">
+    <div class="mid"><div class="l1"><span class="dt num">${md(it.date)}</span><span class="shop">${esc(it.shop||'（取引先 未入力）')}</span></div>
+      <div class="l2">${showWho?esc(pname(it.by))+'・':''}${esc(it.purpose||'—')}</div></div>
+    <div class="right"><span class="amt">${yen(it.total)}</span>${statePill(it)}<span class="no">${it.no}</span></div>
+  </button>`;
+}
+
+let refOpen=null, myYm=null;
+const isActive = it => it.state==='申請中' || it.state==='差戻し' || (it.state==='承認済' && it.pay==='tate' && (()=>{ const r=it.refund && db.refunds.find(x=>x.id===it.refund); return !r || (r.how==='cash' && !r.recvAt); })());
+function renderMine(){
+  const mine=db.items.filter(i=>i.by===me);
+  const active=mine.filter(isActive).sort(byDate), done=mine.filter(i=>!isActive(i));
+  const toRecv=db.refunds.filter(r=>r.who===me && r.how==='cash' && r.paidAt && !r.recvAt);
+  let h=`<button type="button" class="new" id="newBtn"><span style="font-size:20px;line-height:1">＋</span>申請</button>`;
+  toRecv.forEach(r=>{ h+=`<div class="notice"><div class="grow"><b class="num">返金 ${yen(r.amount)}</b><div class="sub">${ymLabel(r.ym)}分・${r.count}件</div></div><button type="button" class="btn line sm" data-rdet="${r.id}" aria-expanded="${refOpen===r.id}">詳細</button><button type="button" class="btn pri sm" data-recv="${r.id}">受取確認</button>${refOpen===r.id?`<div class="list rdet">${r.nos.map(n=>db.items.find(i=>i.no===n)).filter(Boolean).map(i=>rowHTML(i,false)).join('')}</div>`:''}</div>`; });
+  if(active.length) h+=`<div><div class="month">対応中</div><div class="list">${active.map(i=>rowHTML(i,false)).join('')}</div></div>`;
+  const cur=ymOf(iso(today));
+  const yms=[...new Set(done.map(bym).concat(cur))].sort();
+  if(!myYm || !yms.includes(myYm)) myYm=cur;
+  const ix=yms.indexOf(myYm), list=done.filter(i=>bym(i)===myYm).sort(byDate);
+  h+=`<div><div class="month">承認済</div>
+    <div class="ympick"><button type="button" class="btn sm" data-myym="${ix>0?yms[ix-1]:''}" ${ix>0?'':'disabled'} aria-label="前の月">‹</button><b><button type="button" class="ymbtn" id="myPick">${ymLabel(myYm)}</button></b><button type="button" class="btn sm" data-myym="${ix<yms.length-1?yms[ix+1]:''}" ${ix<yms.length-1?'':'disabled'} aria-label="次の月">›</button></div>
+    <div class="list" style="margin-top:8px">${list.length?list.map(i=>rowHTML(i,false)).join(''):'<div class="empty">ありません</div>'}</div></div>`;
+  main.innerHTML=h;
+  $('#newBtn').onclick=()=>openForm(null);
+  main.querySelectorAll('[data-rdet]').forEach(b=>b.onclick=()=>{ refOpen=refOpen===b.dataset.rdet?null:b.dataset.rdet; render(); });
+  main.querySelectorAll('[data-myym]').forEach(b=>b.onclick=()=>{ if(b.dataset.myym){ myYm=b.dataset.myym; render(); } });
+  const have=new Set(yms);
+  $('#myPick').onclick=()=>pickWareki({month:true,value:myYm,label:'月を選ぶ',allow:v=>have.has(v),onPick:v=>{ myYm=v; render(); }});
+}
+
+let apView='wait', apYm=null;
+function renderApprove(){
+  const cur=ymOf(iso(today));
+  if(!apYm) apYm=cur;
+  const wait=db.items.filter(i=>i.state==='申請中').sort((a,b)=>a.no.localeCompare(b.no));
+  const back=db.items.filter(i=>i.state==='差戻し').sort((a,b)=>a.no.localeCompare(b.no));
+  const doneAll=db.items.filter(i=>i.state==='承認済');
+  const done=doneAll.filter(i=>bym(i)===apYm).sort(byDate);
+  const tile=(k,l,n)=>`<button type="button" class="stat tile" data-ap="${k}" aria-pressed="${apView===k}"><span>${l}</span><b>${n}</b><small>件</small></button>`;
+  let h=`<div class="stats three">${tile('wait','承認待ち',wait.length)}${tile('back','差戻し',back.length)}${tile('done','承認済',done.length)}</div>`;
+  if(apView==='wait') h+=`<div class="list">${wait.length?wait.map(i=>rowHTML(i,true)).join(''):'<div class="empty">ありません</div>'}</div>`;
+  if(apView==='back') h+=`<div class="list">${back.length?back.map(i=>rowHTML(i,true)).join(''):'<div class="empty">ありません</div>'}</div>`;
+  if(apView==='done'){
+    const yms=[...new Set(doneAll.map(bym).concat(cur))].sort();
+    const ix=yms.indexOf(apYm);
+    const total=done.reduce((t,i)=>t+Number(i.total||0),0);
+    const coin=done.reduce((t,i)=>{ const c=change(i); return t+(c&&!c.neg?c.coin:0); },0);
+    h+=`<div class="ympick"><button type="button" class="btn sm" data-ym="${ix>0?yms[ix-1]:''}" ${ix>0?'':'disabled'} aria-label="前の月">‹</button><b><button type="button" class="ymbtn" id="apPick">${ymLabel(apYm)}</button></b><button type="button" class="btn sm" data-ym="${ix<yms.length-1?yms[ix+1]:''}" ${ix<yms.length-1?'':'disabled'} aria-label="次の月">›</button></div>`;
+    h+=`<div class="ymsum"><span>合計 <b class="num">${yen(total)}</b></span><span>小銭 <b class="num">${yen(coin)}</b></span></div>`;
+    h+=`<div class="list">${done.length?done.map(i=>rowHTML(i,true)).join(''):'<div class="empty">ありません</div>'}</div>`;
+  }
+  main.innerHTML=h;
+  main.querySelectorAll('[data-ap]').forEach(b=>b.onclick=()=>{ apView=b.dataset.ap; render(); });
+  main.querySelectorAll('[data-ym]').forEach(b=>b.onclick=()=>{ if(b.dataset.ym){ apYm=b.dataset.ym; render(); } });
+  const ap=$('#apPick'); if(ap){ const have=new Set(db.items.filter(i=>i.state==='承認済').map(bym)); have.add(ymOf(iso(today))); ap.onclick=()=>pickWareki({month:true,value:apYm,label:'月を選ぶ',allow:v=>have.has(v),onPick:v=>{ apYm=v; render(); }}); }
+}
+
+function refundGroups(){
+  const g={};
+  db.items.filter(i=>i.pay==='tate'&&i.state==='承認済'&&!i.refund).forEach(i=>{ const k=i.by+'|'+bym(i); (g[k]=g[k]||{who:i.by,ym:bym(i),items:[]}).items.push(i); });
+  return Object.values(g).sort((a,b)=>a.ym.localeCompare(b.ym)||PEOPLE.findIndex(p=>p.id===a.who)-PEOPLE.findIndex(p=>p.id===b.who));
+}
+function renderSet(){
+  const n=c=>db.items.filter(i=>i.cat===c && i.state!=='取消').length;
+  let h=`<div class="sec"><h3>返金方法</h3><div class="seg" id="howSeg" role="group"><button type="button" data-how="cash" aria-pressed="${db.how==='cash'}">現金</button><button type="button" data-how="bank" aria-pressed="${db.how==='bank'}">振込</button></div></div>`;
+  h+=`<div class="sec"><h3>分類</h3><div class="catlist">${db.cats.map((c,ix)=>`<div class="catrow" data-ci="${ix}">
+      <span class="grip" aria-label="並べ替え" title="ドラッグで並べ替え"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+      <input value="${esc(c)}" data-cren="${ix}" aria-label="分類の名前">
+      <span class="cnt num">${n(c)}件</span>
+      <button type="button" class="btn danger sm" data-cdel="${ix}">削除</button></div>`).join('')}
+    <div class="catrow add"><input id="catNew" aria-label="新しい分類"><button type="button" class="btn pri sm" id="catAdd" disabled>追加</button></div></div></div>`;
+  main.innerHTML=h;
+  $('#howSeg').onclick=async e=>{ const b=e.target.closest('[data-how]'); if(!b) return; if(PROD){ if(!await run('set',{how:b.dataset.how})) return; } else { db.how=b.dataset.how; save(); } render(); toast(b.dataset.how==='cash'?'返金方法を現金にしました':'返金方法を振込にしました'); };
+  main.querySelectorAll('[data-cren]').forEach(el=>el.onchange=()=>{
+    const ix=Number(el.dataset.cren), old=db.cats[ix], v=el.value.trim();
+    if(!v || (v!==old && db.cats.includes(v))){ el.value=old; toast(v?'同じ名前があります':'名前が空です'); return; }
+    if(v===old) return;
+    if(PROD){ const c=db.cats.slice(); c[ix]=v; run('set',{cats:c,rename:[old,v]}).then(r=>{ render(); if(r) toast('変更しました'); }); return; }
+    db.cats[ix]=v; db.items.forEach(i=>{ if(i.cat===old) i.cat=v; }); save(); render(); toast('変更しました');
+  });
+  // 横線3本をつかんで上下に動かす（指でもマウスでも）
+  main.querySelectorAll('.grip').forEach(g=>g.onpointerdown=e=>{
+    e.preventDefault();
+    const row=g.closest('.catrow'), box=row.parentElement;
+    row.classList.add('drag');
+    const move=ev=>{
+      const rows=[...box.querySelectorAll('.catrow[data-ci]')].filter(r=>r!==row);
+      const after=rows.find(r=>{ const b=r.getBoundingClientRect(); return ev.clientY < b.top+b.height/2; });
+      if(after) box.insertBefore(row,after); else box.insertBefore(row,box.querySelector('.catrow.add'));
+    };
+    const up=()=>{
+      window.removeEventListener('pointermove',move); window.removeEventListener('pointerup',up); window.removeEventListener('pointercancel',up); row.classList.remove('drag');
+      const order=[...box.querySelectorAll('.catrow[data-ci]')].map(r=>db.cats[Number(r.dataset.ci)]);
+      if(order.join('\n')!==db.cats.join('\n')){ if(PROD){ db.cats=order; run('set',{cats:order},true).then(()=>render()); } else { db.cats=order; save(); } }
+      render();
+    };
+    window.addEventListener('pointermove',move); window.addEventListener('pointerup',up); window.addEventListener('pointercancel',up);
+  });
+  main.querySelectorAll('[data-cdel]').forEach(b=>b.onclick=async()=>{ const cs=db.cats.slice(), c=cs.splice(Number(b.dataset.cdel),1)[0]; if(PROD){ if(!await run('set',{cats:cs})) return; } else { db.cats=cs; save(); } render(); toast(`「${c}」を削除しました（過去の記録はそのまま）`); });
+  const nw=$('#catNew'), ad=$('#catAdd');
+  nw.oninput=()=>{ ad.disabled=!nw.value.trim(); };
+  const add=async()=>{ const v=nw.value.trim(); if(!v) return; if(db.cats.includes(v)){ toast('同じ名前があります'); return; } if(PROD){ if(!await run('set',{cats:db.cats.concat([v])})) return; } else { db.cats.push(v); save(); } render(); toast('追加しました'); };
+  ad.onclick=add; nw.onkeydown=e=>{ if(e.key==='Enter'&&!e.isComposing) add(); };
+}
+
+let gOpen=null, pOpen=null, rfYm=null;
+function renderRefund(){
+  const gs=refundGroups();
+  let h=`<div><div class="month">返金待ち</div><div class="list">${gs.length?gs.map((g,ix)=>`<div class="refund"><div class="grow"><div class="nm">${esc(pname(g.who))}　<span class="amt">${yen(g.items.reduce((s,i)=>s+Number(i.total||0),0))}</span></div><div class="sub">${ymLabel(g.ym)}分・${g.items.length}件</div></div><button type="button" class="btn line sm" data-gdet="${g.who}|${g.ym}" aria-expanded="${gOpen===g.who+'|'+g.ym}">詳細</button><button type="button" class="btn pri sm" data-pay="${ix}">完了</button>${gOpen===g.who+'|'+g.ym?`<div class="list rdet">${g.items.slice().sort(byDate).map(i=>rowHTML(i,false)).join('')}</div>`:''}</div>`).join(''):'<div class="empty">ありません</div>'}</div></div>`;
+  const cur=ymOf(iso(today));
+  const yms=[...new Set(db.refunds.map(r=>r.ym).concat(cur))].sort();
+  if(!rfYm || !yms.includes(rfYm)) rfYm=db.refunds.length?db.refunds[db.refunds.length-1].ym:cur;
+  const ix=yms.indexOf(rfYm), past=db.refunds.filter(r=>r.ym===rfYm).slice().reverse();
+  h+=`<div><div class="month">返金済</div>
+    <div class="ympick"><button type="button" class="btn sm" data-rfym="${ix>0?yms[ix-1]:''}" ${ix>0?'':'disabled'} aria-label="前の月">‹</button><b><button type="button" class="ymbtn" id="rfPick">${ymLabel(rfYm)}</button></b><button type="button" class="btn sm" data-rfym="${ix<yms.length-1?yms[ix+1]:''}" ${ix<yms.length-1?'':'disabled'} aria-label="次の月">›</button></div>
+    <div class="list" style="margin-top:8px">${past.length?past.map(r=>`<div class="refund"><div class="grow"><div class="nm">${esc(pname(r.who))}　<span class="amt">${yen(r.amount)}</span></div><div class="sub">${r.count}件・${r.how==='cash'?'現金':'振込'} ${md(r.paidAt)}</div></div>${r.how==='bank'?'<span class="pill p-ok">振込済</span>':r.recvAt?'<span class="pill p-ok">受取済</span>':'<span class="pill p-refund">受取待ち</span>'}<button type="button" class="btn line sm" data-pdet="${r.id}" aria-expanded="${pOpen===r.id}">詳細</button>${pOpen===r.id?`<div class="list rdet">${r.nos.map(n=>db.items.find(i=>i.no===n)).filter(Boolean).sort(byDate).map(i=>rowHTML(i,false)).join('')}</div>`:''}</div>`).join(''):'<div class="empty">ありません</div>'}</div></div>`;
+  main.innerHTML=h;
+  main.querySelectorAll('[data-pdet]').forEach(b=>b.onclick=()=>{ pOpen=pOpen===b.dataset.pdet?null:b.dataset.pdet; render(); });
+  main.querySelectorAll('[data-rfym]').forEach(b=>b.onclick=()=>{ if(b.dataset.rfym){ rfYm=b.dataset.rfym; render(); } });
+  { const have=new Set(yms); $('#rfPick').onclick=()=>pickWareki({month:true,value:rfYm,label:'月を選ぶ',allow:v=>have.has(v),onPick:v=>{ rfYm=v; render(); }}); }
+  main.querySelectorAll('[data-gdet]').forEach(b=>b.onclick=()=>{ gOpen=gOpen===b.dataset.gdet?null:b.dataset.gdet; render(); });
+  main.querySelectorAll('[data-pay]').forEach(b=>b.onclick=async()=>{
+    const g=gs[Number(b.dataset.pay)];
+    if(PROD){ if(!await run('pay',{who:g.who,ym:g.ym})) return; rfYm=g.ym; render(); toast('完了にしました'); return; }
+    const r={id:'R'+Date.now(),ym:g.ym,who:g.who,count:g.items.length,amount:g.items.reduce((s,i)=>s+Number(i.total||0),0),how:db.how,paidAt:iso(today),recvAt:null,nos:g.items.map(i=>i.no)};
+    db.refunds.push(r); g.items.forEach(i=>i.refund=r.id); rfYm=r.ym; save(); render();
+    toast('完了にしました');
+  });
+}
+
+function render(){
+  renderWho(); renderTabs();
+  if(tab==='approve') renderApprove(); else if(tab==='refund') renderRefund(); else if(tab==='set') renderSet(); else renderMine();
+  if(PROD) return;
+  main.insertAdjacentHTML('beforeend',`<div class="foot"><button type="button" class="btn ghost sm" id="resetBtn">見本を最初の状態に戻す</button></div>`);
+  $('#resetBtn').onclick=()=>{ db=seed(); save(); tab='mine'; render(); toast('最初の状態に戻しました'); };
+}
+main.addEventListener('click',e=>{
+  const o=e.target.closest('[data-open]'); if(o){ openDetail(o.dataset.open); return; }
+  const r=e.target.closest('[data-recv]'); if(r && PROD){ run('recv',{id:r.dataset.recv}).then(x=>{ if(x){ render(); toast('受け取りました'); } }); return; }
+  if(r){ const x=db.refunds.find(z=>z.id===r.dataset.recv); x.recvAt=iso(today); save(); render(); toast('受け取りました'); }
+});
+
+/* ---------- 下から出る画面 ---------- */
+function sheet(title,body,foot){
+  layer.innerHTML=`<div class="sheet-wrap" id="sw"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="sh-head"><b>${esc(title)}</b><button type="button" class="x" id="shX" aria-label="閉じる">×</button></div><div class="sh-body" id="shB">${body}</div>${foot?`<div class="sh-foot" id="shF">${foot}</div>`:''}</div></div>`;
+  $('#shX').onclick=close;
+  $('#sw').addEventListener('click',e=>{ if(e.target.id==='sw') close(); });
+  return $('#sw');
+}
+function close(){ layer.innerHTML=''; }
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ const v=document.querySelector('.viewer'); if(v) v.remove(); else close(); } });
+function viewer(src){ const v=document.createElement('div'); v.className='viewer'; v.innerHTML=`<img src="${src}" alt="領収書">`; v.onclick=()=>v.remove(); document.body.appendChild(v); }
+
+/* ---------- 申請・編集 ---------- */
+let F=null;   // 入力中
+function openForm(no){
+  const src = no ? db.items.find(i=>i.no===no) : null;
+  F = src ? JSON.parse(JSON.stringify(src)) : {files:[],read:null,date:'',shop:'',total:null,items:'',memo:'',purpose:'',pay:'',given:null};
+  F._edit = !!src; F._reading=false; F._manual = !!(src && src.pay==='cash' && src.bill!=null && src.given && (()=>{ const x=autoCh(src.given-src.total); return x.bill!==src.bill||x.coin!==src.coin; })()); F._approver = src && me===APPROVER && src.by!==me;
+  drawForm();
+}
+function drawForm(){
+  const r=F.read||{};
+  const tag=(k,v)=> F.read ? ((String(r[k]??'')===String(v??'') && v!=='' && v!=null) ? '<span class="read">読み取り</span>' : (r[k]!=null&&r[k]!==''||v)?'<span class="fix">直した</span>':'' ) : '';
+  const ch=change(F);
+  const ok = F.files.length && F.total>0 && F.date && F.purpose && F.pay && (F.pay!=='cash' || (F.given && ch && !ch.neg));
+  const body=`
+  <div class="sec"><h3>領収書<span class="req">必須</span></h3>
+    <div class="photos">${F.files.map((f,i)=>`<div class="ph"><img src="${imgOf(f)}" alt="" data-view="${i}"${f.id?` data-fid="${f.id}" data-ftype="${f.type||''}"`:''}><button type="button" data-rm="${i}" aria-label="外す">×</button></div>`).join('')}
+      ${F.files.length<5?`<button type="button" class="addph" id="addPh"><b>＋</b><span>写真</span><span>ファイル</span></button>`:''}</div>
+    ${PROD?'':`<div class="pick"><span class="demo-tag">見本のレシート</span>${SAMPLES.map(s=>`<button type="button" class="chip" data-sample="${s.id}">${s.label}</button>`).join('')}</div>`}
+  </div>
+  <div class="sec"><h3>目的<span class="req">必須</span></h3><textarea id="fPurpose" class="ta" rows="2" aria-label="目的">${esc(F.purpose)}</textarea></div>
+  <div class="sec"><h3>内容</h3>
+    ${F._reading?'<div class="reading"><span class="spin"></span>読み取り中</div>':''}
+    <div class="fld"><label for="fShop">取引先</label><div style="display:flex;gap:8px;align-items:center"><input id="fShop" value="${esc(F.shop)}">${tag('shop',F.shop)}</div></div>
+    <div class="fld"><label for="fItems">品目</label><textarea id="fItems" rows="1">${esc(F.items)}</textarea></div>
+    <div class="fld"><label for="fDate">購入日<span class="req">必須</span></label><div style="display:flex;gap:8px;align-items:center"><button type="button" class="btn datebtn" id="fDateBtn">${F.date?wDate(F.date):'日付を選ぶ'}</button><input type="hidden" id="fDate" value="${esc(F.date)}">${tag('date',F.date)}</div></div>
+    <div class="fld"><label for="fTotal">金額<span class="req">必須</span></label><div style="display:flex;gap:8px;align-items:center"><div class="yen" style="flex:1"><input id="fTotal" inputmode="numeric" value="${F.total??''}"></div>${tag('total',F.total)}</div></div>
+    <div class="fld"><label for="fMemo">メモ</label><textarea id="fMemo" rows="1">${esc(F.memo)}</textarea></div>
+  </div>
+  <div class="sec"><h3>支払方法<span class="req">必須</span></h3><div class="chips">${PAYS.map(p=>`<button type="button" class="chip big" data-paysel="${p.id}" aria-pressed="${F.pay===p.id}">${p.name}</button>`).join('')}</div>
+    ${F.pay==='cash'?`<div class="cashbox"><div class="cb-h" style="grid-column:1;grid-row:1">預かり金額<span class="req">必須</span></div><div class="cb-h" style="grid-column:2;grid-row:1">お釣り</div>
+      <div class="fld2 cash"><label for="fGiven">現金</label><div class="yen"><input id="fGiven" inputmode="numeric" value="${F.given??''}"></div></div>
+      <div class="fld2 bill"><label for="fBill">札</label><div class="yen"><input id="fBill" inputmode="numeric" value="${ch&&!ch.neg?ch.bill:''}"></div></div>
+      <div class="fld2 coin"><label for="fCoin">小銭</label><div class="yen"><input id="fCoin" inputmode="numeric" value="${ch&&!ch.neg?ch.coin:''}"></div></div>
+    </div><div id="cashMsg">${cashMsg(ch)}</div>`:''}
+  </div>`;
+  const title = F._approver ? '編集' : F._edit ? (F.state==='差戻し'?'修正':'編集') : '申請';
+  const label = F._approver ? '保存' : F._edit && F.state==='承認済' ? '保存' : F._edit && F.state!=='差戻し' ? '保存' : (F._edit?'再申請':'申請');
+  const keepScroll = $('#shB') ? $('#shB').scrollTop : 0;
+  const focusId = document.activeElement && document.activeElement.id;
+  sheet(title, body, `<button type="button" class="btn" id="fCancel">戻る</button><button type="button" class="btn pri" id="fOk" ${ok?'':'disabled'}>${label}</button>`);
+  $('#shB').scrollTop=keepScroll;
+  fillImgs($('#shB'),F.no);
+  if(focusId && $('#'+focusId)){ const el=$('#'+focusId); el.focus(); if(el.setSelectionRange&&el.type!=='date'){ const n=el.value.length; try{el.setSelectionRange(n,n);}catch(e){} } }
+  bindForm();
+}
+function bindForm(){
+  const B=$('#shB');
+  const sync=()=>{ F.purpose=$('#fPurpose').value.trim(); F.date=$('#fDate').value; F.shop=$('#fShop').value.trim(); const t=$('#fTotal').value.replace(/[^\d]/g,''); F.total=t?Number(t):null; F.items=$('#fItems').value; F.memo=$('#fMemo').value; const g=$('#fGiven'); if(g){ const v=g.value.replace(/[^\d]/g,''); F.given=v?Number(v):null; } if(F._manual && $('#fBill')){ const b=$('#fBill').value.replace(/[^\d]/g,''), c=$('#fCoin').value.replace(/[^\d]/g,''); F.bill=Number(b||0); F.coin=Number(c||0); } };
+  const db_=$('#fDateBtn'); if(db_) db_.onclick=()=>pickWareki({month:false,value:$('#fDate').value,label:'購入日',allow:v=>v<=iso(today),onPick:v=>{ $('#fDate').value=v; $('#fDate').dispatchEvent(new Event('change')); }});
+  ['fDate','fShop'].forEach(id=>{ const el=$('#'+id); if(el) el.addEventListener('change',()=>{ sync(); drawForm(); }); });
+  ['fTotal','fGiven'].forEach(id=>{ const el=$('#'+id); if(el) el.addEventListener('input',()=>{ sync(); updateLive(); }); });
+  ['fBill','fCoin'].forEach(id=>{ const el=$('#'+id); if(el) el.addEventListener('input',()=>{ F._manual=true; sync(); updateLive(); }); });
+  ['fPurpose','fItems','fMemo','fShop'].forEach(id=>{ const el=$('#'+id); if(el) el.addEventListener('input',()=>{ sync(); updateLive(); }); });
+  B.addEventListener('click',e=>{
+    const t=e.target;
+    if(t.closest('#addPh')){ pickMenu(); return; }
+    const rm=t.closest('[data-rm]'); if(rm){ sync(); F.files.splice(Number(rm.dataset.rm),1); if(!F.files.length) F.read=null; drawForm(); return; }
+    const vw=t.closest('[data-view]'); if(vw){ openFile(F.no,F.files[Number(vw.dataset.view)]); return; }
+    const sm=t.closest('[data-sample]'); if(sm){ sync(); addSample(sm.dataset.sample); return; }
+    const pa=t.closest('[data-paysel]'); if(pa){ sync(); F.pay=pa.dataset.paysel; if(F.pay!=='cash'){ F.given=null; F.bill=null; F.coin=null; F._manual=false; } drawForm(); return; }
+    const gv=t.closest('[data-given]'); if(gv){ sync(); F.given=Number(gv.dataset.given); $('#fGiven').value=F.given; updateLive(); return; }
+  });
+  $('#fCancel').onclick=()=>{ if(F._edit) openDetail(F.no); else close(); };
+  $('#fOk').onclick=()=>{ sync(); submit(); };
+}
+function updateLive(){
+  if(F.pay==='cash' && !F._manual){ F.bill=null; F.coin=null; }
+  const ch=change(F);
+  const ok = F.files.length && F.total>0 && F.date && F.purpose && F.pay && (F.pay!=='cash' || (F.given && ch && !ch.neg));
+  $('#fOk').disabled=!ok;
+  if(F.pay==='cash' && $('#fBill')){
+    if(!F._manual){ $('#fBill').value = ch&&!ch.neg?ch.bill:''; $('#fCoin').value = ch&&!ch.neg?ch.coin:''; }
+    $('#cashMsg').innerHTML=cashMsg(ch);
+    document.querySelectorAll('[data-given]').forEach(x=>x.setAttribute('aria-pressed',String(F.given===Number(x.dataset.given))));
+  }
+}
+function addSample(id){
+  const s=SAMPLES.find(x=>x.id===id);
+  const dt=s.read.date||iso(today); F.files.push({s:id,dt});
+  if(F.files.length===1){
+    F._reading=true; drawForm();
+    setTimeout(()=>{ F._reading=false; F.read=Object.assign({},s.read); F.date=s.read.date; F.shop=s.read.shop; F.total=s.read.total; if(id==='s4'&&!F.pay) F.pay='card'; if(!document.getElementById('shB')) return; drawForm(); },1100);
+  } else drawForm();
+}
+function pickMenu(){
+  document.getElementById('pickDlg')?.remove();
+  const d=document.createElement('dialog'); d.id='pickDlg'; d.className='pickmenu'; d.setAttribute('aria-label','領収書の追加');
+  const ic={cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+    pic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 16l-5-5-8 8.5"/></svg>',
+    file:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/><path d="M14 3.5v5h5"/></svg>'};
+  d.innerHTML=`<div class="pm"><button type="button" data-in="camIn">${ic.cam}撮影</button><button type="button" data-in="picIn">${ic.pic}写真</button><button type="button" data-in="fileIn">${ic.file}ファイル</button></div><button type="button" class="btn pmx" data-x>閉じる</button>`;
+  d.addEventListener('click',e=>{ const b=e.target.closest('button'); if(e.target===d||(b&&b.hasAttribute('data-x'))){ d.close(); return; } if(b&&b.dataset.in){ d.close(); document.getElementById(b.dataset.in).click(); } });
+  d.addEventListener('close',()=>d.remove());
+  document.body.appendChild(d); d.showModal();
+}
+document.querySelectorAll('.rin').forEach(inp=>inp.addEventListener('change',async e=>{
+  const files=[...e.target.files].slice(0,5-F.files.length); e.target.value='';
+  if(PROD){
+    const first=!F.files.length;
+    for(const f of files){
+      if(f.type==='application/pdf'){ if(f.size>10e6){ toast('PDFが大きすぎます（10MBまで）'); continue; } try{ F.files.push({type:'application/pdf',name:f.name,b64:await b64Of(f)}); }catch(err){ toast('読み込めませんでした'); } continue; }
+      try{ const d=await shrink(f); F.files.push({type:'image/jpeg',name:f.name,d,b64:d.split(',')[1]}); }catch(err){ toast('写真を読み込めませんでした'); }
+    }
+    if(first && F.files.length && !F._edit){   // 1枚目を読み取る（読み取りが使えないときは手で入れる）
+      F._reading=true; drawForm();
+      const r=await run('ocr',{b64:F.files[0].b64,type:F.files[0].type},true);
+      F._reading=false;
+      if(r && r.read){ F.read=r.read; F._text=r.text||''; if(!F.date&&r.read.date&&r.read.date<=iso(today)) F.date=r.read.date; if(!F.shop&&r.read.shop) F.shop=r.read.shop; if(F.total==null&&r.read.total) F.total=r.read.total; }
+    }
+    if(document.getElementById('shB')) drawForm();
+    return;
+  }
+  for(const f of files){
+    if(f.type==='application/pdf'){ F.files.push({d:pdfIcon(f.name)}); continue; }
+    try{ F.files.push({d:await shrink(f)}); }catch(err){ toast('写真を読み込めませんでした'); }
+  }
+  if(!F.read && F.files.length) F.read={date:'',shop:'',total:null,none:true};
+  drawForm();
+  toast('見本では、見本のレシートだけ読み取ります');
+}));
+function shrink(file){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>{ const im=new Image(); im.onload=()=>{ const k=Math.min(1,1200/Math.max(im.width,im.height)); const c=document.createElement('canvas'); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height); res(c.toDataURL('image/jpeg',.72)); }; im.onerror=rej; im.src=r.result; }; r.onerror=rej; r.readAsDataURL(file); }); }
+function b64Of(file){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]); r.onerror=rej; r.readAsDataURL(file); }); }
+/* 一覧の小さな絵（1枚目から作る。受け口の表に入れる） */
+function thumbOf(src){ return new Promise(res=>{ const im=new Image(); im.onload=()=>{ const k=Math.min(1,180/Math.max(im.width,im.height)); const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(im.width*k)); c.height=Math.max(1,Math.round(im.height*k)); const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(im,0,0,c.width,c.height); res(c.toDataURL('image/jpeg',.7)); }; im.onerror=()=>res(''); im.src=src; }); }
+async function submitProd(){
+  const f0=F.files[0];
+  let thumb='';
+  if(f0 && (!F._edit || !f0.id || f0.id!==((db.items.find(i=>i.no===F.no)||{files:[]}).files[0]||{}).id)){ const src=isPdf(f0)?imgOf(f0):(f0.d||FC[f0.id]); if(src) thumb=await thumbOf(src); }
+  let bill=null, coin=null; if(F.pay==='cash'){ const c=change(F); if(c&&!c.neg){ bill=c.bill; coin=c.coin; } }
+  const body={ no:F._edit?F.no:'', thumb, text:F._text||'',
+    files:F.files.map(f=>f.id?{id:f.id}:{type:f.type,name:f.name,b64:f.b64}),
+    f:{date:F.date,shop:F.shop,total:F.total,items:F.items,memo:F.memo,purpose:F.purpose,pay:F.pay,given:F.pay==='cash'?F.given:null,bill,coin,read:F.read} };
+  const wasBack = F._edit && F.state==='差戻し' && !F._approver;
+  const r=await run('save',body); if(!r) return;
+  render();
+  if(F._edit){ openDetail(F.no); toast(wasBack?'再申請しました':'保存しました'); return; }
+  const it=db.items.find(i=>i.no===r.no)||{};
+  const ch=change(it);
+  sheet('申請しました',`<div class="done"><span>原本に書く番号</span><div class="big">${esc(r.no)}</div>${ch&&!ch.neg?`${cashView(it.given,ch,'width:100%;margin-top:12px;text-align:left')}`:''}</div>`,`<button type="button" class="btn pri" id="dOk">閉じる</button>`);
+  $('#dOk').onclick=close;
+}
+function pdfIcon(name){ const c=document.createElement('canvas'); c.width=300;c.height=390; const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,300,390); g.fillStyle='#d32f2f'; g.fillRect(0,0,300,70); g.fillStyle='#fff'; g.font='700 34px sans-serif'; g.textAlign='center'; g.fillText('PDF',150,48); g.fillStyle='#333'; g.font='16px sans-serif'; g.fillText(String(name).slice(0,22),150,200); return c.toDataURL('image/png'); }
+
+function submit(){
+  if(PROD){ submitProd(); return; }
+  if(F._edit){
+    const it=db.items.find(i=>i.no===F.no);
+    const fields=[['purpose','目的',v=>v||'—'],['cat','分類',v=>v||'—'],['shop','取引先',v=>v||'—'],['items','品目',v=>v||'—'],['date','購入日',v=>md(v)],['total','金額',yen],['memo','メモ',v=>v||'—'],['pay','支払方法',payName],['given','現金',yen],['bill','札',yen],['coin','小銭',yen]];
+    const ch=[]; fields.forEach(([k,l,fmt])=>{ if(String(it[k]??'')!==String(F[k]??'')) ch.push([l,fmt(it[k]),fmt(F[k])]); });
+    if(it.files.length!==F.files.length) ch.push(['写真',it.files.length+'枚',F.files.length+'枚']);
+    if(F.pay==='cash'){ const c=change(F); F.bill=c&&!c.neg?c.bill:null; F.coin=c&&!c.neg?c.coin:null; } else { F.bill=null; F.coin=null; }
+    ['date','shop','total','items','memo','purpose','cat','pay','given','bill','coin','files','read'].forEach(k=>it[k]=F[k]);
+    if(ch.length) it.history.push({at:iso(today),by:me,ch});
+    let msg='保存しました';
+    if(it.state==='差戻し' && !F._approver){ it.state='申請中'; it.backWhy=''; msg='再申請しました'; }
+    save(); openDetail(it.no); render(); toast(msg); return;
+  }
+  const ym=ymOf(iso(today)); db.seq[ym]=(db.seq[ym]||0)+1;
+  const it={no:ym+'-'+pad(db.seq[ym],3),ym,by:me,at:iso(today),files:F.files,read:F.read,date:F.date,shop:F.shop,total:F.total,items:F.items,memo:F.memo,purpose:F.purpose,pay:F.pay,given:F.pay==='cash'?F.given:null,bill:null,coin:null,state:'申請中',history:[],refund:null,recvAt:null,backWhy:''};
+  if(it.pay==='cash'){ const c=change(F); if(c&&!c.neg){ it.bill=c.bill; it.coin=c.coin; } }
+  db.items.push(it); save(); render();
+  const ch=change(it);
+  sheet('申請しました',`<div class="done"><span>原本に書く番号</span><div class="big">${it.no}</div>${ch&&!ch.neg?`${cashView(it.given,ch,'width:100%;margin-top:12px;text-align:left')}`:''}</div>`,`<button type="button" class="btn pri" id="dOk">閉じる</button>`);
+  $('#dOk').onclick=close;
+}
+
+/* ---------- 詳細 ---------- */
+function openDetail(no){
+  const it=db.items.find(i=>i.no===no); if(!it) return;
+  const mineIt=it.by===me, appr=me===APPROVER;
+  const ch=change(it);
+  const r=it.refund && db.refunds.find(x=>x.id===it.refund);
+  let body='';
+  if(it.state==='差戻し') body+=`<div class="alert back">${esc(it.backWhy||'—')}</div>`;
+  if(it.state==='取消') body+=`<div class="alert cancel">取消：${esc(it.cancelWhy||'—')}（${md(it.cancelAt)} ${esc(pname(it.cancelBy))}）</div>`;
+  const fa=f=>f&&f.id?` data-fid="${f.id}" data-ftype="${f.type||''}"`:'';
+  body+=`<img class="bigph" src="${imgOf(it.files[0],it)}" alt="領収書" data-big="0"${fa(it.files[0])}>`;
+  if(it.files.length>1) body+=`<div class="photos">${it.files.slice(1).map((f,i)=>`<div class="ph"><img src="${imgOf(f)}" alt="" data-big="${i+1}"${fa(f)}></div>`).join('')}</div>`;
+  body+=`<div class="sec"><dl class="kv">
+    <dt>番号</dt><dd class="num">${it.no}</dd>
+    <dt>申請者</dt><dd>${esc(pname(it.by))}</dd>
+    <dt>申請日</dt><dd>${md(it.at)}</dd>
+    <dt>目的</dt><dd>${esc(it.purpose)}</dd>
+    ${appr&&it.cat?`<dt>分類</dt><dd>${esc(it.cat)}</dd>`:''}
+    <dt>取引先</dt><dd>${esc(it.shop||'—')}</dd>
+    <dt>品目</dt><dd>${esc(it.items||'—')}</dd>
+    <dt>購入日</dt><dd>${md(it.date)}</dd>
+    <dt>金額</dt><dd class="amt">${yen(it.total)}</dd>
+    ${it.memo?`<dt>メモ</dt><dd>${esc(it.memo)}</dd>`:''}
+    <dt>支払方法</dt><dd>${payName(it.pay)}</dd>
+    <dt>状態</dt><dd>${statePill(it)}</dd>
+  </dl>
+  ${ch&&!ch.neg?`${cashView(it.given,ch)}${cashMsg(ch)}`:''}
+  </div>`;
+  if(appr && it.state==='申請中') body+=`<div class="sec"><h3>分類</h3><div class="chips">${db.cats.map(c=>`<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="${it.cat===c}">${esc(c)}</button>`).join('')}</div></div>`;
+  if(r) body+=`<div class="hist"><b>返金</b><span>${r.how==='cash'?'現金':'振込'} ${md(r.paidAt)}（${ymLabel(r.ym)}分 ${r.count}件 ${yen(r.amount)}）${r.how==='cash'?(r.recvAt?'・受取 '+md(r.recvAt):'・受取確認まだ'):''}</span></div>`;
+
+  let foot='';
+  const canStaffEdit = mineIt && (it.state==='申請中'||it.state==='差戻し');
+  if(appr && it.state==='申請中' && mineIt){
+    foot=`<button type="button" class="btn danger" id="dCancel">取消</button><button type="button" class="btn line" id="dEdit">編集</button><button type="button" class="btn pri" id="dApprove" ${it.cat?'':'disabled'}>承認</button>`;
+  } else if(appr && it.state==='申請中'){
+    foot=`<button type="button" class="btn line" id="dEdit">編集</button><button type="button" class="btn line" id="dBack">差戻し</button><button type="button" class="btn pri" id="dApprove" ${it.cat?'':'disabled'}>承認</button>`;
+  } else if(canStaffEdit){
+    foot=`<button type="button" class="btn danger" id="dCancel">取消</button><button type="button" class="btn pri" id="dEdit">${it.state==='差戻し'?'修正':'編集'}</button>`;
+  } else if(appr && it.state==='承認済'){
+    foot=`<button type="button" class="btn danger" id="dCancel">取消</button><button type="button" class="btn line" id="dEdit">編集</button>`;
+  } else if(it.state==='取消' && (mineIt || appr)){
+    foot=`<button type="button" class="btn danger" id="dDel">削除</button>`;
+  } else if(mineIt && r && r.how==='cash' && !r.recvAt){
+    foot=`<button type="button" class="btn pri" id="dRecv">受取確認</button>`;
+  }
+  sheet(it.no, body, foot);
+  fillImgs($('#shB'),it.no);
+  $('#shB').addEventListener('click',async e=>{ const b=e.target.closest('[data-big]'); if(b) openFile(it.no,it.files[Number(b.dataset.big)],it); const c=e.target.closest('[data-cat]'); if(c && PROD){ if(!await run('cat',{no:it.no,cat:c.dataset.cat},true)) return; const n=db.items.find(x=>x.no===it.no); if(n) it.cat=n.cat; document.querySelectorAll('[data-cat]').forEach(x=>x.setAttribute('aria-pressed',String(x===c))); $('#dApprove').disabled=false; return; } if(c){ it.cat=c.dataset.cat; save(); document.querySelectorAll('[data-cat]').forEach(x=>x.setAttribute('aria-pressed',String(x===c))); $('#dApprove').disabled=false; } });
+  const on=(id,fn)=>{ const b=$('#'+id); if(b) b.onclick=fn; };
+  on('dEdit',()=>openForm(it.no));
+  if(PROD){
+    const go=async(op,a,msg)=>{ if(!await run(op,Object.assign({no:it.no},a||{}))) return; close(); render(); toast(msg); };
+    on('dApprove',()=>go('approve',{},it.pay==='cash'&&ch&&!ch.neg?`承認しました（札 ${yen(ch.bill)} を受け取り）`:'承認しました'));
+    on('dRecv',async()=>{ if(!await run('recv',{id:r.id})) return; close(); render(); toast('受け取りました'); });
+    on('dBack',()=>askReason('dBack',why=>go('back',{why},'差戻しました'), it.no));
+    on('dCancel',()=>askReason('dCancel',why=>go('cancel',{why},'取消しました（番号は欠番）'), it.no));
+    on('dDel',()=>{
+      $('#shF').innerHTML=`<div class="why-row"><span>削除すると元に戻せません</span></div><button type="button" class="btn" id="whyBack">戻る</button><button type="button" class="btn danger solid" id="dDelOk">削除</button>`;
+      $('#whyBack').onclick=()=>openDetail(it.no);
+      $('#dDelOk').onclick=()=>go('del',{},'削除しました');
+    });
+    return;
+  }
+  on('dApprove',()=>{ it.state='承認済'; it.apAt=iso(today); it.apBy=me; save(); close(); render(); toast(it.pay==='cash'&&ch&&!ch.neg?`承認しました（札 ${yen(ch.bill)} を受け取り）`:'承認しました'); });
+  on('dRecv',()=>{ r.recvAt=iso(today); save(); close(); render(); toast('受け取りました'); });
+  on('dBack',()=>askReason('dBack',why=>{ it.state='差戻し'; it.backWhy=why; save(); close(); render(); toast('差戻しました'); }, it.no));
+  on('dDel',()=>{
+    $('#shF').innerHTML=`<div class="why-row"><span>削除すると元に戻せません</span></div><button type="button" class="btn" id="whyBack">戻る</button><button type="button" class="btn danger solid" id="dDelOk">削除</button>`;
+    $('#whyBack').onclick=()=>openDetail(it.no);
+    $('#dDelOk').onclick=()=>{ db.items=db.items.filter(x=>x!==it); save(); close(); render(); toast('削除しました'); };
+  });
+  on('dCancel',()=>askReason('dCancel',why=>{ it.state='取消'; it.cancelWhy=why; it.cancelAt=iso(today); it.cancelBy=me; save(); close(); render(); toast('取消しました（番号は欠番）'); }, it.no));
+}
+function askReason(btnId,fn,no){
+  const w=$('#why');
+  if(w){ const v=w.value.trim(); if(v) fn(v); else w.focus(); return; }
+  $('#shF').insertAdjacentHTML('afterbegin',`<div class="why-row"><label for="why">理由</label><input id="why"></div>`);
+  const b=$('#'+btnId);
+  $('#shF').querySelectorAll('button').forEach(x=>{ if(x!==b) x.remove(); });
+  b.insertAdjacentHTML('beforebegin','<button type="button" class="btn" id="whyBack">戻る</button>');
+  $('#whyBack').onclick=()=>openDetail(no);
+  b.classList.remove('line'); b.classList.add(btnId==='dCancel'?'solid':'pri'); b.disabled=true;
+  $('#why').oninput=e=>{ b.disabled=!e.target.value.trim(); };
+  $('#why').focus();
+}
+
+let tt; function toast(m){ let t=document.querySelector('.toast'); if(!t){ t=document.createElement('div'); t.className='toast'; t.setAttribute('role','status'); document.body.appendChild(t); } t.textContent=m; clearTimeout(tt); tt=setTimeout(()=>t.remove(),2400); }
+
+if(PROD){
+  main.innerHTML='<div class="empty" style="padding:40px 0"><span class="spin"></span> 読み込み中</div>';
+  run('list',{},true).then(r=>{ if(r) render(); else main.innerHTML='<div class="empty" style="padding:40px 0">読み込めませんでした</div>'; });
+} else render();
+document.addEventListener('pointerdown',()=>{ try{ HOST&&HOST.touch(); }catch(e){} },{passive:true});
+})();
+</script>
+
+</body>
+</html>
