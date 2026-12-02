@@ -212,6 +212,7 @@ main{max-width:760px;margin:0 auto;padding-block:16px 48px;padding-left:max(16px
 .change .coin{background:var(--gold-soft)}
 .warnline{font-size:13px;color:var(--red)}
 .ta{width:100%;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:9px 11px;font-size:16px;resize:vertical}
+.ta.grow{resize:none;overflow:hidden;line-height:1.5}   /* 目的は1行。長くなったら欄が広がる（2026-12-02 本人） */
 .cashbox{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:10px 12px}
 .fld2.cash{grid-column:1;grid-row:2 / 4}
 .fld2.bill{grid-column:2;grid-row:2}
@@ -698,7 +699,7 @@ function drawForm(){
       ${F.files.length<5?`<button type="button" class="addph" id="addPh"><b>＋</b><span>写真</span><span>ファイル</span></button>`:''}</div>
     ${PROD?'':`<div class="pick"><span class="demo-tag">見本のレシート</span>${SAMPLES.map(s=>`<button type="button" class="chip" data-sample="${s.id}">${s.label}</button>`).join('')}</div>`}
   </div>
-  <div class="sec"><h3>目的<span class="req">必須</span></h3><textarea id="fPurpose" class="ta" rows="2" aria-label="目的">${esc(F.purpose)}</textarea></div>
+  <div class="sec"><h3>目的<span class="req">必須</span></h3><textarea id="fPurpose" class="ta grow" rows="1" aria-label="目的">${esc(F.purpose)}</textarea></div>
   <div class="sec"><h3>内容</h3>
     ${F._reading?'<div class="reading"><span class="spin"></span>読み取り中</div>':''}
     <div class="fld"><label for="fShop">${isFuri(F)?'振込先':'取引先'}</label><div style="display:flex;gap:8px;align-items:center"><input id="fShop" value="${esc(F.shop)}">${tag('shop',F.shop)}</div></div>
@@ -733,9 +734,10 @@ function bindForm(){
   ['fTotal','fGiven','fFee'].forEach(id=>{ const el=$('#'+id); if(el) el.addEventListener('input',()=>{ sync(); updateLive(); }); });
   ['fBill','fCoin'].forEach(id=>{ const el=$('#'+id); if(el) el.addEventListener('input',()=>{ F._manual=true; sync(); updateLive(); }); });
   ['fPurpose','fItems','fMemo','fShop'].forEach(id=>{ const el=$('#'+id); if(el) el.addEventListener('input',()=>{ sync(); updateLive(); }); });
+  { const el=$('#fPurpose'); if(el){ const fit=()=>{ el.style.height='auto'; el.style.height=el.scrollHeight+2+'px'; }; el.addEventListener('input',fit); fit(); } }
   B.addEventListener('click',e=>{
     const t=e.target;
-    if(t.closest('#addPh')){ pickMenu(); return; }
+    if(t.closest('#addPh')){ document.getElementById('fileIn').click(); return; }   // ＋で端末の選択画面（写真ライブラリ・写真を撮る・ファイルを選択）をすぐ開く（2026-12-02 本人）
     const rm=t.closest('[data-rm]'); if(rm){ sync(); F.files.splice(Number(rm.dataset.rm),1); if(!F.files.length) F.read=null; drawForm(); return; }
     const vw=t.closest('[data-view]'); if(vw){ openFile(F.no,F.files[Number(vw.dataset.view)]); return; }
     const sm=t.closest('[data-sample]'); if(sm){ sync(); addSample(sm.dataset.sample); return; }
