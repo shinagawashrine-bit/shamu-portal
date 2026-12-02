@@ -1738,7 +1738,7 @@ function dayPanel(k) {
     <div class="day-h">
       <div class="row" style="align-items:flex-start;row-gap:6px"><div style="flex:1 0 auto"><div class="small muted">${warekiYear(d)}${k === TK ? '・今日' : ''}</div>
       <div class="dt">${mdw(d)}</div></div>
-      <div class="row day-acts"><span class="ev-pair">${kgShown(k) && k >= TK ? `<button class="btn act-btn kg-open" data-act="kgOpen" data-k="${k}">＋ 祈願の予約</button>` : ''}<button class="btn act-btn add-ev" data-act="addEvent" data-k="${k}">＋ 予定を追加</button></span>${k >= TK && isTemp() ? `<button class="btn act-btn" data-act="tempToggle" data-k="${k}" data-s="${S.me}">${S.tempWork.some(w => w.staff === S.me && w.date === k) ? '出勤を取り消す' : '出勤を登録'}</button>` : ''}${k >= TK && !isGuji() && !isTemp() ? (S.leaves.some(l => l.staff === S.me && l.date === k) ? `<button class="btn act-btn" style="color:var(--blue);border-color:var(--blue)" data-act="quickLeave" data-k="${k}">公休を取り消す</button>` : `<button class="btn act-btn" data-act="quickLeave" data-k="${k}">公休を申告</button>`) : ''}<a class="btn act-btn" href="#/diary/${k}" style="text-decoration:none;color:inherit">日報${k <= TK ? (S.diary[k] ? 'を見る' : 'を書く') : ''}</a></div></div>
+      <div class="row day-acts"><span class="ev-pair">${kgShown(k) && k >= TK ? `<button class="btn act-btn kg-open" data-act="kgOpen" data-k="${k}">＋ 祈願の予約</button>` : ''}<button class="btn act-btn add-ev" data-act="addEvent" data-k="${k}">＋ 予定を追加</button></span>${k >= TK && isTemp() ? `<button class="btn act-btn" data-act="tempToggle" data-k="${k}" data-s="${S.me}">${S.tempWork.some(w => w.staff === S.me && w.date === k) ? '出勤を取り消す' : '出勤を登録'}</button>` : ''}${k >= TK && !isGuji() && !isTemp() ? (S.leaves.some(l => l.staff === S.me && l.date === k) ? `<button class="btn act-btn" style="color:var(--blue);border-color:var(--blue)" data-act="quickLeave" data-k="${k}">公休を取り消す</button>` : `<button class="btn act-btn" data-act="quickLeave" data-k="${k}">公休申告</button>`) : ''}<a class="btn act-btn" href="#/diary/${k}" style="text-decoration:none;color:inherit">日報${k <= TK ? (S.diary[k] ? 'を見る' : 'を書く') : ''}</a></div></div>
       <div class="meta">${wxs}${HOLIDAYS[k] ? `<span class="tag red">${HOLIDAYS[k]}</span>` : ''}</div>
       <div class="kfull">${kt.join('')}</div>
     </div>
@@ -1766,7 +1766,7 @@ function calPickerModal() {
 /* 休みの残り日数（表示している月・ログイン中の人） */
 function leaveLeft(staffId, m) {
   const ymk = ym(m);
-  const used = S.leaves.filter(l => l.staff === staffId && l.date.startsWith(ymk) && parse(l.date).getDate() !== 8).length;
+  const used = S.leaves.filter(l => l.staff === staffId && l.date.startsWith(ymk)).length;   // 2026-12-02 本人：毎月8日を数えない処理（v1の読み違いの名残）を外した
   return { quota: S.rules.leaveQuota, used, left: S.rules.leaveQuota - used };
 }
 function vHome() {
@@ -1792,7 +1792,7 @@ function vHome() {
         <div class="cal-nav"><button class="btn sm" data-act="calMove" data-n="-1">${ICON.left}<span>${isMonth ? (new Date(calCursor.getFullYear(), calCursor.getMonth() - 1, 1).getMonth() + 1) + '月' : '前の週'}</span></button><button class="btn sm" data-act="calToday">今日</button><button class="btn sm" data-act="calMove" data-n="1"><span>${isMonth ? (new Date(calCursor.getFullYear(), calCursor.getMonth() + 1, 1).getMonth() + 1) + '月' : '次の週'}</span>${ICON.right}</button></div>
         <div class="cal-r"><div class="seg"><button class="${isMonth ? 'on' : ''}" data-act="calView" data-v="month">月</button><button class="${!isMonth ? 'on' : ''}" data-act="calView" data-v="week">週</button></div>
         <button class="btn act-btn add-ev" data-act="addEvent" data-k="${selDay}">＋ 予定を追加</button>
-        ${isTemp() ? `<div class="leave-box"><button class="btn pri act-btn" data-act="tempToggle" data-k="${selDay}" data-s="${S.me}">${S.tempWork.some(w => w.staff === S.me && w.date === selDay) ? '出勤を取り消す' : '＋ 出勤を登録'}</button><span class="leave-left">${md(parse(selDay))}・${lm.getMonth() + 1}月の出勤 <b>${S.tempWork.filter(w => w.staff === S.me && w.date.startsWith(ym(lm))).length}日</b></span></div>` : ''}${isGuji() || isTemp() ? '' : `<div class="leave-box"><button class="btn pri act-btn" data-act="leaveModal" data-k="${selDay}">公休を申告</button><span class="leave-left">${lm.getMonth() + 1}月の公休 <b class="${ll.left < 0 ? 'down' : ''}">残${ll.left}日</b><span class="muted">（${ll.quota}日中）</span></span></div>`}</div>
+        ${isTemp() ? `<div class="leave-box"><button class="btn pri act-btn" data-act="tempToggle" data-k="${selDay}" data-s="${S.me}">${S.tempWork.some(w => w.staff === S.me && w.date === selDay) ? '出勤を取り消す' : '＋ 出勤を登録'}</button><span class="leave-left">${md(parse(selDay))}・${lm.getMonth() + 1}月の出勤 <b>${S.tempWork.filter(w => w.staff === S.me && w.date.startsWith(ym(lm))).length}日</b></span></div>` : ''}${isGuji() || isTemp() ? '' : `<div class="leave-box"><button class="btn pri act-btn" data-act="leaveModal" data-k="${selDay}">公休申告</button><span class="leave-left">${lm.getMonth() + 1}月の公休 <b class="${ll.left < 0 ? 'down' : ''}">残${ll.left}日</b><span class="muted">（${ll.quota}日中）</span></span></div>`}</div>
       </div>
       ${isMonth ? monthView() : weekView()}
       <div class="layers layers-below"><button class="chip ${mineOnly() ? 'on mine-on' : ''}" data-act="mineOnly">${mineOnly() ? '✓ ' : ''}自分の予定だけ</button><span style="width:1px;background:var(--line);margin:0 2px"></span>${chip('sai', '祭典', 'var(--shu)')}${PROD ? '' : chip('kigan', '祈願・外祭', 'var(--brand)')}${chip('visit', '来訪者', 'var(--violet)')}${chip('out', '外出', 'var(--pink)')}${chip('leave', '公休・臨時職員', 'var(--blue)')}${chip('baito', '助勤', 'var(--green)')}${chip('koyomi', '六曜・吉日', 'var(--gold)')}${chip('bunka', '季節の行事', 'var(--gold)')}</div>
@@ -1844,9 +1844,8 @@ function addEventModal(k, type = 'visit') {
 
 function leaveModal(k) {
   const mine = S.leaves.filter(l => l.staff === S.me && l.date >= TK).sort((a, b) => a.date < b.date ? -1 : 1).slice(0, 8);
-  modal(`<div class="modal-h"><h3>公休を申告</h3><span class="sp"></span><button class="icon-btn" data-act="closeModal">${ICON.x}</button></div>
+  modal(`<div class="modal-h"><h3>公休申告</h3><span class="sp"></span><button class="icon-btn" data-act="closeModal">${ICON.x}</button></div>
   <div class="modal-b">
-    <div class="note" style="margin-bottom:14px">${ICON.info}<span>承認は不要です。登録するとすぐカレンダーに表示されます。申告の締切はありません。公休は1人<b>月${S.rules.leaveQuota}日</b>。1日に休めるのは<b>平日${S.rules.leaveCap.weekday}人・土日祝${S.rules.leaveCap.weekend}人・イベントの日${S.rules.leaveCap.event}人</b>までで、超える日は登録できません。</span></div>
     <div class="field"><label>だれの公休</label><select class="input" id="lvWho">${STAFF.map(s => `<option value="${s.id}" ${s.id === (isGuji() ? 'katsushi' : S.me) ? 'selected' : ''}>${s.name}</option>`).join('')}</select></div>
     <div class="grid2"><div class="field"><label>開始日</label>${warekiField(k, {id: 'lvFrom', label: '開始日'})}</div><div class="field"><label>終了日</label>${warekiField(k, {id: 'lvTo', label: '終了日'})}</div></div>
     <div class="field"><label>メモ（任意）</label><input class="input" id="lvMemo" placeholder="例：通院のため"></div>
@@ -3949,7 +3948,7 @@ async function afterLogin(r) {
 }
 
 /* ── 新しい版が出たら自動で読み直す（ホーム画面に追加した神社くんも、開き直したときに新しくなる） ── */
-const BUILD = '20261202151444';
+const BUILD = '20261202155051';
 const REJI_PAGE = true;   // レジ専用の入口（reji.html）のとき true。build.py が書き換える
 const pageStamp = Date.parse(document.lastModified) || Date.now();   // 開いている画面ファイルの日付
 async function checkUpdate() {

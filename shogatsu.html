@@ -1784,7 +1784,7 @@ function seedG(st) {   // 見本の人と希望（作り物）
   st.menShift = { eve: { gm1: 'T', gm2: 'T', gm3: 'T' } };
   st.tomari = KOIZUMI.slice();   // 小泉家：夕食は自動で「あり」
   st.homeTemp = sampleHomeTemp();
-  const kd = DAYS.filter(d => d.kind !== 'eve'); st.leaves = { [(kd[6] || {}).k]: ['鈴木'], [(kd[10] || {}).k]: ['今井'] };   // 見本：神職の休み（本番は神社くんの休み申告から）
+  const kd = DAYS.filter(d => d.kind !== 'eve'); st.leaves = { [(kd[6] || {}).k]: ['鈴木'], [(kd[10] || {}).k]: ['今井'] };   // 見本：神職の公休（本番は神社くんの公休申告から）
 }
 const G_URLS = { goshuin: PAGE_URL + '#goshuin', kitchen: PAGE_URL + '#daidokoro', men: PAGE_URL + '#otoko' };   // 見本のシフト登録URL。御朱印と台所で別（2026-11-11 本人）
 const gById = id => (S.goMembers || []).find(m => m.id === id);
@@ -1984,7 +1984,7 @@ document.addEventListener('submit', e => { if (e.target.id !== 'gnf') return; e.
   S.goMembers.push(n); S.goAvail[n.id] = {}; save(); gGoShift(n.id); render(); window.scrollTo(0, 0); });
 
 /* ===== 食事（お弁当・夕食。2026-11-11 本人）=====
-   お昼：その日に出ている全員（神職は神社くんの休み申告から、巫女・御朱印・台所はシフトから）。
+   お昼：その日に出ている全員（神職は神社くんの公休申告から、巫女・御朱印・台所はシフトから）。
    夕食：希望者だけ。その日に確かめて「あり」にする。小泉家（宮司・真奈美）は最初から「あり」。業者は毎日ちがう */
 const SHINSHOKU = ['宮司', '勝史', '鈴木', '今井'];
 const HELPERS = ['はんぺん'];   // 三が日の「本殿」の人（台所の下に出す。2026-11-15 本人：畠山→はんぺん、お手伝い→本殿）
@@ -2127,8 +2127,8 @@ function vMeal() {
   const grps = ['神職', '臨時神職', '巫女', '授与所（男性）', '御朱印', '台所', '本殿'];
   const hd = hasDinner(k), cs = hd ? 3 : 2;
   const rows = grps.map(g => { const xs = ps.filter(p => p.grp === g); if (!xs.length) return '';
-    return `<tr class="grp"><td colspan="${cs}">${g}（${xs.filter(p => !p.off).length}人）${g === '神職' ? ' <span class="kind">神社くんの休み申告から</span>' : g === '臨時神職' ? ' <span class="kind">神社くんのホームから</span>' : ''}</td></tr>` + xs.map(p => p.off
-      ? `<tr class="off"><td>${esc(p.name)}</td><td colspan="${cs - 1}"><span class="tag">休み</span></td></tr>`
+    return `<tr class="grp"><td colspan="${cs}">${g}（${xs.filter(p => !p.off).length}人）${g === '神職' ? ' <span class="kind">神社くんの公休申告から</span>' : g === '臨時神職' ? ' <span class="kind">神社くんのホームから</span>' : ''}</td></tr>` + xs.map(p => p.off
+      ? `<tr class="off"><td>${esc(p.name)}</td><td colspan="${cs - 1}"><span class="tag">公休</span></td></tr>`
       : `<tr><td>${esc(p.name)}${p.canStay ? ` <button class="tog sm ${p.tomari ? 'on' : ''}" data-mst="${p.key.slice(2)}" aria-pressed="${p.tomari}">泊まり</button>` : ''}</td><td><button class="tog ${lunchOn(k, p) ? 'on' : ''}" data-ml="${p.key}" aria-pressed="${lunchOn(k, p)}">${lunchOn(k, p) ? 'あり' : 'なし'}</button></td>${hd ? `<td><button class="tog ${dinnerOn(k, p) ? 'on' : ''}" data-md="${p.key}" aria-pressed="${dinnerOn(k, p)}">${dinnerOn(k, p) ? 'あり' : 'なし'}</button></td>` : ''}</tr>`).join(''); }).join('');
   const gtog = (i, m, on) => `<button class="tog ${on ? 'on' : ''}" data-gm="${i},${m}" aria-pressed="${!!on}">${on ? 'あり' : 'なし'}</button>`;
   const gRows = guestsOf(k).map((g, i) => `<tr><td><span class="row" style="gap:6px;flex-wrap:nowrap"><input class="in" data-gname="${i}" value="${esc(g.name || '')}" placeholder="名前（来客・予備など）" style="width:200px"><input class="in" type="number" min="1" inputmode="numeric" data-gnum="${i}" value="${gCnt(g)}" aria-label="個数" style="width:60px;text-align:right"><span>個</span><button class="btn" data-gdel="${i}" aria-label="この行を消す">消す</button></span></td><td>${gtog(i, 'L', g.L)}</td>${hd ? `<td>${gtog(i, 'D', g.D)}</td>` : ''}</tr>`).join('');
