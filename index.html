@@ -3948,7 +3948,7 @@ async function afterLogin(r) {
 }
 
 /* ── 新しい版が出たら自動で読み直す（ホーム画面に追加した神社くんも、開き直したときに新しくなる） ── */
-const BUILD = '20261202155051';
+const BUILD = '20261202160223';
 const REJI_PAGE = false;   // レジ専用の入口（reji.html）のとき true。build.py が書き換える
 const pageStamp = Date.parse(document.lastModified) || Date.now();   // 開いている画面ファイルの日付
 async function checkUpdate() {
@@ -5572,7 +5572,7 @@ function sgKeep() {
      ＝ほかの職員の申請が届かない。承認者（勝史）にだけ全員の分が届く
    ========================================================= */
 const KH_PAGE = PROD ? 'keihi.html' : 'keihi-demo.html';
-const KH_VER = 'ffb2573de7';   // 経費の画面の版（build.py が中身から作る）
+const KH_VER = 'e77ddb20af';   // 経費の画面の版（build.py が中身から作る）
 window.KH_HOST = {
   prod: PROD,
   api(op, body) {

@@ -202,8 +202,8 @@ main{max-width:760px;margin:0 auto;padding-block:16px 48px;padding-left:max(16px
 .chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 13px;font-size:14px}
 .chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink);font-weight:600}
 .chip.big{flex:1 1 auto;min-width:0;text-align:center;border-radius:12px;padding:12px 8px;white-space:nowrap;font-size:14px}
-.chips:has(.chip.big){flex-wrap:nowrap;gap:6px}
-@media (max-width:360px){.chip.big{font-size:12.5px;padding:11px 4px;letter-spacing:-.02em}.chips:has(.chip.big){gap:4px}}
+.chips:has(.chip.big){display:grid;grid-template-columns:1fr 1fr;gap:6px}   /* 支払方法は4つ：2つずつ2段（2026-12-02 振込を追加） */
+@media (max-width:360px){.chip.big{font-size:13px;padding:11px 4px}}
 .change{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .change div{border-radius:12px;padding:10px 12px;background:var(--fill)}
 .change span{display:block;font-size:12px;color:var(--text-2)}
@@ -322,9 +322,10 @@ if(HOST){ document.body.classList.add('embed'); if(PROD) document.body.classList
 let PEOPLE = [ {id:'katsushi',name:'勝史'}, {id:'suzuki',name:'鈴木'}, {id:'imai',name:'今井'} ];   // 並びは 宮司・勝史・鈴木・今井（宮司は精算しない）
 let APPROVER = 'katsushi';
 const CATS = ['祭事','本殿','社務所','境内','台所','例大祭','正月','接待等','その他'];   // 分類（勝史が承認時に選ぶ。本番は設定の表）
-const PAYS = [ {id:'cash',name:'社務所の現金'}, {id:'card',name:'クレジットカード'}, {id:'tate',name:'立替'} ];
+const PAYS = [ {id:'cash',name:'社務所の現金'}, {id:'furi',name:'振込'}, {id:'tate',name:'立替'}, {id:'card',name:'クレジットカード'} ];   // 並び：上の段 現金・振込、下の段 立替・クレジットカード（2026-12-02 本人）   // 振込＝神社のお金で振り込んだもの（請求書・振込用紙）。返金なし。自分のお金で振り込んだら立替（2026-12-02 本人）
+const isFuri = o => o && o.pay==='furi';
 const BILL_LINE = 1000;   // これ以上は札で返す
-const KEY = 'shamu-keihi-demo-v6';
+const KEY = 'shamu-keihi-demo-v8';
 const pname = id => (PEOPLE.find(p=>p.id===id)||{name:id}).name;
 const payName = id => (PAYS.find(p=>p.id===id)||{name:id}).name;
 const yen = n => (n==null||n==='')?'—':'¥'+Number(n).toLocaleString('ja-JP');
@@ -417,6 +418,12 @@ const SAMPLES = [
     {t:'領収書',c:1,b:1,s:22,line:1},{t:'品川神社 様',s:16},{t:'ご注文日 '+d.replace(/-/g,'/'),s:14},{t:'ご注文番号 250-1234567',s:14,line:1},
     {t:'コピー用紙 A4 5,000枚',r:'¥3,280'},{t:'トナー（黒）',r:'¥8,900',line:1},{t:'ご請求額',r:'¥12,180',b:1,s:20},{t:'お支払い方法 クレジットカード',s:13},{t:'オフィス用品の通販',s:14}]}) },
 ];
+SAMPLES.push({ id:'s5', label:'請求書', read:{date:iso(daysAgo(0)),shop:'品川印刷',total:33000}, img:d=>receipt({bg:'#ffffff',stamp:'品川印刷',lines:[
+    {t:'請  求  書',c:1,b:1,s:22,line:1},{t:'品川神社 御中',s:16,under:1,gap:36},{t:'ご請求金額 ¥33,000-',s:18,b:1},{t:'例大祭ポスター B2 100枚',r:'¥30,000'},{t:'消費税',r:'¥3,000',line:1},
+    {t:'お振込先 ○○銀行 品川支店',s:13},{t:'普通 0000000 シナガワインサツ',s:13},{t:'お支払期限 '+d.replace(/-/g,'/'),s:13},{t:'品川印刷',s:15,b:1}]}) });
+SAMPLES.push({ id:'s6', label:'振込の控え', read:{date:iso(daysAgo(0)),shop:'品川印刷',total:33000,fee:440}, img:d=>receipt({bg:'#f4f8fb',lines:[
+    {t:'振込受付書（お客様控え）',c:1,b:1,s:18,line:1},{t:'受付日 '+d.replace(/-/g,'/'),s:14},{t:'お振込先 ○○銀行 品川支店',s:14},{t:'普通 0000000',s:14},{t:'受取人 シナガワインサツ',s:14,line:1},
+    {t:'お振込金額',r:'¥33,000',b:1},{t:'振込手数料',r:'¥440'},{t:'合計',r:'¥33,440',line:1},{t:'依頼人 シュウキョウホウジン シナガワジンジャ',s:12}]}) });
 const imgCache={};
 const sampleImg = (id,d) => { d=d||iso(today); const k=id+d; return imgCache[k] || (imgCache[k]=SAMPLES.find(s=>s.id===id).img(d)); };
 
@@ -431,6 +438,7 @@ function seed(){
   add({by:'suzuki',at:iso(daysAgo(1)),files:[{s:'s2',dt:iso(daysAgo(1))}],read:{date:iso(daysAgo(1)),shop:'ホームセンター みなと',total:6550},date:iso(daysAgo(1)),shop:'ホームセンター みなと',total:6550,purpose:'境内の掃除と剪定の道具',pay:'cash',given:10000,items:'竹ぼうき・剪定ばさみ・軍手'});
   add({by:'imai',at:iso(daysAgo(1)),files:[{s:'s1',dt:iso(daysAgo(1))}],read:{date:iso(daysAgo(1)),shop:'北品川ストア',total:1184},date:iso(daysAgo(1)),shop:'北品川ストア',total:1184,purpose:'授与所のレジの電池とゴミ袋',pay:'cash',given:2000});
   add({by:'imai',at:iso(daysAgo(0)),files:[{s:'s4',dt:iso(daysAgo(1))}],read:{date:iso(daysAgo(1)),shop:'オフィス用品の通販',total:12180},date:iso(daysAgo(1)),shop:'オフィス用品の通販',total:12180,purpose:'コピー用紙',pay:'card',state:'差戻し',backWhy:'何に使うものか書いてください'});
+  add({by:'imai',at:iso(daysAgo(0)),files:[{s:'s5',dt:iso(daysAgo(0))}],read:{date:iso(daysAgo(0)),shop:'品川印刷',total:33000},date:iso(daysAgo(0)),shop:'品川印刷',total:33000,purpose:'例大祭のポスター印刷',pay:'furi',fee:440});
   return {items,seq,refunds:[],how:'cash',cats:CATS.slice()};
 }
 let db;
@@ -562,7 +570,7 @@ function renderApprove(){
   if(apView==='done'){
     const yms=[...new Set(doneAll.map(bym).concat(cur))].sort();
     const ix=yms.indexOf(apYm);
-    const total=done.reduce((t,i)=>t+Number(i.total||0),0);
+    const total=done.reduce((t,i)=>t+Number(i.total||0)+Number(i.fee||0),0);   // 振込の手数料も含める
     const coin=done.reduce((t,i)=>{ const c=change(i); return t+(c&&!c.neg?c.coin:0); },0);
     h+=`<div class="ympick"><button type="button" class="btn sm" data-ym="${ix>0?yms[ix-1]:''}" ${ix>0?'':'disabled'} aria-label="前の月">‹</button><b><button type="button" class="ymbtn" id="apPick">${ymLabel(apYm)}</button></b><button type="button" class="btn sm" data-ym="${ix<yms.length-1?yms[ix+1]:''}" ${ix<yms.length-1?'':'disabled'} aria-label="次の月">›</button></div>`;
     h+=`<div class="ymsum"><span>合計 <b class="num">${yen(total)}</b></span><span>小銭 <b class="num">${yen(coin)}</b></span></div>`;
@@ -675,7 +683,7 @@ function viewer(src){ const v=document.createElement('div'); v.className='viewer
 let F=null;   // 入力中
 function openForm(no){
   const src = no ? db.items.find(i=>i.no===no) : null;
-  F = src ? JSON.parse(JSON.stringify(src)) : {files:[],read:null,date:'',shop:'',total:null,items:'',memo:'',purpose:'',pay:'',given:null};
+  F = src ? JSON.parse(JSON.stringify(src)) : {files:[],read:null,date:'',shop:'',total:null,fee:null,items:'',memo:'',purpose:'',pay:'',given:null};
   F._edit = !!src; F._reading=false; F._manual = !!(src && src.pay==='cash' && src.bill!=null && src.given && (()=>{ const x=autoCh(src.given-src.total); return x.bill!==src.bill||x.coin!==src.coin; })()); F._approver = src && me===APPROVER && src.by!==me;
   drawForm();
 }
@@ -683,9 +691,9 @@ function drawForm(){
   const r=F.read||{};
   const tag=(k,v)=> F.read ? ((String(r[k]??'')===String(v??'') && v!=='' && v!=null) ? '<span class="read">読み取り</span>' : (r[k]!=null&&r[k]!==''||v)?'<span class="fix">直した</span>':'' ) : '';
   const ch=change(F);
-  const ok = F.files.length && F.total>0 && F.date && F.purpose && F.pay && (F.pay!=='cash' || (F.given && ch && !ch.neg));
+  const ok = F.files.length && F.total>0 && F.date && F.purpose && F.pay && (F.pay!=='cash' || (F.given && ch && !ch.neg)) && (F.pay!=='furi' || F.fee!=null);   // 振込は手数料が必須（かからないときは0。2026-12-02 本人）
   const body=`
-  <div class="sec"><h3>領収書<span class="req">必須</span></h3>
+  <div class="sec"><h3>${isFuri(F)?'請求書・控え':'領収書'}<span class="req">必須</span></h3>
     <div class="photos">${F.files.map((f,i)=>`<div class="ph"><img src="${imgOf(f)}" alt="" data-view="${i}"${f.id?` data-fid="${f.id}" data-ftype="${f.type||''}"`:''}><button type="button" data-rm="${i}" aria-label="外す">×</button></div>`).join('')}
       ${F.files.length<5?`<button type="button" class="addph" id="addPh"><b>＋</b><span>写真</span><span>ファイル</span></button>`:''}</div>
     ${PROD?'':`<div class="pick"><span class="demo-tag">見本のレシート</span>${SAMPLES.map(s=>`<button type="button" class="chip" data-sample="${s.id}">${s.label}</button>`).join('')}</div>`}
@@ -693,9 +701,9 @@ function drawForm(){
   <div class="sec"><h3>目的<span class="req">必須</span></h3><textarea id="fPurpose" class="ta" rows="2" aria-label="目的">${esc(F.purpose)}</textarea></div>
   <div class="sec"><h3>内容</h3>
     ${F._reading?'<div class="reading"><span class="spin"></span>読み取り中</div>':''}
-    <div class="fld"><label for="fShop">取引先</label><div style="display:flex;gap:8px;align-items:center"><input id="fShop" value="${esc(F.shop)}">${tag('shop',F.shop)}</div></div>
+    <div class="fld"><label for="fShop">${isFuri(F)?'振込先':'取引先'}</label><div style="display:flex;gap:8px;align-items:center"><input id="fShop" value="${esc(F.shop)}">${tag('shop',F.shop)}</div></div>
     <div class="fld"><label for="fItems">品目</label><textarea id="fItems" rows="1">${esc(F.items)}</textarea></div>
-    <div class="fld"><label for="fDate">購入日<span class="req">必須</span></label><div style="display:flex;gap:8px;align-items:center"><button type="button" class="btn datebtn" id="fDateBtn">${F.date?wDate(F.date):'日付を選ぶ'}</button><input type="hidden" id="fDate" value="${esc(F.date)}">${tag('date',F.date)}</div></div>
+    <div class="fld"><label for="fDate">${isFuri(F)?'振込日':'購入日'}<span class="req">必須</span></label><div style="display:flex;gap:8px;align-items:center"><button type="button" class="btn datebtn" id="fDateBtn">${F.date?wDate(F.date):'日付を選ぶ'}</button><input type="hidden" id="fDate" value="${esc(F.date)}">${tag('date',F.date)}</div></div>
     <div class="fld"><label for="fTotal">金額<span class="req">必須</span></label><div style="display:flex;gap:8px;align-items:center"><div class="yen" style="flex:1"><input id="fTotal" inputmode="numeric" value="${F.total??''}"></div>${tag('total',F.total)}</div></div>
     <div class="fld"><label for="fMemo">メモ</label><textarea id="fMemo" rows="1">${esc(F.memo)}</textarea></div>
   </div>
@@ -705,6 +713,7 @@ function drawForm(){
       <div class="fld2 bill"><label for="fBill">札</label><div class="yen"><input id="fBill" inputmode="numeric" value="${ch&&!ch.neg?ch.bill:''}"></div></div>
       <div class="fld2 coin"><label for="fCoin">小銭</label><div class="yen"><input id="fCoin" inputmode="numeric" value="${ch&&!ch.neg?ch.coin:''}"></div></div>
     </div><div id="cashMsg">${cashMsg(ch)}</div>`:''}
+    ${isFuri(F)?`<div class="fld" style="margin-top:12px"><label for="fFee">手数料<span class="req">必須</span></label><div style="display:flex;gap:8px;align-items:center"><div class="yen" style="flex:1"><input id="fFee" inputmode="numeric" value="${F.fee??''}"></div>${tag('fee',F.fee)}</div></div>`:''}
   </div>`;
   const title = F._approver ? '編集' : F._edit ? (F.state==='差戻し'?'修正':'編集') : '申請';
   const label = F._approver ? '保存' : F._edit && F.state==='承認済' ? '保存' : F._edit && F.state!=='差戻し' ? '保存' : (F._edit?'再申請':'申請');
@@ -718,10 +727,10 @@ function drawForm(){
 }
 function bindForm(){
   const B=$('#shB');
-  const sync=()=>{ F.purpose=$('#fPurpose').value.trim(); F.date=$('#fDate').value; F.shop=$('#fShop').value.trim(); const t=$('#fTotal').value.replace(/[^\d]/g,''); F.total=t?Number(t):null; F.items=$('#fItems').value; F.memo=$('#fMemo').value; const g=$('#fGiven'); if(g){ const v=g.value.replace(/[^\d]/g,''); F.given=v?Number(v):null; } if(F._manual && $('#fBill')){ const b=$('#fBill').value.replace(/[^\d]/g,''), c=$('#fCoin').value.replace(/[^\d]/g,''); F.bill=Number(b||0); F.coin=Number(c||0); } };
-  const db_=$('#fDateBtn'); if(db_) db_.onclick=()=>pickWareki({month:false,value:$('#fDate').value,label:'購入日',allow:v=>v<=iso(today),onPick:v=>{ $('#fDate').value=v; $('#fDate').dispatchEvent(new Event('change')); }});
+  const sync=()=>{ F.purpose=$('#fPurpose').value.trim(); F.date=$('#fDate').value; F.shop=$('#fShop').value.trim(); const t=$('#fTotal').value.replace(/[^\d]/g,''); F.total=t?Number(t):null; F.items=$('#fItems').value; F.memo=$('#fMemo').value; const fe=$('#fFee'); if(fe){ const v=fe.value.replace(/[^\d]/g,''); F.fee=v?Number(v):null; } const g=$('#fGiven'); if(g){ const v=g.value.replace(/[^\d]/g,''); F.given=v?Number(v):null; } if(F._manual && $('#fBill')){ const b=$('#fBill').value.replace(/[^\d]/g,''), c=$('#fCoin').value.replace(/[^\d]/g,''); F.bill=Number(b||0); F.coin=Number(c||0); } };
+  const db_=$('#fDateBtn'); if(db_) db_.onclick=()=>pickWareki({month:false,value:$('#fDate').value,label:isFuri(F)?'振込日':'購入日',allow:v=>v<=iso(today),onPick:v=>{ $('#fDate').value=v; $('#fDate').dispatchEvent(new Event('change')); }});
   ['fDate','fShop'].forEach(id=>{ const el=$('#'+id); if(el) el.addEventListener('change',()=>{ sync(); drawForm(); }); });
-  ['fTotal','fGiven'].forEach(id=>{ const el=$('#'+id); if(el) el.addEventListener('input',()=>{ sync(); updateLive(); }); });
+  ['fTotal','fGiven','fFee'].forEach(id=>{ const el=$('#'+id); if(el) el.addEventListener('input',()=>{ sync(); updateLive(); }); });
   ['fBill','fCoin'].forEach(id=>{ const el=$('#'+id); if(el) el.addEventListener('input',()=>{ F._manual=true; sync(); updateLive(); }); });
   ['fPurpose','fItems','fMemo','fShop'].forEach(id=>{ const el=$('#'+id); if(el) el.addEventListener('input',()=>{ sync(); updateLive(); }); });
   B.addEventListener('click',e=>{
@@ -730,7 +739,7 @@ function bindForm(){
     const rm=t.closest('[data-rm]'); if(rm){ sync(); F.files.splice(Number(rm.dataset.rm),1); if(!F.files.length) F.read=null; drawForm(); return; }
     const vw=t.closest('[data-view]'); if(vw){ openFile(F.no,F.files[Number(vw.dataset.view)]); return; }
     const sm=t.closest('[data-sample]'); if(sm){ sync(); addSample(sm.dataset.sample); return; }
-    const pa=t.closest('[data-paysel]'); if(pa){ sync(); F.pay=pa.dataset.paysel; if(F.pay!=='cash'){ F.given=null; F.bill=null; F.coin=null; F._manual=false; } drawForm(); return; }
+    const pa=t.closest('[data-paysel]'); if(pa){ sync(); F.pay=pa.dataset.paysel; if(F.pay!=='cash'){ F.given=null; F.bill=null; F.coin=null; F._manual=false; } if(F.pay!=='furi') F.fee=null; else if(F.fee==null && F.read && F.read.fee) F.fee=F.read.fee; drawForm(); return; }
     const gv=t.closest('[data-given]'); if(gv){ sync(); F.given=Number(gv.dataset.given); $('#fGiven').value=F.given; updateLive(); return; }
   });
   $('#fCancel').onclick=()=>{ if(F._edit) openDetail(F.no); else close(); };
@@ -739,7 +748,7 @@ function bindForm(){
 function updateLive(){
   if(F.pay==='cash' && !F._manual){ F.bill=null; F.coin=null; }
   const ch=change(F);
-  const ok = F.files.length && F.total>0 && F.date && F.purpose && F.pay && (F.pay!=='cash' || (F.given && ch && !ch.neg));
+  const ok = F.files.length && F.total>0 && F.date && F.purpose && F.pay && (F.pay!=='cash' || (F.given && ch && !ch.neg)) && (F.pay!=='furi' || F.fee!=null);   // 振込は手数料が必須（かからないときは0。2026-12-02 本人）
   $('#fOk').disabled=!ok;
   if(F.pay==='cash' && $('#fBill')){
     if(!F._manual){ $('#fBill').value = ch&&!ch.neg?ch.bill:''; $('#fCoin').value = ch&&!ch.neg?ch.coin:''; }
@@ -752,7 +761,7 @@ function addSample(id){
   const dt=s.read.date||iso(today); F.files.push({s:id,dt});
   if(F.files.length===1){
     F._reading=true; drawForm();
-    setTimeout(()=>{ F._reading=false; F.read=Object.assign({},s.read); F.date=s.read.date; F.shop=s.read.shop; F.total=s.read.total; if(id==='s4'&&!F.pay) F.pay='card'; if(!document.getElementById('shB')) return; drawForm(); },1100);
+    setTimeout(()=>{ F._reading=false; F.read=Object.assign({},s.read); F.date=s.read.date; F.shop=s.read.shop; F.total=s.read.total; if(s.read.fee) F.fee=s.read.fee; if(id==='s4'&&!F.pay) F.pay='card'; if((id==='s5'||id==='s6')&&!F.pay) F.pay='furi'; if(!document.getElementById('shB')) return; drawForm(); },1100);
   } else drawForm();
 }
 function pickMenu(){
@@ -778,7 +787,7 @@ document.querySelectorAll('.rin').forEach(inp=>inp.addEventListener('change',asy
       F._reading=true; drawForm();
       const r=await run('ocr',{b64:F.files[0].b64,type:F.files[0].type},true);
       F._reading=false;
-      if(r && r.read){ F.read=r.read; F._text=r.text||''; if(!F.date&&r.read.date&&r.read.date<=iso(today)) F.date=r.read.date; if(!F.shop&&r.read.shop) F.shop=r.read.shop; if(F.total==null&&r.read.total) F.total=r.read.total; }
+      if(r && r.read){ F.read=r.read; F._text=r.text||''; if(!F.date&&r.read.date&&r.read.date<=iso(today)) F.date=r.read.date; if(!F.shop&&r.read.shop) F.shop=r.read.shop; if(F.total==null&&r.read.total) F.total=r.read.total; if(F.fee==null&&r.read.fee) F.fee=r.read.fee; }
     }
     if(document.getElementById('shB')) drawForm();
     return;
@@ -802,7 +811,7 @@ async function submitProd(){
   let bill=null, coin=null; if(F.pay==='cash'){ const c=change(F); if(c&&!c.neg){ bill=c.bill; coin=c.coin; } }
   const body={ no:F._edit?F.no:'', thumb, text:F._text||'',
     files:F.files.map(f=>f.id?{id:f.id}:{type:f.type,name:f.name,b64:f.b64}),
-    f:{date:F.date,shop:F.shop,total:F.total,items:F.items,memo:F.memo,purpose:F.purpose,pay:F.pay,given:F.pay==='cash'?F.given:null,bill,coin,read:F.read} };
+    f:{date:F.date,shop:F.shop,total:F.total,fee:F.pay==='furi'?F.fee:null,items:F.items,memo:F.memo,purpose:F.purpose,pay:F.pay,given:F.pay==='cash'?F.given:null,bill,coin,read:F.read} };
   const wasBack = F._edit && F.state==='差戻し' && !F._approver;
   const r=await run('save',body); if(!r) return;
   render();
@@ -818,18 +827,19 @@ function submit(){
   if(PROD){ submitProd(); return; }
   if(F._edit){
     const it=db.items.find(i=>i.no===F.no);
-    const fields=[['purpose','目的',v=>v||'—'],['cat','分類',v=>v||'—'],['shop','取引先',v=>v||'—'],['items','品目',v=>v||'—'],['date','購入日',v=>md(v)],['total','金額',yen],['memo','メモ',v=>v||'—'],['pay','支払方法',payName],['given','現金',yen],['bill','札',yen],['coin','小銭',yen]];
+    const fields=[['purpose','目的',v=>v||'—'],['cat','分類',v=>v||'—'],['shop','取引先',v=>v||'—'],['items','品目',v=>v||'—'],['date','購入日',v=>md(v)],['total','金額',yen],['fee','手数料',yen],['memo','メモ',v=>v||'—'],['pay','支払方法',payName],['given','現金',yen],['bill','札',yen],['coin','小銭',yen]];
     const ch=[]; fields.forEach(([k,l,fmt])=>{ if(String(it[k]??'')!==String(F[k]??'')) ch.push([l,fmt(it[k]),fmt(F[k])]); });
     if(it.files.length!==F.files.length) ch.push(['写真',it.files.length+'枚',F.files.length+'枚']);
     if(F.pay==='cash'){ const c=change(F); F.bill=c&&!c.neg?c.bill:null; F.coin=c&&!c.neg?c.coin:null; } else { F.bill=null; F.coin=null; }
-    ['date','shop','total','items','memo','purpose','cat','pay','given','bill','coin','files','read'].forEach(k=>it[k]=F[k]);
+    if(F.pay!=='furi') F.fee=null;
+    ['date','shop','total','fee','items','memo','purpose','cat','pay','given','bill','coin','files','read'].forEach(k=>it[k]=F[k]);
     if(ch.length) it.history.push({at:iso(today),by:me,ch});
     let msg='保存しました';
     if(it.state==='差戻し' && !F._approver){ it.state='申請中'; it.backWhy=''; msg='再申請しました'; }
     save(); openDetail(it.no); render(); toast(msg); return;
   }
   const ym=ymOf(iso(today)); db.seq[ym]=(db.seq[ym]||0)+1;
-  const it={no:ym+'-'+pad(db.seq[ym],3),ym,by:me,at:iso(today),files:F.files,read:F.read,date:F.date,shop:F.shop,total:F.total,items:F.items,memo:F.memo,purpose:F.purpose,pay:F.pay,given:F.pay==='cash'?F.given:null,bill:null,coin:null,state:'申請中',history:[],refund:null,recvAt:null,backWhy:''};
+  const it={no:ym+'-'+pad(db.seq[ym],3),ym,by:me,at:iso(today),files:F.files,read:F.read,date:F.date,shop:F.shop,total:F.total,fee:F.pay==='furi'?F.fee:null,items:F.items,memo:F.memo,purpose:F.purpose,pay:F.pay,given:F.pay==='cash'?F.given:null,bill:null,coin:null,state:'申請中',history:[],refund:null,recvAt:null,backWhy:''};
   if(it.pay==='cash'){ const c=change(F); if(c&&!c.neg){ it.bill=c.bill; it.coin=c.coin; } }
   db.items.push(it); save(); render();
   const ch=change(it);
@@ -855,10 +865,11 @@ function openDetail(no){
     <dt>申請日</dt><dd>${md(it.at)}</dd>
     <dt>目的</dt><dd>${esc(it.purpose)}</dd>
     ${appr&&it.cat?`<dt>分類</dt><dd>${esc(it.cat)}</dd>`:''}
-    <dt>取引先</dt><dd>${esc(it.shop||'—')}</dd>
+    <dt>${isFuri(it)?'振込先':'取引先'}</dt><dd>${esc(it.shop||'—')}</dd>
     <dt>品目</dt><dd>${esc(it.items||'—')}</dd>
-    <dt>購入日</dt><dd>${md(it.date)}</dd>
+    <dt>${isFuri(it)?'振込日':'購入日'}</dt><dd>${md(it.date)}</dd>
     <dt>金額</dt><dd class="amt">${yen(it.total)}</dd>
+    ${isFuri(it)&&it.fee!=null?`<dt>手数料</dt><dd class="num">${yen(it.fee)}</dd><dt>合計</dt><dd class="amt">${yen(Number(it.total||0)+Number(it.fee||0))}</dd>`:''}
     ${it.memo?`<dt>メモ</dt><dd>${esc(it.memo)}</dd>`:''}
     <dt>支払方法</dt><dd>${payName(it.pay)}</dd>
     <dt>状態</dt><dd>${statePill(it)}</dd>
