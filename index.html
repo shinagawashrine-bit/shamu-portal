@@ -1120,6 +1120,7 @@ const STAFF = [
   { id: 'imai', name: '今井', color: '#2e8b57' }
 ];
 const staffById = id => [...HOSTS, ...TEMP_STAFF].find(s => s.id === id);   // 宮司・臨時職員も引ける（休み・シフトの対象は STAFF の3人だけ）
+const staffOr = id => staffById(id) || { id, name: '—', color: '#999' };   // 名前を表示するとき用。無効にした人（退職など）が書いたものでも画面を止めない（2026-12-02）
 /* 臨時職員：休みではなく出勤を登録する */
 const TEMP_STAFF = [{ id: 'kawabe', name: '川辺', color: '#0f7f6e' }, { id: 'nakajima', name: '中島', color: '#5b6fb5' }];
 /* 来訪者の対応者（職員＋宮司）。宮司はログインしない */
@@ -1564,7 +1565,7 @@ function offBadges(k) {
   const s = seasonOf(k);
   if (s && s.mode === 'off') return '<span class="offs"></span>';
   const lv = leavesOn(k);
-  return `<span class="offs"${lv.length ? ` title="公休：${lv.map(id => staffById(id).name).join('・')}"` : ''}>${lv.map(id => `<span class="off-b" style="background:${staffById(id).color}">${staffById(id).name}</span>`).join('')}</span>`;   // 休みの人は、その人の色で
+  return `<span class="offs"${lv.length ? ` title="公休：${lv.map(id => staffOr(id).name).join('・')}"` : ''}>${lv.map(id => `<span class="off-b" style="background:${staffOr(id).color}">${staffOr(id).name}</span>`).join('')}</span>`;   // 休みの人は、その人の色で
 }
 function kDots(ky) {
   return (ky.inu ? '<span class="kd inu" title="戌の日">戌</span>' : '') + (ky.ichi ? '<span class="kd ichi" title="一粒万倍日">一</span>' : '') + (ky.ten ? '<span class="kd ten" title="天赦日">天</span>' : '');
@@ -2130,7 +2131,7 @@ function pastCard(k, label) {
   if (!e) return `<div class="past"><div class="ph"><span class="ag">${label}</span><b>${ymdw(d)}</b></div><p class="muted small">この日の日報はありません</p></div>`;
   const wx = e.wx || fakeWx(k);
   return `<div class="past"><div class="ph"><span class="ag">${label}</span><b>${ymdw(d)}</b><span class="sp"></span><span class="small muted">${WX_ICON[wx.kind]} ${wx.tmax}°・${ky.roku}${ky.inu ? '・戌' : ''}</span></div>
-    <div class="row small muted" style="gap:12px;margin-bottom:6px"><span>祈願 <b class="num" style="color:var(--text)">${PROD ? (kiganReady() ? kiganOn(k) : '—') : e.kigan}</b>件</span>${PROD ? '' : `<span>授与品 <b class="num" style="color:var(--text)">${e.juyo}</b>体</span>`}<span>記入 ${staffById(e.by).name}</span></div>
+    <div class="row small muted" style="gap:12px;margin-bottom:6px"><span>祈願 <b class="num" style="color:var(--text)">${PROD ? (kiganReady() ? kiganOn(k) : '—') : e.kigan}</b>件</span>${PROD ? '' : `<span>授与品 <b class="num" style="color:var(--text)">${e.juyo}</b>体</span>`}<span>記入 ${staffOr(e.by).name}</span></div>
     <p>${esc(e.text)}</p>${e.next ? `<p class="small muted" style="margin-top:6px">申し送り：${esc(e.next)}</p>` : ''}</div>`;
 }
 function vDiary() {
@@ -2159,7 +2160,7 @@ function vDiary() {
       <div class="field"><label>今日の出来事</label><textarea class="input" id="dyText" placeholder="参拝の様子、印象に残ったこと、トラブルなど">${esc(e.text)}</textarea></div>
       <div class="field"><label>明日への申し送り</label><textarea class="input" id="dyNext" style="min-height:60px" placeholder="次の人に伝えること">${esc(e.next)}</textarea></div>
       <div class="small muted" style="margin:-6px 0 10px">申し送りは、次の日のホーム（今日の欄）と日報の上に自動で表示されます。「対応済」を押すと消えます。</div>
-      <div class="row"><label class="row small" style="gap:6px"><input type="checkbox" id="dyBoard"> 掲示板にも載せる</label><span class="sp"></span>${e.by ? `<span class="small muted">記入 ${staffById(e.by).name}</span>` : ''}<button class="btn pri" data-act="saveDiary">保存</button></div>
+      <div class="row"><label class="row small" style="gap:6px"><input type="checkbox" id="dyBoard"> 掲示板にも載せる</label><span class="sp"></span>${e.by ? `<span class="small muted">記入 ${staffOr(e.by).name}</span>` : ''}<button class="btn pri" data-act="saveDiary">保存</button></div>
     </section>
     <section>
       <div class="row" style="margin-bottom:12px"><h3 style="font-size:15px">過去の同じ時期</h3><span class="sp"></span>
@@ -2189,10 +2190,10 @@ function vBoard() {
     <div class="card" style="overflow:hidden">${posts.map(p => `<div class="post${p.reads[S.me] || isGuji() ? '' : ' isnew'}${p.id === postSel ? ' sel' : ''}" data-act="openPost" data-id="${p.id}">
       <span class="unread ${p.reads[S.me] || isGuji() ? 'no' : ''}"></span>
       <div style="min-width:0;flex:1"><div class="row" style="gap:6px">${p.reads[S.me] || isGuji() ? '' : '<span class="tag brand">未読</span>'}<h4>${esc(p.title)}</h4></div><p>${esc(p.body)}</p>
-      <div class="row small muted" style="margin-top:6px;gap:8px">${avatar(staffById(p.by).name, staffById(p.by).color, true)}${staffById(p.by).name}・${fmtAt(p.at)}<span class="tag ${boardTargets(p).length ? 'green' : 'gray'}">${targetLabel(p)}</span><span class="sp"></span>既読 ${STAFF.filter(s => p.reads[s.id]).length}/${STAFF.length}</div></div></div>`).join('')}</div>
+      <div class="row small muted" style="margin-top:6px;gap:8px">${avatar(staffOr(p.by).name, staffOr(p.by).color, true)}${staffOr(p.by).name}・${fmtAt(p.at)}<span class="tag ${boardTargets(p).length ? 'green' : 'gray'}">${targetLabel(p)}</span><span class="sp"></span>既読 ${STAFF.filter(s => p.reads[s.id]).length}/${STAFF.length}</div></div></div>`).join('')}</div>
     <div class="card card-p" style="position:sticky;top:18px">${sel ? `
       <h3 style="font-size:18px;margin-bottom:6px">${esc(sel.title)}</h3>
-      <div class="small muted" style="margin-bottom:14px">${staffById(sel.by).name}・${fmtAt(sel.at)}</div>
+      <div class="small muted" style="margin-bottom:14px">${staffOr(sel.by).name}・${fmtAt(sel.at)}</div>
       <p style="white-space:pre-wrap;line-height:1.8">${esc(sel.body)}</p>
       <h4 class="small muted" style="margin:18px 0 8px">既読（職員）</h4>
       ${readChips(sel, STAFF)}
@@ -2224,7 +2225,7 @@ function vManual() {
       <div class="row" style="margin-bottom:12px"><input class="input" id="manQ" placeholder="キーワードで探す" value="${esc(manQ)}" data-enter="manSearch"><button class="btn" data-act="manSearch">検索</button></div>
       <div class="card" style="overflow:hidden">${list.map(m => `<div class="man-item" data-act="editMan" data-id="${esc(m.id)}">
         <div class="row" style="gap:8px"><span class="tag ${m.kind === 'faq' ? 'blue' : 'brand'}">${m.kind === 'faq' ? 'よくある質問' : 'マニュアル'}</span><b>${esc(m.title)}</b>${m.files?.length ? `<span class="tag red">PDF ${m.files.length}</span>` : ''}</div>
-        <div class="small muted" style="margin-top:4px">${esc(m.cat)}・最終更新 ${staffById(m.by).name}（${new Date(m.at).getMonth() + 1}/${new Date(m.at).getDate()}）</div></div>`).join('') || '<div class="empty">該当なし</div>'}</div>
+        <div class="small muted" style="margin-top:4px">${esc(m.cat)}・最終更新 ${staffOr(m.by).name}（${new Date(m.at).getMonth() + 1}/${new Date(m.at).getDate()}）</div></div>`).join('') || '<div class="empty">該当なし</div>'}</div>
     </div>
   </div>`;
 }
@@ -2241,7 +2242,7 @@ function editManModal(id) {
     <div class="field"><label>本文</label><textarea class="input" id="mnBody" style="min-height:180px" placeholder="PDFだけを登録する場合は空欄でもかまいません">${esc(m.body)}</textarea></div>
     <div class="field"><label>PDF</label><div id="manFiles">${manFilesHtml()}</div>
       <label class="btn sm" style="align-self:flex-start;margin-top:6px;cursor:pointer">＋ PDFを追加<input type="file" accept="application/pdf" multiple style="display:none" data-chg="manPdf"></label></div>
-    ${m.id ? `<div class="small muted">最終更新：${staffById(m.by).name}（${new Date(m.at).toLocaleString('ja-JP-u-ca-japanese')}）。保存すると「${me().name}」が更新者になります。</div>` : ''}
+    ${m.id ? `<div class="small muted">最終更新：${staffOr(m.by).name}（${new Date(m.at).toLocaleString('ja-JP-u-ca-japanese')}）。保存すると「${me().name}」が更新者になります。</div>` : ''}
   </div>
   <div class="modal-f"><button class="btn" data-act="closeModal">閉じる</button><button class="btn pri" data-act="saveMan" data-id="${m.id}">保存</button></div>`);
 }
@@ -2762,7 +2763,7 @@ function tasksBoard() {
   const col = (st, label) => {
     const ts = list.filter(t => t.status === st && !(st === 'done' && isArchived(t))).sort((a, b) => a.due < b.due ? -1 : 1);
     return `<div class="kcol"><h4>${label}<span class="tag gray">${ts.length}</span></h4>${ts.map(t => {
-      const s = staffById(t.who), od = t.status !== 'done' && t.due < TK;
+      const s = staffOr(t.who), od = t.status !== 'done' && t.due < TK;
       return `<div class="tcard"><h5>${esc(t.title)}</h5>
         ${t.src === 'outlook' ? `<div class="small muted" style="margin-bottom:6px">${ICON.mail.replace('<svg', '<svg width="13" height="13" style="vertical-align:-2px"')} ${esc(t.mail)}</div>` : ''}
         <div class="meta">${avatar(s.name, s.color, true)}${s.name}<span class="${od ? 'tag red' : ''}">期限 ${md(parse(t.due))}</span>${t.src === 'outlook' ? '<span class="tag blue">Outlook</span>' : ''}<span class="sp"></span>
@@ -2776,7 +2777,7 @@ function tasksBoard() {
       <div class="kanban">${col('todo', '未着手')}${col('doing', '進行中')}${col('done', '完了')}</div>
       <div class="small muted" style="margin-top:8px">完了したタスクは${DONE_KEEP_DAYS}日間「完了」の列に残り、その後は「過去の完了」に移ります（消えません）。
         <a href="javascript:void 0" data-act="toggleArchive">過去の完了（${list.filter(isArchived).length}件）を${showArchive ? '閉じる' : '見る'}</a></div>
-      ${showArchive ? `<div class="card card-p" style="margin-top:10px"><ul class="mini-list">${list.filter(isArchived).sort((a, b) => b.doneAt - a.doneAt).map(t => `<li><span class="small muted num" style="white-space:nowrap">${md(new Date(t.doneAt))} 完了</span><span style="flex:1">${esc(t.title)}</span>${avatar(staffById(t.who).name, staffById(t.who).color, true)}<button class="btn sm ghost" data-act="taskMove" data-id="${t.id}" data-n="-1">戻す</button></li>`).join('') || '<li class="muted">ありません</li>'}</ul></div>` : ''}
+      ${showArchive ? `<div class="card card-p" style="margin-top:10px"><ul class="mini-list">${list.filter(isArchived).sort((a, b) => b.doneAt - a.doneAt).map(t => `<li><span class="small muted num" style="white-space:nowrap">${md(new Date(t.doneAt))} 完了</span><span style="flex:1">${esc(t.title)}</span>${avatar(staffOr(t.who).name, staffOr(t.who).color, true)}<button class="btn sm ghost" data-act="taskMove" data-id="${t.id}" data-n="-1">戻す</button></li>`).join('') || '<li class="muted">ありません</li>'}</ul></div>` : ''}
     </div>
     <div class="card card-p">
       <div class="card-h">${ICON.mail.replace('<svg', '<svg width="18" height="18"')}<h3>共有メール（Outlook）</h3><span class="sp"></span><span class="badge">${S.inbox.length}</span></div>
@@ -3221,7 +3222,7 @@ const ACT = {
       S.leaves.push({ id: 'l' + Date.now() + n, staff: who, date: k, memo }); n++; if (n > 60) break;
     }
     save(); closeModal(); render();
-    toast(blocked.length ? `${n}日登録。${blocked.join('・')}は休める人数の上限のため登録できません` : `${staffById(who).name}さんの公休を${n}日登録しました`);
+    toast(blocked.length ? `${n}日登録。${blocked.join('・')}は休める人数の上限のため登録できません` : `${staffOr(who).name}さんの公休を${n}日登録しました`);
   },
   quickLeave(el) {
     const k = el.dataset.k, mine = S.leaves.find(l => l.staff === S.me && l.date === k);
@@ -3511,22 +3512,22 @@ const ACT = {
   noteTask(el) {
     const k = el.dataset.k, e = S.diary[k];
     const t = { id: 't' + Date.now(), title: '申し送り：' + e.next.split('\n')[0].slice(0, 40), who: isGuji() || isTemp() ? 'katsushi' : S.me, due: TK, status: 'todo', src: 'note' };
-    S.tasks.push(t); e.nextTask = t.id; save(); render(); toast(`タスクにしました（担当 ${staffById(t.who).name}）。完了すると申し送りは消えます`);
+    S.tasks.push(t); e.nextTask = t.id; save(); render(); toast(`タスクにしました（担当 ${staffOr(t.who).name}）。完了すると申し送りは消えます`);
   },
   tempToggle(el) {
     const k = el.dataset.k, st = el.dataset.s, w = S.tempWork.find(x => x.staff === st && x.date === k);
     if (w) S.tempWork = S.tempWork.filter(x => x !== w); else S.tempWork.push({ id: 'tw' + Date.now(), staff: st, date: k });
-    save(); render(); toast(`${staffById(st).name}さん ${md(parse(k))}の出勤を${w ? '取り消しました' : '登録しました'}`);
+    save(); render(); toast(`${staffOr(st).name}さん ${md(parse(k))}の出勤を${w ? '取り消しました' : '登録しました'}`);
   },
   tempDetail(el, e) {
     if (e) e.stopPropagation();
-    const k = el.dataset.k, st = el.dataset.s, t = staffById(st);
+    const k = el.dataset.k, st = el.dataset.s, t = staffOr(st);
     modal(`<div class="modal-h"><h3>臨時職員の出勤</h3><span class="sp"></span><button class="icon-btn" data-act="closeModal">${ICON.x}</button></div><div class="modal-b" style="line-height:1.9"><p><b style="font-size:18px">${esc(t.name)}さん</b></p><p class="muted">${mdw(parse(k))}　出勤</p></div><div class="modal-f"><button class="btn" style="color:var(--red)" data-act="tempCancel" data-k="${k}" data-s="${st}">出勤を取り消す</button><span class="sp"></span><button class="btn pri" data-act="closeModal">閉じる</button></div>`);
   },
   tempCancel(el) {
     const k = el.dataset.k, st = el.dataset.s;
     S.tempWork = S.tempWork.filter(x => !(x.staff === st && x.date === k));
-    save(); closeModal(); render(); toast(`${staffById(st).name}さん ${md(parse(k))}の出勤を取り消しました`);
+    save(); closeModal(); render(); toast(`${staffOr(st).name}さん ${md(parse(k))}の出勤を取り消しました`);
   },
   bvSwitch(el) { S.session.id = el.dataset.id; S.session.group = el.dataset.g; S.ui.baitoDraft = null; save(); window.scrollTo(0, 0); render(); },
   extraModal() { extraModal(); },
@@ -3844,24 +3845,27 @@ async function flush() {
   const cur = snap(S), changes = diff(P.last, cur);
   if (!changes.length) return;
   const prev = P.last; P.last = cur; P.busy = true; syncBadge(true);
+  let full = false, denied = false;   // 断られた分は、送り終えてから読み直す（送信中は読み直しが動かないため。2026-12-02）
   try {
     for (let i = 0; i < changes.length; i += 150) {
       const r = await api('sync', { changes: changes.slice(i, i + 150) });
-      if (r.full && r.full.length) { await refresh(true); modal(`<div class="modal-h"><h3>予約が入りませんでした</h3></div><div class="modal-b"><p style="font-size:17px">ほかの端末から先に予約が入り、その時間は満員（または停止）になっていました。<br>お手数ですが、時間を選び直してください。</p></div><div class="modal-f"><span class="sp"></span><button class="btn pri kg-btn" data-act="closeModal">わかりました</button></div>`); }
-      else if (r.denied && r.denied.length) { toast('権限のない変更があったため、一部は保存されませんでした'); await refresh(true); }
+      if (r.full && r.full.length) full = true;
+      else if (r.denied && r.denied.length) denied = true;
     }
     lsSet(pendKey(), null);
   } catch (e) {
     P.last = prev;
-    if (e.code === 'session') return expired(e.message);
-    // 送れなかった変更は端末に残し、つながったら自動で送り直す（画面を閉じても、次に開いたときに送る）
+    // 送れなかった変更は端末に残し、つながったら自動で送り直す（画面を閉じても、次に開いたときに送る）。ログインの期限切れでも残し、次にログインしたときに送る（2026-12-02）
     const keep = {}; (JSON.parse(lsGet(pendKey()) || '[]')).concat(changes).forEach(c => keep[c.c + ':' + (c.row && c.row.id || c.id)] = c);
     lsSet(pendKey(), JSON.stringify(Object.values(keep)));
+    if (e.code === 'session' || e.code === 'must_change') { P.busy = false; syncBadge(false); return expired(e.message); }
     if (!P.offlineToast) { P.offlineToast = true; toast('通信が切れています。つながったら自動で保存します'); }
     clearTimeout(syncTimer); syncTimer = setTimeout(flush, 20000);
     return;
   } finally { P.busy = false; syncBadge(false); }
   P.offlineToast = false;
+  if (full) { await refresh(true); modal(`<div class="modal-h"><h3>予約が入りませんでした</h3></div><div class="modal-b"><p style="font-size:17px">ほかの端末から先に予約が入り、その時間は満員（または停止）になっていました。<br>お手数ですが、時間を選び直してください。</p></div><div class="modal-f"><span class="sp"></span><button class="btn pri kg-btn" data-act="closeModal">わかりました</button></div>`); }
+  else if (denied) { toast('権限のない変更があったため、一部は保存されませんでした'); await refresh(true); }
 }
 /* 前に送れなかった変更があれば、先に送る */
 async function sendPending() {
@@ -3948,7 +3952,7 @@ async function afterLogin(r) {
 }
 
 /* ── 新しい版が出たら自動で読み直す（ホーム画面に追加した神社くんも、開き直したときに新しくなる） ── */
-const BUILD = '20261202160949';
+const BUILD = '20261203095601';
 const REJI_PAGE = false;   // レジ専用の入口（reji.html）のとき true。build.py が書き換える
 const pageStamp = Date.parse(document.lastModified) || Date.now();   // 開いている画面ファイルの日付
 async function checkUpdate() {
@@ -5572,7 +5576,7 @@ function sgKeep() {
      ＝ほかの職員の申請が届かない。承認者（勝史）にだけ全員の分が届く
    ========================================================= */
 const KH_PAGE = PROD ? 'keihi.html' : 'keihi-demo.html';
-const KH_VER = '43f4715ae4';   // 経費の画面の版（build.py が中身から作る）
+const KH_VER = '64d5155a76';   // 経費の画面の版（build.py が中身から作る）
 window.KH_HOST = {
   prod: PROD,
   api(op, body) {

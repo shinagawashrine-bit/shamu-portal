@@ -685,7 +685,8 @@ let F=null;   // 入力中
 function openForm(no){
   const src = no ? db.items.find(i=>i.no===no) : null;
   F = src ? JSON.parse(JSON.stringify(src)) : {files:[],read:null,date:'',shop:'',total:null,fee:null,items:'',memo:'',purpose:'',pay:'',given:null};
-  F._edit = !!src; F._reading=false; F._manual = !!(src && src.pay==='cash' && src.bill!=null && src.given && (()=>{ const x=autoCh(src.given-src.total); return x.bill!==src.bill||x.coin!==src.coin; })()); F._approver = src && me===APPROVER && src.by!==me;
+  F._edit = !!src; F._reading=false; if(!src) F._cid=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));   // 申請ごとの印。送り直しても同じ印を使い、二重に登録しない（2026-12-02）
+  F._manual = !!(src && src.pay==='cash' && src.bill!=null && src.given && (()=>{ const x=autoCh(src.given-src.total); return x.bill!==src.bill||x.coin!==src.coin; })()); F._approver = src && me===APPROVER && src.by!==me;
   drawForm();
 }
 function drawForm(){
@@ -741,7 +742,7 @@ function bindForm(){
     const rm=t.closest('[data-rm]'); if(rm){ sync(); F.files.splice(Number(rm.dataset.rm),1); if(!F.files.length) F.read=null; drawForm(); return; }
     const vw=t.closest('[data-view]'); if(vw){ openFile(F.no,F.files[Number(vw.dataset.view)]); return; }
     const sm=t.closest('[data-sample]'); if(sm){ sync(); addSample(sm.dataset.sample); return; }
-    const pa=t.closest('[data-paysel]'); if(pa){ sync(); F.pay=pa.dataset.paysel; if(F.pay!=='cash'){ F.given=null; F.bill=null; F.coin=null; F._manual=false; } if(F.pay!=='furi') F.fee=null; else if(F.fee==null && F.read && F.read.fee) F.fee=F.read.fee; drawForm(); return; }
+    const pa=t.closest('[data-paysel]'); if(pa){ sync(); F.pay=pa.dataset.paysel; if(F.pay!=='cash'){ F.given=null; F.bill=null; F.coin=null; F._manual=false; } if(F.pay!=='furi') F.fee=null; else if(F.fee==null && F.read && F.read.fee!=null) F.fee=F.read.fee; drawForm(); return; }
     const gv=t.closest('[data-given]'); if(gv){ sync(); F.given=Number(gv.dataset.given); $('#fGiven').value=F.given; updateLive(); return; }
   });
   $('#fCancel').onclick=()=>{ if(F._edit) openDetail(F.no); else close(); };
@@ -763,7 +764,7 @@ function addSample(id){
   const dt=s.read.date||iso(today); F.files.push({s:id,dt});
   if(F.files.length===1){
     F._reading=true; drawForm();
-    setTimeout(()=>{ F._reading=false; F.read=Object.assign({},s.read); F.date=s.read.date; F.shop=s.read.shop; F.total=s.read.total; if(s.read.fee) F.fee=s.read.fee; if(id==='s4'&&!F.pay) F.pay='card'; if((id==='s5'||id==='s6')&&!F.pay) F.pay='furi'; if(!document.getElementById('shB')) return; drawForm(); },1100);
+    setTimeout(()=>{ F._reading=false; F.read=Object.assign({},s.read); F.date=s.read.date; F.shop=s.read.shop; F.total=s.read.total; if(s.read.fee!=null) F.fee=s.read.fee; if(id==='s4'&&!F.pay) F.pay='card'; if((id==='s5'||id==='s6')&&!F.pay) F.pay='furi'; if(!document.getElementById('shB')) return; drawForm(); },1100);
   } else drawForm();
 }
 function pickMenu(){
@@ -789,7 +790,7 @@ document.querySelectorAll('.rin').forEach(inp=>inp.addEventListener('change',asy
       F._reading=true; drawForm();
       const r=await run('ocr',{b64:F.files[0].b64,type:F.files[0].type},true);
       F._reading=false;
-      if(r && r.read){ F.read=r.read; F._text=r.text||''; if(!F.date&&r.read.date&&r.read.date<=iso(today)) F.date=r.read.date; if(!F.shop&&r.read.shop) F.shop=r.read.shop; if(F.total==null&&r.read.total) F.total=r.read.total; if(F.fee==null&&r.read.fee) F.fee=r.read.fee; }
+      if(r && r.read){ F.read=r.read; F._text=r.text||''; if(!F.date&&r.read.date&&r.read.date<=iso(today)) F.date=r.read.date; if(!F.shop&&r.read.shop) F.shop=r.read.shop; if(F.total==null&&r.read.total) F.total=r.read.total; if(F.fee==null&&r.read.fee!=null) F.fee=r.read.fee; }   // 手数料は0円も入れる
     }
     if(document.getElementById('shB')) drawForm();
     return;
@@ -811,7 +812,7 @@ async function submitProd(){
   let thumb='';
   if(f0 && (!F._edit || !f0.id || f0.id!==((db.items.find(i=>i.no===F.no)||{files:[]}).files[0]||{}).id)){ const src=isPdf(f0)?imgOf(f0):(f0.d||FC[f0.id]); if(src) thumb=await thumbOf(src); }
   let bill=null, coin=null; if(F.pay==='cash'){ const c=change(F); if(c&&!c.neg){ bill=c.bill; coin=c.coin; } }
-  const body={ no:F._edit?F.no:'', thumb, text:F._text||'',
+  const body={ no:F._edit?F.no:'', cid:F._edit?'':F._cid, thumb, text:F._text||'',
     files:F.files.map(f=>f.id?{id:f.id}:{type:f.type,name:f.name,b64:f.b64}),
     f:{date:F.date,shop:F.shop,total:F.total,fee:F.pay==='furi'?F.fee:null,items:F.items,memo:F.memo,purpose:F.purpose,pay:F.pay,given:F.pay==='cash'?F.given:null,bill,coin,read:F.read} };
   const wasBack = F._edit && F.state==='差戻し' && !F._approver;
