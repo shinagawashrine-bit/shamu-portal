@@ -221,6 +221,7 @@ a{color:var(--brand)}
 .wareki-options .btn{justify-content:center;min-width:0;padding:6px 0;min-height:32px}
 .diary-h{flex-wrap:wrap;gap:8px}
 .cell .top .dots.in-top{display:inline-flex;gap:2px;flex:none}
+.cell .top .dots.m-only{display:none}
 @keyframes swipedIn{from{opacity:.35}to{opacity:1}}.cal.swiped,#dayPanel.swiped,.diary > section.swiped{animation:swipedIn .2s ease-out}
 .wk-mini{display:none}.ev .ev-ic{display:none}
 @media (max-width:760px){
@@ -793,6 +794,10 @@ button.kg-gitem{cursor:pointer}
   .ln{padding:0 3px;font-size:9px;border-radius:1px}
   .cell .top{flex-wrap:wrap;justify-content:flex-start;gap:1px;min-height:0}
   .cell .top .sp{display:none}
+  .cell .top{min-height:36px;align-content:flex-start}   /* 日付の段の高さをそろえて、祭・臨などの印の位置をどのマスでも同じにする（2026-12-04 本人） */
+  .cell .top .dots.m-only{display:inline-flex}
+  .cell .top .d-num{order:0}.cell .top .rokuyo{order:1;margin-left:auto}.cell .top .dots.in-top{order:2;flex-basis:100%}.cell .top .offs{order:3;flex-basis:100%;justify-content:flex-start}   /* 1段目：日付と六曜（右）／2段目：暦の丸／その下：公休の名前。どのマスも同じ位置にそろえる（2026-12-04 本人） */
+  .row2{display:none}
   .row2{justify-content:flex-end}
   .off-b{height:13px;font-size:8px;padding:0 2px;border-radius:3px}
   .offs{flex:0 1 auto;justify-content:center}
@@ -1612,7 +1617,7 @@ function monthView() {
     const cls = ['cell', d.getMonth() !== first.getMonth() ? 'out' : '', d.getDay() === 0 ? 'sun' : '', d.getDay() === 6 ? 'sat' : '', hol ? 'hol' : '', k === TK ? 'today' : '', k === selDay ? 'sel' : '', s ? 'bg-' + MODES[s.mode].cls : ''].join(' ');
     const names = hol || (L.bunka && ky.bunka.length);   // 祝日・季節の行事の名前があるときだけ2段目を使う。暦の丸だけなら日付の行に入れる（予定が下にずれないように）
     cells += `<div class="${cls}" data-act="pick" data-k="${k}">
-      <div class="top"><span class="d-num">${d.getDate()}</span>${w && w.real ? `<span class="wx-mini" title="${WX_LABEL[w.kind]}">${WX_ICON[w.kind]}</span>` : ''}${L.leave ? offBadges(k) : '<span class="offs"></span>'}${dots && !names ? `<span class="dots in-top">${dots}</span>` : ''}${L.koyomi ? `<span class="rokuyo${ky.roku === '大安' ? ' taian' : ''}">${ky.roku}</span>` : ''}</div>
+      <div class="top"><span class="d-num">${d.getDate()}</span>${w && w.real ? `<span class="wx-mini" title="${WX_LABEL[w.kind]}">${WX_ICON[w.kind]}</span>` : ''}${L.leave ? offBadges(k) : '<span class="offs"></span>'}${dots ? `<span class="dots in-top${names ? ' m-only' : ''}">${dots}</span>` : ''}${L.koyomi ? `<span class="rokuyo${ky.roku === '大安' ? ' taian' : ''}">${ky.roku}</span>` : ''}</div>
       ${names ? `<div class="row2"><span class="day-names">${hol ? `<span class="hol-name">${hol}</span>` : ''}${L.bunka ? ky.bunka.map(b => `<span class="bunka">${b}</span>`).join('') : ''}</span>${dots ? `<span class="dots">${dots}</span>` : ''}</div>` : ''}
       ${s ? `<span class="season ${MODES[s.mode].cls}">${s.mode === 'off' ? '休（全員）' : s.label.replace('（平日）', '') + '・' + MODES[s.mode].label}</span>` : ''}
       <div class="lines">${cellLines(k)}</div>
@@ -1789,7 +1794,7 @@ function vHome() {
   <div class="home">
     <section>
       <div class="cal-bar">
-        <div class="cal-l"><button class="cal-title" data-act="calPicker" title="年間カレンダーを開く"><h2>${title}</h2><span class="caret">▾</span></button></div>
+        <div class="cal-l"><button class="cal-title" data-act="calPicker" title="年間カレンダーを開く"><h2>${title}</h2></button></div>
         <div class="cal-nav"><button class="btn sm" data-act="calMove" data-n="-1">${ICON.left}<span>${isMonth ? (new Date(calCursor.getFullYear(), calCursor.getMonth() - 1, 1).getMonth() + 1) + '月' : '前の週'}</span></button><button class="btn sm" data-act="calToday">今日</button><button class="btn sm" data-act="calMove" data-n="1"><span>${isMonth ? (new Date(calCursor.getFullYear(), calCursor.getMonth() + 1, 1).getMonth() + 1) + '月' : '次の週'}</span>${ICON.right}</button></div>
         <div class="cal-r"><div class="seg"><button class="${isMonth ? 'on' : ''}" data-act="calView" data-v="month">月</button><button class="${!isMonth ? 'on' : ''}" data-act="calView" data-v="week">週</button></div>
         <button class="btn act-btn add-ev" data-act="addEvent" data-k="${selDay}">＋ 予定を追加</button>
@@ -3952,7 +3957,7 @@ async function afterLogin(r) {
 }
 
 /* ── 新しい版が出たら自動で読み直す（ホーム画面に追加した神社くんも、開き直したときに新しくなる） ── */
-const BUILD = '20261203095601';
+const BUILD = '20261204104418';
 const REJI_PAGE = false;   // レジ専用の入口（reji.html）のとき true。build.py が書き換える
 const pageStamp = Date.parse(document.lastModified) || Date.now();   // 開いている画面ファイルの日付
 async function checkUpdate() {
@@ -5576,7 +5581,7 @@ function sgKeep() {
      ＝ほかの職員の申請が届かない。承認者（勝史）にだけ全員の分が届く
    ========================================================= */
 const KH_PAGE = PROD ? 'keihi.html' : 'keihi-demo.html';
-const KH_VER = '64d5155a76';   // 経費の画面の版（build.py が中身から作る）
+const KH_VER = 'd91103f30d';   // 経費の画面の版（build.py が中身から作る）
 window.KH_HOST = {
   prod: PROD,
   api(op, body) {
