@@ -248,7 +248,7 @@ img.mark{object-fit:cover;border-radius:50% !important;background:none !importan
 .dy-entry.mine{border-color:var(--brand);background:var(--brand-soft)}
 .dy-who{display:flex;align-items:center;gap:6px;margin-bottom:6px}
 .dy-text{white-space:pre-wrap;line-height:1.7}
-.dy-k{font-size:12px;font-weight:700;color:var(--text-2);margin:8px 0 3px}.dy-k:first-child{margin-top:0}.dy-who + .dy-k{margin-top:4px}.dy-in{min-height:64px}
+.dy-k{font-size:12px;font-weight:700;color:var(--text-2);margin:8px 0 3px}.dy-k:first-child{margin-top:0}.dy-who + .dy-k{margin-top:4px}.dy-in{min-height:64px}.dy-in.dy-main{min-height:110px}
 .hv-item{border-top:1px solid var(--hair);padding:8px 0}.hv-item:first-of-type{border-top:0}
 .hv-item.mine-day{border:1px solid var(--hair);border-radius:10px;padding:8px 10px;margin-bottom:6px}
 .rank.share li{grid-template-columns:minmax(0,1fr) 90px 44px 64px}
@@ -3958,7 +3958,7 @@ async function afterLogin(r) {
 }
 
 /* ── 新しい版が出たら自動で読み直す（ホーム画面に追加した神社くんも、開き直したときに新しくなる） ── */
-const BUILD = '20261208184956';
+const BUILD = '20261208191050';
 const REJI_PAGE = true;   // レジ専用の入口（reji.html）のとき true。build.py が書き換える
 const pageStamp = Date.parse(document.lastModified) || Date.now();   // 開いている画面ファイルの日付
 async function checkUpdate() {
@@ -4750,21 +4750,27 @@ if (PROD) document.addEventListener('change', e => {
    ========================================================= */
 const diaryPeople = () => [...HOSTS, ...TEMP_STAFF];   // 宮司・勝史・鈴木・今井、そのあと臨時職員
 const entriesOn = k => { const m = S.diaryEntries[k] || {}; const order = diaryPeople().map(p => p.id); return Object.keys(m).filter(u => (m[u].text || '').trim()).sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99)).map(u => ({ by: u, ...m[u] })); };
-/* 今日の出来事は3つの欄（2026-12-08 本人：成果・課題・改善アクション）。受け口は変えず、text に「【成果】…【課題】…【改善アクション】…」とまとめて入れる。前の日報（ただの文章）はそのまま出す */
-const DY_F = [['seika', '成果', '成果（具体的に記入）'], ['kadai', '課題', '課題（具体的に記入）'], ['kaizen', '改善アクション', '改善アクション']];
+/* 今日の出来事は2つの欄（2026-12-08 本人：所見／学び・改善アクション。焼肉マフィアの所見の書き方）。受け口は変えず、text に「【所見】…【学び・改善アクション】…」とまとめて入れる。
+   同じ日の前の形（【成果】【課題】【改善アクション】）と、それより前のただの文章もそのまま読める */
+const DY_F = [['shoken', '所見', '所見（具体的に記入）'], ['manabi', '学び・改善アクション', '学び・改善アクション']];
+const DY_OLD = [['seika', '成果'], ['kadai', '課題'], ['kaizen', '改善アクション']];
+const DY_ALL = [...DY_F, ...DY_OLD], DY_RE = /【(所見|学び・改善アクション|成果|課題|改善アクション)】/;
 function dySplit(t) {
-  t = String(t || ''); if (!/^【(成果|課題|改善アクション)】/.test(t)) return null;
-  const o = { seika: '', kadai: '', kaizen: '' }, ps = t.split(/【(成果|課題|改善アクション)】/);
-  for (let i = 1; i < ps.length; i += 2) { const f = DY_F.find(x => x[1] === ps[i]); if (f) o[f[0]] = (o[f[0]] ? o[f[0]] + '\n' : '') + ps[i + 1].replace(/^\n+|\n+$/g, ''); }
+  t = String(t || ''); if (!new RegExp('^' + DY_RE.source).test(t)) return null;
+  const o = {}, ps = t.split(new RegExp(DY_RE.source));
+  for (let i = 1; i < ps.length; i += 2) { const f = DY_ALL.find(x => x[1] === ps[i]); if (f) o[f[0]] = (o[f[0]] ? o[f[0]] + '\n' : '') + ps[i + 1].replace(/^\n+|\n+$/g, ''); }
   return o;
 }
 const dyJoin = o => DY_F.filter(f => (o[f[0]] || '').trim()).map(f => `【${f[1]}】\n${o[f[0]].trim()}`).join('\n');
-const dyInputs = t => { const o = dySplit(t) || { seika: t || '', kadai: '', kaizen: '' }; return DY_F.map(f => `<div class="dy-k">${f[2]}</div><textarea class="input dy-in" id="dy_${f[0]}">${esc(o[f[0]])}</textarea>`).join(''); };
+const dyInputs = t => {
+  const o = dySplit(t), v = o ? { shoken: o.shoken || [o.seika, o.kadai].filter(Boolean).join('\n'), manabi: o.manabi || o.kaizen || '' } : { shoken: t || '', manabi: '' };   // 前の形の日報を書き直すときは、成果・課題を所見へ、改善アクションを学び・改善アクションへ
+  return DY_F.map(f => `<div class="dy-k">${f[2]}</div><textarea class="input dy-in${f[0] === 'shoken' ? ' dy-main' : ''}" id="dy_${f[0]}">${esc(v[f[0]])}</textarea>`).join('');
+};
 const dyRead = () => { const o = {}; DY_F.forEach(f => o[f[0]] = (document.getElementById('dy_' + f[0]) || {}).value || ''); return dyJoin(o); };
-const dyView = t => { const o = dySplit(t); return o ? DY_F.filter(f => o[f[0]]).map(f => `<div class="dy-k">${f[1]}</div><div class="dy-text">${esc(o[f[0]])}</div>`).join('') : `<div class="dy-text">${esc(t)}</div>`; };
-const dyLine = t => String(t || '').replace(/【(成果|課題|改善アクション)】\n?/g, '').split('\n').find(x => x.trim()) || '';
+const dyView = t => { const o = dySplit(t); return o ? DY_ALL.filter(f => o[f[0]]).map(f => `<div class="dy-k">${f[1]}</div><div class="dy-text">${esc(o[f[0]])}</div>`).join('') : `<div class="dy-text">${esc(t)}</div>`; };
+const dyLine = t => String(t || '').replace(new RegExp(DY_RE.source + '\\n?', 'g'), '').split('\n').find(x => x.trim()) || '';
 const myEntry = k => (S.diaryEntries[k] || {})[S.me] || { text: '' };
-function diaryDirty() { const dy = document.getElementById('dy_seika'); return !!(dy && S && S.diaryEntries && dyRead() !== (myEntry(diaryDay).text || '')); }
+function diaryDirty() { const dy = document.getElementById('dy_shoken'); return !!(dy && S && S.diaryEntries && dyRead() !== (myEntry(diaryDay).text || '')); }
 /* 日報の内容を、ほかの画面（ホーム・検索・天気）が使う形にまとめる */
 function diaryCompat() {
   S.diary = {};
@@ -4847,7 +4853,8 @@ if (PROD) {
   vDiary = vDiaryProd; prevNote = prevNoteProd; noteCard = noteCardProd; pastCard = pastCardProd;
   Object.assign(ACT, {
     saveDiary() {
-      const k = diaryDay, a = autoInfo(k);
+      const k = diaryDay, a = autoInfo(k), v1 = (document.getElementById('dy_shoken') || {}).value || '', v2 = (document.getElementById('dy_manabi') || {}).value || '';
+      if (!v1.trim() !== !v2.trim()) return toast('2つとも書いてください');
       const day = S.diaryEntries[k] = S.diaryEntries[k] || {};
       day[S.me] = { text: dyRead(), wx: a.wx ? { kind: a.wx.kind, tmax: a.wx.tmax, tmin: a.wx.tmin } : (day[S.me] || {}).wx, at: Date.now() };
       diaryCompat(); save(); render(); toast('日報を保存しました');
