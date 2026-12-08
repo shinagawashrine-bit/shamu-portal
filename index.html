@@ -248,6 +248,7 @@ img.mark{object-fit:cover;border-radius:50% !important;background:none !importan
 .dy-entry.mine{border-color:var(--brand);background:var(--brand-soft)}
 .dy-who{display:flex;align-items:center;gap:6px;margin-bottom:6px}
 .dy-text{white-space:pre-wrap;line-height:1.7}
+.dy-k{font-size:12px;font-weight:700;color:var(--text-2);margin:8px 0 3px}.dy-k:first-child{margin-top:0}.dy-who + .dy-k{margin-top:4px}.dy-in{min-height:64px}
 .hv-item{border-top:1px solid var(--hair);padding:8px 0}.hv-item:first-of-type{border-top:0}
 .hv-item.mine-day{border:1px solid var(--hair);border-radius:10px;padding:8px 10px;margin-bottom:6px}
 .rank.share li{grid-template-columns:minmax(0,1fr) 90px 44px 64px}
@@ -2137,7 +2138,7 @@ function pastCard(k, label) {
   const wx = e.wx || fakeWx(k);
   return `<div class="past"><div class="ph"><span class="ag">${label}</span><b>${ymdw(d)}</b><span class="sp"></span><span class="small muted">${WX_ICON[wx.kind]} ${wx.tmax}°・${ky.roku}${ky.inu ? '・戌' : ''}</span></div>
     <div class="row small muted" style="gap:12px;margin-bottom:6px"><span>祈願 <b class="num" style="color:var(--text)">${PROD ? (kiganReady() ? kiganOn(k) : '—') : e.kigan}</b>件</span>${PROD ? '' : `<span>授与品 <b class="num" style="color:var(--text)">${e.juyo}</b>体</span>`}<span>記入 ${staffOr(e.by).name}</span></div>
-    <p>${esc(e.text)}</p>${e.next ? `<p class="small muted" style="margin-top:6px">申し送り：${esc(e.next)}</p>` : ''}</div>`;
+    ${dyView(e.text)}${e.next ? `<p class="small muted" style="margin-top:6px">申し送り：${esc(e.next)}</p>` : ''}</div>`;
 }
 function vDiary() {
   const k = diaryDay, a = autoInfo(k), e = S.diary[k] || { text: '', next: '' };
@@ -2162,7 +2163,7 @@ function vDiary() {
         ${PROD ? `<div><div class="l">来訪 <span class="autotag">自動</span></div><div class="v num">${a.visits}件</div><div class="small muted">外出 ${outingsOn(k).length}件</div></div>` : `<div><div class="l">祈願 <span class="autotag">台帳から</span></div><div class="v num">${a.kigan}件</div><div class="small muted">来客 ${a.visits}件</div></div>`}
         ${PROD ? `<div><div class="l">祈願 <span class="autotag">自動</span></div>${kiganReady() ? `<div class="v num">${kiganOn(k)}件</div><div class="small muted">今月 ${kiganMonth(k)}件</div>` : '<div class="v num">—</div><div class="small muted">予約台帳とつながると自動で数えます</div>'}</div>` : `<div><div class="l">授与品の出数 <span class="autotag">レジから</span></div><div class="v num">${a.juyo ?? '—'}${a.juyo != null ? '体' : ''}</div><div class="small muted">${a.s ? esc(a.s.mode === 'off' ? '休み（全員）' : a.s.label) : '平時'}</div></div>`}
       </div>
-      <div class="field"><label>今日の出来事</label><textarea class="input" id="dyText" placeholder="参拝の様子、印象に残ったこと、トラブルなど">${esc(e.text)}</textarea></div>
+      <div class="field"><label>今日の出来事</label>${dyInputs(e.text)}</div>
       <div class="field"><label>明日への申し送り</label><textarea class="input" id="dyNext" style="min-height:60px" placeholder="次の人に伝えること">${esc(e.next)}</textarea></div>
       <div class="small muted" style="margin:-6px 0 10px">申し送りは、次の日のホーム（今日の欄）と日報の上に自動で表示されます。「対応済」を押すと消えます。</div>
       <div class="row"><label class="row small" style="gap:6px"><input type="checkbox" id="dyBoard"> 掲示板にも載せる</label><span class="sp"></span>${e.by ? `<span class="small muted">記入 ${staffOr(e.by).name}</span>` : ''}<button class="btn pri" data-act="saveDiary">保存</button></div>
@@ -2174,7 +2175,7 @@ function vDiary() {
       ${PROD ? '' : `<div class="note" style="margin-bottom:16px">${ICON.info}<span>「同じ曜日」は52週前（混み具合の比較向け）、「同じ日付」は例大祭など日付で決まる行事の比較向けです。</span></div>`}
       <div class="card card-p">
         <div class="row" style="margin-bottom:8px">${ICON.search.replace('<svg', '<svg width="16" height="16"')}<input class="input" id="dyQ" placeholder="過去の日報を検索（例：取材、雨、外祭）" value="${esc(diaryQ)}" data-enter="diarySearch"><button class="btn sm" data-act="diarySearch">検索</button></div>
-        ${diaryQ ? (results.length ? `<ul class="mini-list">${results.map(([kk, v]) => `<li style="cursor:pointer" data-act="diaryGo" data-k="${kk}"><b class="num" style="white-space:nowrap">${kk.replace(/-/g, '/')}</b><span class="small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(v.text)}</span></li>`).join('')}</ul>` : '<div class="empty">見つかりませんでした</div>') : '<div class="small muted">キーワードで過去の日報を探せます</div>'}
+        ${diaryQ ? (results.length ? `<ul class="mini-list">${results.map(([kk, v]) => `<li style="cursor:pointer" data-act="diaryGo" data-k="${kk}"><b class="num" style="white-space:nowrap">${kk.replace(/-/g, '/')}</b><span class="small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(dyLine(v.text))}</span></li>`).join('')}</ul>` : '<div class="empty">見つかりませんでした</div>') : '<div class="small muted">キーワードで過去の日報を探せます</div>'}
       </div>
     </section>
   </div>`;
@@ -3374,7 +3375,7 @@ const ACT = {
   diaryGo(el) { location.hash = '#/diary/' + el.dataset.k; },
   saveDiary() {
     const k = diaryDay, a = autoInfo(k), old = S.diary[k] || {};
-    S.diary[k] = { ...old, text: document.getElementById('dyText').value, next: document.getElementById('dyNext').value, by: S.me, kigan: PROD ? null : a.kigan, juyo: a.juyo ?? 0, wx: a.wx ? { kind: a.wx.kind, tmax: a.wx.tmax, tmin: a.wx.tmin } : old.wx };
+    S.diary[k] = { ...old, text: dyRead(), next: document.getElementById('dyNext').value, by: S.me, kigan: PROD ? null : a.kigan, juyo: a.juyo ?? 0, wx: a.wx ? { kind: a.wx.kind, tmax: a.wx.tmax, tmin: a.wx.tmin } : old.wx };
     if (document.getElementById('dyBoard').checked && S.diary[k].next) S.board.push({ id: 'b' + Date.now(), title: `申し送り（${md(parse(k))}）`, body: S.diary[k].next, by: S.me, at: Date.now(), target: 'staff', reads: { [S.me]: Date.now() } });
     save(); render(); toast('日報を保存しました');
   },
@@ -3957,7 +3958,7 @@ async function afterLogin(r) {
 }
 
 /* ── 新しい版が出たら自動で読み直す（ホーム画面に追加した神社くんも、開き直したときに新しくなる） ── */
-const BUILD = '20261204104418';
+const BUILD = '20261208184956';
 const REJI_PAGE = false;   // レジ専用の入口（reji.html）のとき true。build.py が書き換える
 const pageStamp = Date.parse(document.lastModified) || Date.now();   // 開いている画面ファイルの日付
 async function checkUpdate() {
@@ -4749,8 +4750,21 @@ if (PROD) document.addEventListener('change', e => {
    ========================================================= */
 const diaryPeople = () => [...HOSTS, ...TEMP_STAFF];   // 宮司・勝史・鈴木・今井、そのあと臨時職員
 const entriesOn = k => { const m = S.diaryEntries[k] || {}; const order = diaryPeople().map(p => p.id); return Object.keys(m).filter(u => (m[u].text || '').trim()).sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99)).map(u => ({ by: u, ...m[u] })); };
+/* 今日の出来事は3つの欄（2026-12-08 本人：成果・課題・改善アクション）。受け口は変えず、text に「【成果】…【課題】…【改善アクション】…」とまとめて入れる。前の日報（ただの文章）はそのまま出す */
+const DY_F = [['seika', '成果', '成果（具体的に記入）'], ['kadai', '課題', '課題（具体的に記入）'], ['kaizen', '改善アクション', '改善アクション']];
+function dySplit(t) {
+  t = String(t || ''); if (!/^【(成果|課題|改善アクション)】/.test(t)) return null;
+  const o = { seika: '', kadai: '', kaizen: '' }, ps = t.split(/【(成果|課題|改善アクション)】/);
+  for (let i = 1; i < ps.length; i += 2) { const f = DY_F.find(x => x[1] === ps[i]); if (f) o[f[0]] = (o[f[0]] ? o[f[0]] + '\n' : '') + ps[i + 1].replace(/^\n+|\n+$/g, ''); }
+  return o;
+}
+const dyJoin = o => DY_F.filter(f => (o[f[0]] || '').trim()).map(f => `【${f[1]}】\n${o[f[0]].trim()}`).join('\n');
+const dyInputs = t => { const o = dySplit(t) || { seika: t || '', kadai: '', kaizen: '' }; return DY_F.map(f => `<div class="dy-k">${f[2]}</div><textarea class="input dy-in" id="dy_${f[0]}">${esc(o[f[0]])}</textarea>`).join(''); };
+const dyRead = () => { const o = {}; DY_F.forEach(f => o[f[0]] = (document.getElementById('dy_' + f[0]) || {}).value || ''); return dyJoin(o); };
+const dyView = t => { const o = dySplit(t); return o ? DY_F.filter(f => o[f[0]]).map(f => `<div class="dy-k">${f[1]}</div><div class="dy-text">${esc(o[f[0]])}</div>`).join('') : `<div class="dy-text">${esc(t)}</div>`; };
+const dyLine = t => String(t || '').replace(/【(成果|課題|改善アクション)】\n?/g, '').split('\n').find(x => x.trim()) || '';
 const myEntry = k => (S.diaryEntries[k] || {})[S.me] || { text: '' };
-function diaryDirty() { const dy = document.getElementById('dyText'); return !!(dy && S && S.diaryEntries && dy.value !== (myEntry(diaryDay).text || '')); }
+function diaryDirty() { const dy = document.getElementById('dy_seika'); return !!(dy && S && S.diaryEntries && dyRead() !== (myEntry(diaryDay).text || '')); }
 /* 日報の内容を、ほかの画面（ホーム・検索・天気）が使う形にまとめる */
 function diaryCompat() {
   S.diary = {};
@@ -4772,7 +4786,7 @@ function pastCardProd(k, label) {
   if (!es.length && !hs.length) return `<div class="past"><div class="ph"><span class="ag">${label}</span><b>${ymdw(d)}</b></div><p class="muted small">この日の日報はありません</p></div>`;
   return `<div class="past"><div class="ph"><span class="ag">${label}</span><b>${ymdw(d)}</b><span class="sp"></span><span class="small muted">${wx ? `${WX_ICON[wx.kind]} ${wx.tmax}°・` : ''}${ky.roku}${ky.inu ? '・戌' : ''}</span></div>
     <div class="row small muted" style="gap:12px;margin-bottom:6px"><span>祈願 <b class="num" style="color:var(--text)">${kiganReady() ? kiganOn(k) : '—'}</b>件</span></div>
-    ${es.map(e => `<p><b>${esc(staffById(e.by)?.name || '')}</b>　${esc(e.text)}</p>`).join('')}${hs.map(h => `<p class="small muted" style="margin-top:6px">申し送り（${esc(staffById(h.by)?.name || '')}）：${esc(h.text)}</p>`).join('')}</div>`;
+    ${es.map(e => `<div style="margin-top:6px"><b>${esc(staffById(e.by)?.name || '')}</b>${dyView(e.text)}</div>`).join('')}${hs.map(h => `<p class="small muted" style="margin-top:6px">申し送り（${esc(staffById(h.by)?.name || '')}）：${esc(h.text)}</p>`).join('')}</div>`;
 }
 /* その日の予定（祭典・祈願・外祭・来訪・外出）。2026-11-25 本人：今日の出来事の上に出す */
 function diaryEvents(k) {
@@ -4810,9 +4824,9 @@ function vDiaryProd() {
       ${diaryEvents(k)}
       <h4 class="dy-h">今日の出来事</h4>
       ${entryList.map(e => e.by === S.me ? `<div class="dy-entry mine"><div class="dy-who">${avatar(me().name, me().color, true)}<b>${esc(me().name)}</b><span class="small muted">（自分）</span></div>
-        <textarea class="input" id="dyText" placeholder="この日にしたこと、参拝の様子、トラブルなど">${esc(mine.text || '')}</textarea>
+        ${dyInputs(mine.text || '')}
         <div class="row" style="margin-top:6px"><span class="sp"></span><button class="btn pri" data-act="saveDiary">保存</button></div></div>`
-        : `<div class="dy-entry"><div class="dy-who">${avatar(staffById(e.by)?.name || '?', staffById(e.by)?.color || 'var(--brand)', true)}<b>${esc(staffById(e.by)?.name || '')}</b></div><div class="dy-text">${esc(e.text)}</div></div>`).join('')}
+        : `<div class="dy-entry"><div class="dy-who">${avatar(staffById(e.by)?.name || '?', staffById(e.by)?.color || 'var(--brand)', true)}<b>${esc(staffById(e.by)?.name || '')}</b></div>${dyView(e.text)}</div>`).join('')}
       <h4 class="dy-h">申し送り事項</h4>
       ${todays.map(h => `<div class="hv-item mine-day"><div class="row" style="gap:6px"><b class="small">${esc(staffById(h.by)?.name || '')}</b>${h.done ? `<span class="tag gray">対応済（${esc(staffById(h.doneBy)?.name || '')}）</span>` : ''}<span class="sp"></span>${h.by === S.me && !h.done ? `<button class="mini-btn" data-act="hvDel" data-id="${esc(h.id)}">取り消す</button>` : ''}</div><div style="white-space:pre-wrap;margin-top:2px">${esc(h.text)}</div></div>`).join('') || '<div class="small muted" style="margin-bottom:8px">この日の申し送りはまだありません</div>'}
       <textarea class="input" id="hvText" style="min-height:56px" placeholder="職員に伝えること"></textarea>
@@ -4824,7 +4838,7 @@ function vDiaryProd() {
       ${pastCardProd(p1, '1年前')}${pastCardProd(p2, '2年前')}
       <div class="card card-p">
         <div class="row" style="margin-bottom:8px">${ICON.search.replace('<svg', '<svg width="16" height="16"')}<input class="input" id="dyQ" placeholder="過去の日報を検索（例：取材、雨、外祭）" value="${esc(diaryQ)}" data-enter="diarySearch"><button class="btn sm" data-act="diarySearch">検索</button></div>
-        ${diaryQ ? (results.length ? `<ul class="mini-list">${results.map(([kk, v]) => `<li style="cursor:pointer" data-act="diaryGo" data-k="${esc(kk)}"><b class="num" style="white-space:nowrap">${kk.replace(/-/g, '/')}</b><span class="small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(v.text.split('\n')[0])}</span></li>`).join('')}</ul>` : '<div class="small muted">見つかりませんでした</div>') : '<div class="small muted">キーワードで過去の日報を探せます</div>'}
+        ${diaryQ ? (results.length ? `<ul class="mini-list">${results.map(([kk, v]) => `<li style="cursor:pointer" data-act="diaryGo" data-k="${esc(kk)}"><b class="num" style="white-space:nowrap">${kk.replace(/-/g, '/')}</b><span class="small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(dyLine(v.text))}</span></li>`).join('')}</ul>` : '<div class="small muted">見つかりませんでした</div>') : '<div class="small muted">キーワードで過去の日報を探せます</div>'}
       </div>
     </section>
   </div>`;
@@ -4835,7 +4849,7 @@ if (PROD) {
     saveDiary() {
       const k = diaryDay, a = autoInfo(k);
       const day = S.diaryEntries[k] = S.diaryEntries[k] || {};
-      day[S.me] = { text: document.getElementById('dyText').value, wx: a.wx ? { kind: a.wx.kind, tmax: a.wx.tmax, tmin: a.wx.tmin } : (day[S.me] || {}).wx, at: Date.now() };
+      day[S.me] = { text: dyRead(), wx: a.wx ? { kind: a.wx.kind, tmax: a.wx.tmax, tmin: a.wx.tmin } : (day[S.me] || {}).wx, at: Date.now() };
       diaryCompat(); save(); render(); toast('日報を保存しました');
     },
     hvAdd() {
