@@ -246,13 +246,15 @@ img.mark{object-fit:cover;border-radius:50% !important;background:none !importan
 .dy-h{font-size:14px;margin:16px 0 8px}
 .dy-entry{border:1px solid var(--hair);border-radius:12px;padding:10px 12px;margin-bottom:8px}
 .dy-entry.mine{border-color:var(--brand);background:var(--brand-soft)}
+.dy-entry.mine.done{border-color:var(--green);background:var(--green-soft)}.dy-done-tag{display:inline-flex;gap:6px;align-items:center;background:var(--green);color:#fff;font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px}
+.dy-others{margin-bottom:18px}.dy-pop-card{max-width:min(460px,90vw)}.dy-pop-card>b{font-size:20px;white-space:nowrap}.dy-pop-card .dy-thanks-ic{font-size:48px}.dy-pop-list{display:flex;flex-direction:column;gap:8px;text-align:left;margin:6px 0}.dy-pop-i{background:var(--fill);border-radius:12px;padding:10px 12px;white-space:pre-wrap}.fb-rep{padding-left:14px;color:var(--text-2)}.dy-notyet{padding:8px 12px}.dy-notyet .dy-who{margin:0}
 .dy-who{display:flex;align-items:center;gap:6px;margin-bottom:6px}
 .dy-text{white-space:pre-wrap;line-height:1.7}
 .dy-k{font-size:12px;font-weight:700;color:var(--text-2);margin:8px 0 3px}.dy-k:first-child{margin-top:0}.dy-who + .dy-k{margin-top:4px}.dy-in{min-height:64px}
 .dy-fb{margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}.dy-entry.mine .dy-fb:empty{display:none}
 .fb-got{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.fb-got span{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;background:var(--gold-soft,#f7efd9);color:var(--gold,#9a7a1c);border-radius:999px;padding:2px 9px}.fb-got small{font-weight:600}
 .fb-c{font-size:13px;line-height:1.6;margin-bottom:4px;white-space:pre-wrap}.fb-c b{color:var(--brand)}
-.fb-stamps{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}.fb-stamp{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;font-weight:700;color:var(--text-2);cursor:pointer;touch-action:manipulation}.fb-stamp.on{border-color:var(--gold,#9a7a1c);background:var(--gold-soft,#f7efd9);color:var(--gold,#9a7a1c)}
+.fb-stamps{display:flex;flex-wrap:nowrap;gap:5px;margin:4px 0 6px;overflow-x:auto;scrollbar-width:none}.fb-stamps::-webkit-scrollbar{display:none}.fb-stamp{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 9px;font:inherit;font-size:12px;font-weight:700;color:var(--text-2);cursor:pointer;touch-action:manipulation;white-space:nowrap;flex:0 0 auto}.fb-stamp.on{border-color:var(--gold,#9a7a1c);background:var(--gold-soft,#f7efd9);color:var(--gold,#9a7a1c)}
 .dy-notice{display:flex;align-items:center;gap:8px;background:var(--gold-soft,#f7efd9);border:1px solid var(--gold,#9a7a1c);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:13.5px;cursor:pointer}
 .hv-rep{margin-top:4px}.hv-rep .fb-c{font-size:12.5px;margin:2px 0 0 10px}.dy-in.dy-main{min-height:110px}
 .hv-item{border-top:1px solid var(--hair);padding:8px 0}.hv-item:first-of-type{border-top:0}
@@ -732,6 +734,12 @@ button.kg-gitem{cursor:pointer}
 .modal-b{padding:18px}
 .modal-f{display:flex;gap:8px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--hair);position:sticky;bottom:0;background:var(--card)}
 @keyframes fade{from{opacity:0}to{opacity:1}}
+.dy-thanks{position:fixed;inset:0;z-index:210;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.28);animation:fade .2s}
+.dy-thanks-card{background:var(--card,#fff);border-radius:24px;padding:44px 56px;text-align:center;box-shadow:var(--shadow-2);display:flex;flex-direction:column;gap:12px;min-width:min(420px,86vw);animation:dyPop .35s cubic-bezier(.2,1.4,.4,1)}.dy-thanks-card b{font-size:32px;letter-spacing:.04em}.dy-thanks-card .small{font-size:15px}.dy-thanks-ic{font-size:72px;line-height:1;display:flex;justify-content:center}.dy-thanks-ic svg{width:104px;height:104px}
+@media (max-width:600px){.diary .auto{grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}.diary .auto>div{padding:6px 7px;border-radius:10px}.diary .auto .l{font-size:10px}.diary .auto .autotag{display:none}.diary .auto .v{font-size:13px;margin-top:1px}.diary .auto .v[style]{font-size:12px !important}.diary .auto .small{font-size:10px}.diary .auto .kg-note{display:none}.diary .auto>div div{padding:0;background:none;border-radius:0}.diary .auto .small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fb-stamps{gap:3px}.fb-stamp{padding:4px 5px;font-size:10.5px}.dy-thanks-card{padding:30px 22px;min-width:0;width:86vw}.dy-thanks-card b{font-size:26px}.dy-pop-card>b{font-size:19px}.dy-pop-list{align-self:stretch}}
+.bd-to{display:flex;flex-wrap:wrap;gap:6px}.bd-chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-size:13px;cursor:pointer}
+.post.pin{background:#fff8f6}.bd-reps{margin-top:6px;padding:6px 10px;background:var(--fill);border-radius:8px}.bd-rep{font-size:12.5px;line-height:1.6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bd-rep b{color:var(--brand);margin-right:6px}.reg-bd-card .dy-pop-list{max-height:52vh;overflow:auto;text-align:left}.reg-bd-card .dy-pop-i{font-size:16px;line-height:1.6}
+@keyframes dyPop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:13px;font-weight:600;z-index:200;box-shadow:var(--shadow-2);animation:fade .2s}
 
 /* baito view */
@@ -1484,10 +1492,18 @@ const tempOn = k => TEMP_STAFF.filter(t => S.tempWork.some(w => w.staff === t.id
 /* 臨時職員の出勤を、宮司・職員が「予定を追加」から入れる（2026-11-12 本人。ホームにボタンは置かない） */
 const canSetTemp = () => !isTemp() && TEMP_STAFF.length > 0 && (typeof P === 'undefined' || !P.me || ['guji', 'staff'].includes(P.me.role));
 const boardTargets = p => [];   // 助勤あてのお知らせはやめた（2026-11-15 本人：助勤はログインしない）。掲示板は職員だけ
-const targetLabel = p => { const t = boardTargets(p); return !t.length ? '職員のみ' : t.map(g => g === 'shuin' ? '御朱印' : '巫女').join('・') + 'にも表示'; };
+const targetLabel = p => { const ps = bdPeople(p); return ps.length ? bdAll().filter(x => ps.includes(x.id) || x.id === p.by).map(x => x.name).join('・') : bdReji(p) ? '全員' : '職員'; };   // 全員＝職員と社務所（2026-12-09 本人）
 const mikoPeople = () => { const seen = new Set(), out = []; ['reitaisai', 'shichigosan'].forEach(t => (S.seasonMembers[t] || []).forEach(m => { if (!seen.has(m.name)) { seen.add(m.name); out.push(m); } })); return out; };
 /* 宮司は既読・未読の対象外 */
-const unreadFor = id => id === 'guji' ? [] : S.board.filter(p => !p.reads[id]);
+/* 掲示板の宛先（2026-12-09 本人）：target に人の id を入れたらその人だけ。入れなければ全員（宮司・職員・臨時職員）。
+   「:pin」＝重要（上に固定・開いたときにPOP）、「:reji」＝社務所（授与所のレジ）にも出す。全員にすると社務所も入る。確認は宛先の人が「確認」を押す（開いただけでは確認にしない） */
+const bdT = p => Array.isArray(p.target) ? p.target : [];
+const bdPeople = p => bdT(p).filter(t => !String(t).startsWith(':') && !['shuin', 'miko'].includes(t));
+const bdPin = p => bdT(p).includes(':pin'), bdReji = p => bdT(p).includes(':reji');
+const bdAll = () => [...HOSTS, ...TEMP_STAFF];   // 宮司・勝史・鈴木・今井・臨時職員の順
+const bdTo = p => { const ps = bdPeople(p); return (ps.length ? bdAll().filter(x => ps.includes(x.id)) : bdAll().filter(x => x.id !== 'guji')).filter(x => x.id !== p.by); };   // 確認する人（全員あてのときは宮司を除く）
+const bdNeed = (p, id) => bdTo(p).some(x => x.id === id) && !p.reads[id];
+const unreadFor = id => S.board.filter(p => bdNeed(p, id));
 const ym = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
 
 /* ── アイコン ── */
@@ -1760,7 +1776,7 @@ function dayPanel(k) {
       ${tempOn(k).length ? `<h4 style="margin-top:10px">臨時職員</h4><div class="people">${tempOn(k).map(t => canSetTemp() ? `<button class="person temp-on" style="cursor:pointer;font:inherit" data-act="tempDetail" data-k="${k}" data-s="${t.id}">${avatar(t.name, t.color, true)}${t.name}　出勤</button>` : `<span class="person temp-on">${avatar(t.name, t.color, true)}${t.name}　出勤</span>`).join('')}</div>` : ''}</div>
     <div class="day-sec"><h4>助勤</h4>${rg.length ? `<div class="people">${POSTS.map(([po, pl]) => regularsOn(k, po).map(r => `<span class="person"><span class="mk as ${po}" style="width:22px;height:22px;font-size:11px;border-radius:50%">${pl.slice(0, 1)}</span>${pl}　${esc(r.name)}</span>`).join('')).join('')}</div>` : '<span class="small muted">なし</span>'}</div>
     <div class="day-sec"><h4>予定 <span class="sp"></span>${rt.length ? `<span class="tag" style="background:var(--shu-soft);color:var(--shu)">祭典 ${rt.length}</span>` : ''}${PROD || (s && s.mode !== 'hou') ? '' : `<span class="tag brand">祈願 ${rs.filter(r => r.type !== '外祭').length}</span>${rs.some(r => r.type === '外祭') ? '<span class="tag brand">外祭</span>' : ''}`}${vs.length ? `<span class="tag" style="background:var(--violet-soft);color:var(--violet)">来訪 ${vs.length}</span>` : ''}${os.length ? `<span class="tag gray">外出 ${os.length}</span>` : ''}</h4>${tl}</div>
-    ${k === TK && unread.length ? `<div class="day-sec"><h4>未読の掲示板 <span class="badge">${unread.length}</span></h4><ul class="mini-list">${unread.slice(0, 3).map(p => `<li style="cursor:pointer" data-act="openPost" data-id="${p.id}"><span class="unread" style="width:7px;height:7px;border-radius:50%;background:var(--brand)"></span>${esc(p.title)}</li>`).join('')}</ul></div>` : ''}
+    ${k === TK && unread.length ? `<div class="day-sec"><h4>未確認の掲示板 <span class="badge">${unread.length}</span></h4><ul class="mini-list">${unread.slice(0, 3).map(p => `<li style="cursor:pointer" data-act="openPost" data-id="${p.id}"><span class="unread" style="width:7px;height:7px;border-radius:50%;background:var(--brand)"></span>${esc(p.title)}</li>`).join('')}</ul></div>` : ''}
 `;
 }
 /* 年間カレンダー（見出しの「2026年10月」を押すと開く。月を選ぶとその月へ飛ぶ） */
@@ -1784,7 +1800,7 @@ function leaveLeft(staffId, m) {
 }
 function vHome() {
   const L = S.ui.layers;
-  const greet = (() => { const h = new Date().getHours(); return h < 11 ? 'おはようございます' : h < 17 ? 'こんにちは' : 'おつかれさまです'; })();
+  const greet = (() => { const h = new Date().getHours(); return h < 12 ? 'おはようございます' : h < 17 ? 'こんにちは' : 'こんばんは'; })();   // 2026-12-09 本人：12時まで・17時まで・それ以降
   const tr = resOn(TK), ts = seasonOf(TK);
   const sum = PROD ? `今日の来訪 ${visitsOn(TK).length}件・外出 ${outingsOn(TK).length}件${ritualsOn(TK).length ? '・' + ritualsOn(TK).map(r => r.name).join('・') : ''}${ts ? '・' + (ts.mode === 'off' ? '休み' : MODES[ts.mode].long) : ''}` : ts && ts.mode !== 'hou' ? MODES[ts.mode].long : `今日の祈願 ${tr.filter(r => r.type !== '外祭').length}件${tr.some(r => r.type === '外祭') ? '・外祭あり' : ''}・来訪 ${visitsOn(TK).length}件${ritualsOn(TK).length ? '・' + ritualsOn(TK).map(r => r.name).join('・') : ''}`;
   const isMonth = S.ui.calView === 'month';
@@ -1797,7 +1813,7 @@ function vHome() {
   const ll = leaveLeft(S.me, lm);
   const chip = (id, label, color) => `<button class="chip ${L[id] ? 'on' : 'off'}" data-act="layer" data-id="${id}"><span class="dot" style="background:${color}"></span>${label}</button>`;
   return `
-  ${typeof dyNotice === 'function' ? dyNotice() : ''}<div class="page-h"><h1>${greet}、${me().name}さん</h1><span class="sub">${ymdw(TODAY)}　${sum}</span></div>
+  ${typeof dyNotice === 'function' ? dyNotice() : ''}${(bdPop(), '')}<div class="page-h"><h1>${greet}、${me().name}さん</h1><span class="sub">${ymdw(TODAY)}　${sum}</span></div>
   <div class="home">
     <section>
       <div class="cal-bar">
@@ -2191,35 +2207,60 @@ function vDiary() {
    掲示板
    ========================================================= */
 let postSel = null;
-const readChips = (p, people, byName) => `<div class="reads">${people.map(s => { const at = byName ? Object.entries(p.reads).find(([id]) => personById(id)?.name === s.name)?.[1] : p.reads[s.id]; const nm = shortName(s.name); return at ? `<span class="read y">${avatar(s.name, s.color, true)}${esc(nm)} ✓ ${(d => `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${pad(d.getMinutes())}`)(new Date(at))}</span>` : `<span class="read n">${avatar(s.name, s.color, true)}${esc(nm)} 未読</span>`; }).join('')}</div>`;
+const readChips = (p, people, byName) => `<div class="reads">${people.map(s => { const at = byName ? Object.entries(p.reads).find(([id]) => personById(id)?.name === s.name)?.[1] : p.reads[s.id]; const nm = shortName(s.name); return at ? `<span class="read y">${avatar(s.name, s.color, true)}${esc(nm)} ✓ ${(d => `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${pad(d.getMinutes())}`)(new Date(at))}</span>` : `<span class="read n">${avatar(s.name, s.color, true)}${esc(nm)} 未確認</span>`; }).join('')}</div>`;
 function vBoard() {
-  const posts = [...S.board].sort((a, b) => b.at - a.at);
+  const posts = [...S.board].sort((a, b) => (bdPin(b) - bdPin(a)) || b.at - a.at);
   const sel = posts.find(p => p.id === postSel) || null;
   const fmtAt = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${pad(d.getMinutes())}`; };
+  const reps = sel ? (S.bdReplies || []).filter(r => r.post === sel.id).sort((a, b) => a.at - b.at) : [];
+  const repList = p => { const rs = (S.bdReplies || []).filter(r => r.post === p.id).sort((a, b) => a.at - b.at); return rs.length ? `<div class="bd-reps">${rs.length > 2 ? `<div class="small muted">ほか${rs.length - 2}件</div>` : ''}${rs.slice(-2).map(r => `<div class="bd-rep"><b>${esc(staffOr(r.by).name)}さん</b>${esc(r.text)}</div>`).join('')}</div>` : ''; };   // 一覧にも返信を出す（2026-12-09 本人）
   return `
-  <div class="page-h"><h1>掲示板</h1><span class="sub">既読がわかるので、休み明けの人への伝え漏れを防げます</span><span class="sp"></span><button class="btn pri" data-act="newPost">＋ 投稿する</button></div>
-  <div class="grid2" style="align-items:start">
-    <div class="card" style="overflow:hidden">${posts.map(p => `<div class="post${p.reads[S.me] || isGuji() ? '' : ' isnew'}${p.id === postSel ? ' sel' : ''}" data-act="openPost" data-id="${p.id}">
-      <span class="unread ${p.reads[S.me] || isGuji() ? 'no' : ''}"></span>
-      <div style="min-width:0;flex:1"><div class="row" style="gap:6px">${p.reads[S.me] || isGuji() ? '' : '<span class="tag brand">未読</span>'}<h4>${esc(p.title)}</h4></div><p>${esc(p.body)}</p>
-      <div class="row small muted" style="margin-top:6px;gap:8px">${avatar(staffOr(p.by).name, staffOr(p.by).color, true)}${staffOr(p.by).name}・${fmtAt(p.at)}<span class="tag ${boardTargets(p).length ? 'green' : 'gray'}">${targetLabel(p)}</span><span class="sp"></span>既読 ${STAFF.filter(s => p.reads[s.id]).length}/${STAFF.length}</div></div></div>`).join('')}</div>
-    <div class="card card-p" style="position:sticky;top:18px">${sel ? `
+  <div class="page-h"><h1>掲示板</h1><span class="sp"></span><button class="btn pri" data-act="newPost">＋ 投稿する</button></div>
+  <div class="grid2 bd-grid" style="align-items:start">
+    <div class="card" style="overflow:hidden">${posts.map(p => { const nd = bdNeed(p, S.me); return `<div class="post${nd ? ' isnew' : ''}${p.id === postSel ? ' sel' : ''}${bdPin(p) ? ' pin' : ''}" data-act="openPost" data-id="${p.id}">
+      <span class="unread ${nd ? '' : 'no'}"></span>
+      <div style="min-width:0;flex:1"><div class="row" style="gap:6px">${bdPin(p) ? '<span class="tag red">重要</span>' : ''}${nd ? '<span class="tag brand">未確認</span>' : ''}<h4>${esc(p.title)}</h4></div><p>${esc(p.body)}</p>
+      <div class="row small muted" style="margin-top:6px;gap:8px;flex-wrap:wrap">${avatar(staffOr(p.by).name, staffOr(p.by).color, true)}${staffOr(p.by).name}・${fmtAt(p.at)}<span class="tag ${bdPeople(p).length ? 'blue' : 'gray'}">${esc(targetLabel(p))}</span>${bdReji(p) && bdPeople(p).length ? '<span class="tag green">社務所</span>' : ''}</div>${repList(p)}</div></div>`; }).join('') || '<div class="empty">投稿はまだありません</div>'}</div>
+    <div class="card card-p bd-detail" style="position:sticky;top:18px">${sel ? `
+      <div class="row" style="gap:6px;margin-bottom:6px">${bdPin(sel) ? '<span class="tag red">重要</span>' : ''}<span class="tag ${bdPeople(sel).length ? 'blue' : 'gray'}">${esc(targetLabel(sel))}</span>${bdReji(sel) && bdPeople(sel).length ? '<span class="tag green">社務所</span>' : ''}<span class="sp"></span>${bdNeed(sel, S.me) ? `<button class="btn pri" data-act="bdConfirm" data-id="${sel.id}">確認</button>` : ''}</div>
       <h3 style="font-size:18px;margin-bottom:6px">${esc(sel.title)}</h3>
       <div class="small muted" style="margin-bottom:14px">${staffOr(sel.by).name}・${fmtAt(sel.at)}</div>
       <p style="white-space:pre-wrap;line-height:1.8">${esc(sel.body)}</p>
-      <h4 class="small muted" style="margin:18px 0 8px">既読（職員）</h4>
-      ${readChips(sel, STAFF)}
-      ${boardTargets(sel).includes('shuin') ? `<h4 class="small muted" style="margin:14px 0 8px">既読（助勤・御朱印）</h4>${readChips(sel, S.regulars)}` : ''}
-      ${boardTargets(sel).includes('miko') ? `<h4 class="small muted" style="margin:14px 0 8px">既読（助勤・巫女）</h4>${readChips(sel, mikoPeople(), true)}` : ''}` : '<div class="empty">投稿を選ぶと、内容と既読の状況が表示されます。<br>開いた時点で既読になります。</div>'}</div>
+      <h4 class="small muted" style="margin:18px 0 8px">確認</h4>
+      ${readChips(sel, bdTo(sel))}
+      <h4 class="small muted" style="margin:18px 0 8px">返信</h4>
+      ${reps.map(r => `<div class="fb-c"><b>${esc(staffOr(r.by).name)}さん</b><span class="small muted" style="margin-left:6px">${fmtAt(r.at)}</span>${r.by === S.me ? `<button class="mini-btn" style="margin-left:6px" data-act="bdRepDel" data-id="${esc(r.id)}">削除</button>` : ''}<br>${esc(r.text)}</div>`).join('')}
+      <div class="row" style="gap:6px;margin-top:8px"><input class="input" id="bdRepIn" style="flex:1"><button class="btn" data-act="bdReply" data-id="${sel.id}">返信</button></div>
+      ${sel.by === S.me ? `<div class="row" style="gap:6px;margin-top:16px"><span class="sp"></span><button class="btn sm" data-act="bdEdit" data-id="${sel.id}">修正</button><button class="btn sm" data-act="bdDel" data-id="${sel.id}">削除</button></div>` : ''}` : '<div class="empty">投稿を選んでください</div>'}</div>
   </div>`;
 }
-function newPostModal(prefill) {
-  modal(`<div class="modal-h"><h3>掲示板に投稿</h3><span class="sp"></span><button class="icon-btn" data-act="closeModal">${ICON.x}</button></div>
+const bdAllPicked = p => !bdPeople(p).length;   // 全員を押すと全員にチェックが付き、外すと全部外れる（2026-12-09 本人）
+function newPostModal(prefill, edit) {
+  const all = bdAll().filter(x => x.id !== S.me), ps = edit ? bdPeople(edit) : [];
+  modal(`<div class="modal-h"><h3>${edit ? '投稿を修正' : '掲示板に投稿'}</h3><span class="sp"></span><button class="icon-btn" data-act="closeModal">${ICON.x}</button></div>
   <div class="modal-b">
-    <div class="field"><label>タイトル</label><input class="input" id="bpTitle" value="${esc(prefill?.title || '')}"></div>
-    <div class="field"><label>本文</label><textarea class="input" id="bpBody" style="min-height:140px">${esc(prefill?.body || '')}</textarea></div>
+    <div class="field"><label>宛先</label><div class="bd-to"><label class="bd-chip"><input type="checkbox" id="bpAll" ${ps.length && !(edit && bdAllPicked(edit)) ? '' : 'checked'} data-act="bpAll"> 全員</label>${all.map(x => `<label class="bd-chip"><input type="checkbox" class="bpTo" value="${esc(x.id)}" data-act="bpOne" ${!ps.length || ps.includes(x.id) ? 'checked' : ''}> ${esc(x.name)}</label>`).join('')}<label class="bd-chip"><input type="checkbox" class="bpTo" value=":reji" data-act="bpOne" ${!ps.length || bdReji(edit) ? 'checked' : ''}> 社務所</label></div></div>
+    <div class="field"><label>タイトル</label><input class="input" id="bpTitle" value="${esc((edit || prefill)?.title || '')}"></div>
+    <div class="field"><label>本文</label><textarea class="input" id="bpBody" style="min-height:140px">${esc((edit || prefill)?.body || '')}</textarea></div>
+    <div class="row" style="gap:16px"><label class="row small" style="gap:6px"><input type="checkbox" id="bpPin" ${edit && bdPin(edit) ? 'checked' : ''}> 重要</label></div>
   </div>
-  <div class="modal-f"><button class="btn" data-act="closeModal">やめる</button><button class="btn pri" data-act="savePost">投稿する</button></div>`);
+  <div class="modal-f"><button class="btn" data-act="closeModal">やめる</button><button class="btn pri" data-act="savePost" data-id="${edit ? esc(edit.id) : ''}">${edit ? '保存' : '投稿する'}</button></div>`);
+}
+/* 重要な掲示板の投稿：開いたときにPOP（日報のお知らせのPOPのあと。1回の読み込みで1回だけ） */
+let bdPopDone = false;
+function bdPop() {
+  if (bdPopDone || typeof document === 'undefined' || document.querySelector('.dy-pop')) return;
+  const u = S.board.filter(p => bdPin(p) && bdNeed(p, S.me)).sort((a, b) => b.at - a.at); if (!u.length) return;
+  bdPopDone = true;
+  setTimeout(() => {
+    if (document.querySelector('.dy-pop')) { bdPopDone = false; return; }
+    const el = document.createElement('div'); el.className = 'dy-thanks dy-pop bd-pop';
+    el.innerHTML = `<div class="dy-thanks-card dy-pop-card"><b>重要なお知らせ</b>
+      <div class="dy-pop-list">${u.slice(0, 3).map(p => `<div class="dy-pop-i"><div class="small muted">${esc(staffOr(p.by).name)}さん</div><div>${esc(p.title)}</div></div>`).join('')}${u.length > 3 ? `<div class="small muted">ほか${u.length - 3}件</div>` : ''}</div>
+      <div class="row" style="gap:8px;justify-content:center;margin-top:4px"><button class="btn" data-act="bdPopClose">閉じる</button><button class="btn pri" data-act="openPost" data-id="${u[0].id}">見る</button></div></div>`;
+    el.addEventListener('click', e => { if (e.target === el) el.remove(); });
+    document.body.appendChild(el);
+  }, 400);
 }
 
 /* =========================================================
@@ -3362,15 +3403,33 @@ const ACT = {
   delRitual(el) { askConfirm('この祭典を削除しますか？', () => { S.rituals = S.rituals.filter(r => r.id !== el.dataset.id); save(); render(); }); },
   openPost(el) {
     const p = S.board.find(x => x.id === el.dataset.id); if (!p) return;
-    if (!p.reads[S.me] && S.me !== 'guji') { p.reads[S.me] = Date.now(); save(); }
+    document.querySelector('.bd-pop')?.remove();
     postSel = p.id; if (route().r !== 'board') location.hash = '#/board'; else render();
   },
+  bdConfirm(el) { const p = S.board.find(x => x.id === el.dataset.id); if (!p) return; p.reads[S.me] = Date.now(); save(); render(); },
+  bdPopClose() { document.querySelector('.bd-pop')?.remove(); },
+  bdReply(el) {
+    const t = val('bdRepIn').trim(); if (!t) return;
+    (S.bdReplies = S.bdReplies || []).push({ id: 'br' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), post: el.dataset.id, text: t, by: S.me, at: Date.now() });
+    save(); render();
+  },
+  bdRepDel(el) { askConfirm('この返信を削除しますか？', () => { S.bdReplies = (S.bdReplies || []).filter(r => !(r.id === el.dataset.id && r.by === S.me)); save(); render(); }, '削除'); },
+  bdEdit(el) { const p = S.board.find(x => x.id === el.dataset.id); if (p && p.by === S.me) newPostModal(null, p); },
+  bdDel(el) { askConfirm('この投稿を削除しますか？', () => { S.board = S.board.filter(x => x.id !== el.dataset.id); S.bdReplies = (S.bdReplies || []).filter(r => r.post !== el.dataset.id); postSel = null; save(); render(); }, '削除'); },
+  bpAll(el) { document.querySelectorAll('.bpTo').forEach(c => c.checked = el.checked); },   // 全員＝全部付ける／全部外す
+  bpOne() { document.getElementById('bpAll').checked = [...document.querySelectorAll('.bpTo')].every(c => c.checked); },
   newPost() { newPostModal(); },
   segPick(el) { el.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el)); },
-  savePost() {
-    const title = val('bpTitle'), body = val('bpBody'), target = [];
+  savePost(el) {
+    const title = val('bpTitle'), body = val('bpBody');
     if (!title) return toast('タイトルを入れてください');
-    const p = { id: 'b' + Date.now(), title, body, by: S.me, at: Date.now(), target, reads: S.me === 'guji' ? {} : { [S.me]: Date.now() } };
+    const boxes = [...document.querySelectorAll('.bpTo')], picked = boxes.filter(c => c.checked).map(c => c.value);
+    if (!picked.length) return toast('宛先を選んでください');
+    const all = boxes.every(c => c.checked);   // 全部付いていれば「全員」（あとから増えた人にも届く）
+    const target = [...(all ? [':reji'] : picked), ...(document.getElementById('bpPin').checked ? [':pin'] : [])];   // 全員＝職員と社務所（2026-12-09 本人）
+    const old = el.dataset.id && S.board.find(x => x.id === el.dataset.id && x.by === S.me);
+    if (old) { old.title = title; old.body = body; old.target = target; postSel = old.id; save(); closeModal(); render(); return toast('修正しました'); }
+    const p = { id: 'b' + Date.now(), title, body, by: S.me, at: Date.now(), target, reads: {} };
     S.board.push(p); postSel = p.id; save(); closeModal(); render(); toast('投稿しました');
   },
   diaryMove(el) { const d = addDays(parse(diaryDay), +el.dataset.n); if (key(d) > TK) return; location.hash = '#/diary/' + key(d); },
@@ -3764,10 +3823,9 @@ function fromServer(d, me) {
   const reads = {}; (d.reads || []).forEach(r => { (reads[r.post] = reads[r.post] || {})[r.user] = num(r.at); });
   st.board = (d.board || []).map(r => ({ id: r.id, title: r.title, body: r.body || '', by: r.by, at: num(r.at), target: r.target || [], reads: reads[r.id] || {} }));
   st.manual = (d.manual || []).map(r => ({ id: r.id, cat: r.cat || 'その他', title: r.title, body: r.body || '', kind: r.kind || 'manual', by: r.by, at: num(r.at), files: r.files || [] }));
-  // 日報は人ごと（id「日付|書いた人」）。申し送りは1件ずつ
-  st.diaryEntries = {}; (d.diary || []).forEach(r => { const date = String(r.id).split('|')[0], by = r.by || String(r.id).split('|')[1]; if (!by) return; (st.diaryEntries[date] = st.diaryEntries[date] || {})[by] = { text: r.text || '', wx: r.wx && r.wx.kind ? { kind: r.wx.kind, tmax: r.wx.tmax, tmin: r.wx.tmin } : undefined }; });
-  st.handovers = (d.handover || []).map(r => ({ id: r.id, date: r.date, text: r.text || '', by: r.by, at: num(r.at) || 0, done: yes(r.done), doneBy: r.doneBy || '', doneAt: num(r.doneAt) || 0 }));
-  st.hvReplies = (d.hvReply || []).map(r => ({ id: r.id, handover: r.handover, text: r.text || '', by: r.by, at: num(r.at) || 0 }));   // 申し送りへの返信
+  // 日報は人ごと（id「日付|書いた人」）。申し送りはなくし、掲示板に統一（2026-12-09 本人）
+  st.diaryEntries = {}; (d.diary || []).forEach(r => { const date = String(r.id).split('|')[0], by = r.by || String(r.id).split('|')[1]; if (!by) return; (st.diaryEntries[date] = st.diaryEntries[date] || {})[by] = { at: r.updatedAt ? new Date(String(r.updatedAt).replace(' ', 'T') + '+09:00').getTime() || 0 : 0, text: r.text || '', wx: r.wx && r.wx.kind ? { kind: r.wx.kind, tmax: r.wx.tmax, tmin: r.wx.tmin } : undefined }; });
+  st.bdReplies = (d.bdReply || []).map(r => ({ id: r.id, post: r.post, text: r.text || '', by: r.by, at: num(r.at) || 0 }));   // 掲示板への返信（2026-12-09）
   st.dyFb = (d.dyFb || []).map(r => ({ id: r.id, diary: r.diary, to: r.to, kind: r.kind, stamp: r.stamp || '', text: r.text || '', by: r.by, at: num(r.at) || 0 }));   // 日報へのスタンプ・コメント（受け口が見られる分だけ届ける）
   st.dySeen = num(((d.dySeen || []).find(r => r.id === me.id) || {}).at) || 0;
   st.diary = {};
@@ -3816,10 +3874,9 @@ function toRows(st) {
   R.reads = []; st.board.forEach(p => Object.entries(p.reads || {}).forEach(([u, at]) => R.reads.push({ id: p.id + '|' + u, post: p.id, user: u, at })));
   R.manual = st.manual.map(m => ({ id: m.id, cat: m.cat, title: m.title, body: m.body, kind: m.kind, by: m.by, at: m.at, files: m.files || [] }));
   R.diary = []; Object.entries(st.diaryEntries || {}).forEach(([date, m]) => Object.entries(m).forEach(([by, e]) => R.diary.push({ id: date + '|' + by, text: e.text || '', next: '', by, wx: e.wx || null, nextDone: false })));
-  R.hvReply = (st.hvReplies || []).map(r => ({ id: r.id, handover: r.handover, text: r.text, by: r.by, at: r.at }));
+  R.bdReply = (st.bdReplies || []).map(r => ({ id: r.id, post: r.post, text: r.text, by: r.by, at: r.at }));
   R.dyFb = (st.dyFb || []).map(f => ({ id: f.id, diary: f.diary, to: f.to, kind: f.kind, stamp: f.stamp || '', text: f.text || '', by: f.by, at: f.at }));
   R.dySeen = st.dySeen && st.me ? [{ id: st.me, at: st.dySeen }] : [];
-  R.handover = (st.handovers || []).map(h => ({ id: h.id, date: h.date, text: h.text, by: h.by, at: h.at, done: !!h.done, doneBy: h.doneBy || '', doneAt: h.doneAt || '' }));
   R.shifts = Object.entries(st.shifts).map(([id, v]) => ({ id, shuin: v.shuin || [], honden: v.honden || [] }));
   R.extraNeed = Object.entries(st.extraNeed).map(([id, n]) => ({ id, n }));
   R.requests = []; Object.entries(st.requests).forEach(([pid, byM]) => Object.entries(byM).forEach(([ym, v]) => R.requests.push({ id: pid + '|' + ym, pid, ym, days: v.days || {}, at: v.at })));
@@ -3970,7 +4027,7 @@ async function afterLogin(r) {
 }
 
 /* ── 新しい版が出たら自動で読み直す（ホーム画面に追加した神社くんも、開き直したときに新しくなる） ── */
-const BUILD = '20261209104239';
+const BUILD = '20261209132032';
 const REJI_PAGE = true;   // レジ専用の入口（reji.html）のとき true。build.py が書き換える
 const pageStamp = Date.parse(document.lastModified) || Date.now();   // 開いている画面ファイルの日付
 async function checkUpdate() {
@@ -4118,7 +4175,7 @@ function vAdmin() {
     </div>
     ${ADM.invites.length ? `<h4 class="small muted" style="margin:14px 0 6px">使われていない招待コード</h4><ul class="mini-list">${ADM.invites.map(i => `<li>${esc(i.label || '—')}<span class="small muted">${i.type === 'register' ? 'レジ' : i.type === 'shared' ? '共有' : esc(nameOf(i.userId))}・${fmt(i.expires)}まで</span></li>`).join('')}</ul>` : ''}`;
   } else {
-    const TB = { leaves: '公休', tempWork: '臨時職員の出勤', visits: '来訪者', kigan: '祈願・外祭・結婚式の予約', outings: '外出', rituals: '祭典', seasons: '時期', board: '掲示板', reads: '既読', manual: 'マニュアル', diary: '日報', hvReply: '申し送りへの返信', dyFb: '日報のスタンプ・コメント', dySeen: '日報の通知を見た時刻', shifts: 'シフト', extraNeed: '追加の人数', requests: '希望シフト', seasonReq: '巫女の希望', draft: 'シフトの下書き', settings: '設定' };
+    const TB = { leaves: '公休', tempWork: '臨時職員の出勤', visits: '来訪者', kigan: '祈願・外祭・結婚式の予約', outings: '外出', rituals: '祭典', seasons: '時期', board: '掲示板', reads: '既読', manual: 'マニュアル', diary: '日報', bdReply: '掲示板への返信', dyFb: '日報のスタンプ・コメント', dySeen: '日報の通知を見た時刻', shifts: 'シフト', extraNeed: '追加の人数', requests: '希望シフト', seasonReq: '巫女の希望', draft: 'シフトの下書き', settings: '設定' };
     const logTarget = t => { const m = /^(\w+):(.*)$/.exec(t || ''); return m && TB[m[1]] ? TB[m[1]] + (/^\d{4}-\d{2}(-\d{2})?$/.test(m[2]) ? '（' + (m[2].length === 10 ? warekiDate(parse(m[2])) : warekiMonth(Number(m[2].slice(0, 4)), Number(m[2].slice(5)))) + '）' : '') : (t || ''); };
     const A = { login: 'ログイン', login_fail: 'ログイン失敗', lock: 'ロック', add: '追加', update: '変更', delete: '削除', upload: 'PDFの登録', device_register: '端末の登録', device_register_fail: '招待コードの失敗', device_revoke: '端末の取り消し', invite: '招待コード', pin_change: '暗証番号の変更', user_add: '人の登録', user_resetPin: '番号の再発行', user_unlock: 'ロック解除', user_disable: '無効化', user_enable: '有効化', user_update: '人の編集', setup: '最初の設定' };
     body = `<div class="card" style="overflow:hidden"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>日時</th><th>だれが</th><th>何を</th><th>対象</th></tr></thead><tbody>${ADM.logs.map(l => `<tr><td class="small num" style="white-space:nowrap">${esc(String(l.at).slice(5, 16))}</td><td class="small">${esc(nameOf(l.userId) === '—' ? (l.userId || '—') : nameOf(l.userId))}</td><td class="small">${esc(A[l.action] || l.action)}</td><td class="small muted">${esc(logTarget(l.target))}</td></tr>`).join('')}</tbody></table></div></div>`;
@@ -4206,7 +4263,7 @@ if (PROD) Object.assign(CHG, {
    - 会計はまず端末に保存してから送る。電波が悪くても、あとで自動で送り直す
    - 出数（レジ）と在庫（箱）は分けて扱い、数を合わせない（宮司が接客した分はレジに入らないため）
    ========================================================= */
-const REG_QUEUE_KEY = 'shamu-reg-queue', REG_TODAY_KEY = 'shamu-reg-today', REG_ITEMS_KEY = 'shamu-reg-items', REG_IMG_KEY = 'shamu-reg-imgs', REG_NOTES_KEY = 'shamu-reg-notes';
+const REG_QUEUE_KEY = 'shamu-reg-queue', REG_TODAY_KEY = 'shamu-reg-today', REG_ITEMS_KEY = 'shamu-reg-items', REG_IMG_KEY = 'shamu-reg-imgs', REG_NOTES_KEY = 'shamu-reg-notes', REG_BD_KEY = 'shamu-reg-bd', REG_BDSEEN_KEY = 'shamu-reg-bdseen';
 const lsJson = (k, d) => { try { return JSON.parse(lsGet(k) || 'null') ?? d; } catch (e) { return d; } };
 let REGI = { cat: 'top', edit: false, view: null, drag: null, dirty: false, notes: [], on: false, label: '', items: [], cart: {}, recv: null, sending: false, err: '', imgs: {}, imgVer: '' };   // recv＝お預かり（null／'exact'／金額）
 
@@ -4215,7 +4272,7 @@ function regToday() { const t = lsJson(REG_TODAY_KEY, null), d = regDay(); retur
 function regQueue() { return lsJson(REG_QUEUE_KEY, []); }
 
 async function startReji(label) {
-  REGI.on = true; REGI.label = label || REGI.label; REGI.items = lsJson(REG_ITEMS_KEY, []); REGI.notes = lsJson(REG_NOTES_KEY, []);
+  REGI.on = true; REGI.label = label || REGI.label; REGI.items = lsJson(REG_ITEMS_KEY, []); REGI.notes = lsJson(REG_NOTES_KEY, []); REGI.bd = lsJson(REG_BD_KEY, []);
   const im = lsJson(REG_IMG_KEY, null); if (im) { REGI.imgs = im.imgs || {}; REGI.imgVer = im.imgVer || ''; }
   S = S || { ui: loadUi() }; S.session = null;
   render();
@@ -4228,13 +4285,26 @@ async function regLoadItems() {
   try {
     const r = await api('regItems', { imgVer: REGI.imgVer }); REGI.items = r.items; REGI.label = r.label || REGI.label; REGI.err = ''; lsSet(REG_ITEMS_KEY, JSON.stringify(r.items));
     REGI.notes = r.notes || []; lsSet(REG_NOTES_KEY, JSON.stringify(REGI.notes));
+    REGI.bd = r.bd || []; lsSet(REG_BD_KEY, JSON.stringify(REGI.bd));
     if (r.imgs) { REGI.imgs = r.imgs; REGI.imgVer = r.imgVer || ''; lsSet(REG_IMG_KEY, JSON.stringify({ imgs: r.imgs, imgVer: REGI.imgVer })); }
   }
   catch (e) {
     if (e.code === 'device') { REGI.on = false; P.device = null; lsSet(DEVICE_KEY, null); P.screen = 'register'; P.msg = 'この端末の登録が取り消されました。管理者に確認してください'; }
     else REGI.err = '受け口につながりません。前回の品目で動いています';
   }
-  render();
+  render(); regBdPop();
+}
+/* 掲示板の「レジにも出す」：レジを開いたとき（と日が替わって最初に読み直したとき）にPOP。この端末で「確認」を押したものは出さない（2026-12-09 本人：次の日レジを開いたら出る） */
+let REG_POP_DAY = '';
+function regBdPop() {
+  if (!REGI.on || REGI.edit || Object.keys(REGI.cart || {}).length || REG_POP_DAY === regDay() || document.querySelector('.bd-pop')) return;
+  REG_POP_DAY = regDay();
+  const seen = lsJson(REG_BDSEEN_KEY, []), u = (REGI.bd || []).filter(b => !seen.includes(b.id)); if (!u.length) return;
+  const el = document.createElement('div'); el.className = 'dy-thanks dy-pop bd-pop';
+  el.innerHTML = `<div class="dy-thanks-card dy-pop-card reg-bd-card"><b>お知らせが${u.length}件あります</b>
+    <div class="dy-pop-list">${u.map(b => `<div class="dy-pop-i"><div style="font-weight:700">${esc(b.title)}</div>${b.body ? `<div style="white-space:pre-wrap;margin-top:4px">${esc(b.body)}</div>` : ''}<div class="small muted" style="margin-top:4px">${mdw(new Date(b.at))}</div></div>`).join('')}</div>
+    <div class="row" style="justify-content:center;margin-top:4px"><button class="btn pri" data-act="regBdOk">確認</button></div></div>`;
+  document.body.appendChild(el);
 }
 /* 並べ替え：長押しで揺れる → 指で動かす → 「完了」で保存（2026-11-16 本人：iPhoneのアプリのように） */
 async function regEditDone() {
@@ -4361,8 +4431,8 @@ function fitReji() {
   box.style.cssText = `grid-template-columns:repeat(${best.c},minmax(0,1fr));grid-auto-rows:${hh}px;gap:${gap}px;--rj-fs:${fs}px;max-height:${Math.floor(H)}px`;
 }
 /* 助勤への伝達事項（2026-11-16 本人：神社に来たときにレジのiPadで見る）。職員が「助勤」の画面で書く */
-const REG_NOTE_TEAM = { all: '助勤みんな', shuin: '御朱印', reitaisai: '例大祭', shichigosan: '七五三' };
-function regNotesLive() { const tk = regDay(); return (REGI.notes || []).filter(n => !n.until || n.until >= tk); }
+const REG_NOTE_TEAM = { board: '掲示板', all: '助勤みんな', shuin: '御朱印', reitaisai: '例大祭', shichigosan: '七五三' };
+function regNotesLive() { const tk = regDay(); return (REGI.bd || []).map(b => ({ id: b.id, team: 'board', body: b.title + (b.body ? '\n' + b.body : ''), at: b.at, until: '' })).concat((REGI.notes || []).filter(n => !n.until || n.until >= tk)); }
 function regNotesStrip() {
   const ns = regNotesLive(); if (!ns.length) return '';
   const first = String(ns[0].body || '').split('\n')[0];
@@ -4421,6 +4491,7 @@ if (PROD) Object.assign(ACT, {
   },
   regHistory() { regHistoryModal(); },
   regNotes() { regNotesModal(); },
+  regBdOk() { const seen = lsJson(REG_BDSEEN_KEY, []); (REGI.bd || []).forEach(b => { if (!seen.includes(b.id)) seen.push(b.id); }); lsSet(REG_BDSEEN_KEY, JSON.stringify(seen.slice(-200))); document.querySelector('.bd-pop')?.remove(); },
   regUndo(el) {
     const id = el.dataset.id;
     askConfirm('この会計を取り消しますか？', () => { if (!regUndoSale(id)) return; regHistoryModal(); render(); toast('取り消しました'); regFlush(); }, '取り消す');
@@ -4792,19 +4863,15 @@ function diaryCompat() {
   });
 }
 /* 申し送り：その日より前の7日間に書かれた、まだ対応済でないもの */
-const openHandovers = k => S.handovers.filter(h => !h.done && h.date < k && h.date >= key(addDays(parse(k), -7))).sort((a, b) => a.at - b.at);
-const handoverItem = (h, compact) => `<div class="hv-item"><div class="row" style="gap:6px"><span class="small" style="font-weight:700;color:var(--brand)">${md(parse(h.date))} ${esc(staffById(h.by)?.name || '')}</span><span class="sp"></span><button class="mini-btn" data-act="hvDone" data-id="${esc(h.id)}">対応済</button></div><div style="white-space:pre-wrap;margin-top:2px${compact ? ';font-size:13px' : ''}">${esc(h.text)}</div>${hvReplyBlock(h)}</div>`;
-function prevNoteProd(k) { return openHandovers(k).length ? openHandovers(k)[0] : null; }
-function noteCardProd(k, compact) {
-  const hs = openHandovers(k); if (!hs.length) return '';
-  return `<div class="handover${compact ? ' compact' : ''}"><div class="small" style="font-weight:700;color:var(--brand);margin-bottom:4px">申し送り ${hs.length}件</div>${hs.map(h => handoverItem(h, compact)).join('')}</div>`;
-}
+/* 申し送りはなくし、すべて掲示板でやり取りする（2026-12-09 本人） */
+function prevNoteProd() { return null; }
+function noteCardProd() { return ''; }
 function pastCardProd(k, label) {
-  const es = entriesOn(k), hs = S.handovers.filter(h => h.date === k), d = parse(k), ky = KOYOMI.get(d), wx = (S.diary[k] && S.diary[k].wx) || wxOf(k);
-  if (!es.length && !hs.length) return `<div class="past"><div class="ph"><span class="ag">${label}</span><b>${ymdw(d)}</b></div><p class="muted small">この日の日報はありません</p></div>`;
+  const es = entriesOn(k), d = parse(k), ky = KOYOMI.get(d), wx = (S.diary[k] && S.diary[k].wx) || wxOf(k);
+  if (!es.length) return `<div class="past"><div class="ph"><span class="ag">${label}</span><b>${ymdw(d)}</b></div><p class="muted small">この日の日報はありません</p></div>`;
   return `<div class="past"><div class="ph"><span class="ag">${label}</span><b>${ymdw(d)}</b><span class="sp"></span><span class="small muted">${wx ? `${WX_ICON[wx.kind]} ${wx.tmax}°・` : ''}${ky.roku}${ky.inu ? '・戌' : ''}</span></div>
     <div class="row small muted" style="gap:12px;margin-bottom:6px"><span>祈願 <b class="num" style="color:var(--text)">${kiganReady() ? kiganOn(k) : '—'}</b>件</span></div>
-    ${es.map(e => `<div style="margin-top:6px"><b>${esc(staffById(e.by)?.name || '')}</b>${dyView(e.text)}</div>`).join('')}${hs.map(h => `<p class="small muted" style="margin-top:6px">申し送り（${esc(staffById(h.by)?.name || '')}）：${esc(h.text)}</p>`).join('')}</div>`;
+    ${es.map(e => `<div style="margin-top:6px"><b>${esc(staffById(e.by)?.name || '')}</b>${dyView(e.text)}</div>`).join('')}</div>`;
 }
 /* その日の予定（祭典・祈願・外祭・来訪・外出）。2026-11-25 本人：今日の出来事の上に出す */
 function diaryEvents(k) {
@@ -4813,44 +4880,65 @@ function diaryEvents(k) {
   return `<h4 class="dy-h">予定</h4><div class="dy-evs">${allDay.map(r => `<div class="ev-row sai" data-act="evDetail" data-kind="sai" data-id="${esc(r.id)}"><span class="t">終日</span><span><b>${esc(r.name)}</b></span></div>`).join('')}${evs.map(e => `<div class="ev-row ${e.kind}" data-act="evDetail" data-kind="${e.kind}" data-id="${esc(e.id)}"><span class="t">${e.start}</span><span><b>${esc(e.title)}</b>${e.sub ? `<span class="small muted">　${esc(e.sub)}</span>` : ''}</span></div>`).join('')}</div>`;
 }
 /* 日報へのスタンプ・コメント（2026-12-08 本人）。付けられるのは（12-09 今井→臨時職員を追加）：勝史→鈴木・今井・臨時職員、鈴木→今井・臨時職員（受け口でも同じ決まりで確かめる） */
+/* 日報を見られる範囲（受け口の DIARY_SEE と同じ。まだ書いていない人を出すためだけに使う） */
+const DY_VIEW = { katsushi: ['suzuki', 'imai', '@temp'], suzuki: ['imai', '@temp'], imai: ['@temp'] };
 const DY_SEE = { katsushi: ['suzuki', 'imai', '@temp'], suzuki: ['imai', '@temp'], imai: ['@temp'] };
-const DY_STAMPS = [['great', '💮', 'よくできました'], ['good', '👍', 'いいね'], ['thanks', '🙏', 'ありがとう'], ['idea', '💡', 'なるほど'], ['cheer', '🔥', 'その調子']];
+// 2026-12-09 本人：「よくできました」はなくす、「その調子」は「頑張ろう」に（受け口は great も受け付けたまま）
+const DY_STAMPS = [['good', '👍', 'いいね'], ['thanks', '🙏', 'ありがとう'], ['idea', '💡', 'なるほど'], ['cheer', '🔥', '頑張ろう']];
 const canFbTo = to => to !== S.me && (DY_SEE[S.me] || []).some(x => x === to || (x === '@temp' && TEMP_STAFF.some(t => t.id === to)));
-let dyCommenting = null, hvReplying = null;
+let dyCommenting = null, dyEditing = null;
 const fbId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 function dyFbBlock(k, to) {
-  const id = k + '|' + to, fs = (S.dyFb || []).filter(f => f.diary === id), st = fs.filter(f => f.kind === 'stamp'), cs = fs.filter(f => f.kind === 'comment').sort((a, b) => a.at - b.at), can = canFbTo(to);
-  if (!fs.length && !can) return '';
-  const got = DY_STAMPS.filter(x => st.some(y => y.stamp === x[0])).map(x => `<span>${x[1]} ${x[2]}<small>（${st.filter(y => y.stamp === x[0]).map(y => esc(staffOr(y.by).name)).join('・')}）</small></span>`).join('');
-  return `<div class="dy-fb">${got ? `<div class="fb-got">${got}</div>` : ''}${cs.map(c => `<div class="fb-c"><b>${esc(staffOr(c.by).name)}</b>　${esc(c.text)}${c.by === S.me ? ` <button class="mini-btn" data-act="dyComDel" data-id="${esc(c.id)}">取り消す</button>` : ''}</div>`).join('')}
+  const id = k + '|' + to, fs = (S.dyFb || []).filter(f => f.diary === id), st = fs.filter(f => f.kind === 'stamp'), cs = fs.filter(f => f.kind === 'comment' || f.kind === 'reply').sort((a, b) => a.at - b.at), can = canFbTo(to), canRep = PROD && to === S.me && cs.some(c => c.kind === 'comment');
+  if (!fs.length && !can) return '';  // 2026-12-09 本人：書いた本人はコメントに返信できる
+  const got = DY_STAMPS.filter(x => st.some(y => y.stamp === x[0])).map(x => `<span>${x[1]} ${x[2]}<small>（${st.filter(y => y.stamp === x[0]).map(y => esc(staffOr(y.by).name) + 'さん').join('・')}）</small></span>`).join('');
+  return `<div class="dy-fb">${got ? `<div class="fb-got">${got}</div>` : ''}${cs.map(c => `<div class="fb-c${c.kind === 'reply' ? ' fb-rep' : ''}">${c.kind === 'reply' ? '↪ ' : ''}<b>${esc(staffOr(c.by).name)}さん</b>　${esc(c.text)}${c.by === S.me ? ` <button class="mini-btn" data-act="dyComDel" data-id="${esc(c.id)}">取り消す</button>` : ''}</div>`).join('')}
+    ${canRep ? `<div class="row fb-com-row" style="gap:6px;flex-wrap:nowrap"><input class="input" id="dyRepIn_${k}" maxlength="500" style="flex:1;min-width:0"><button class="btn sm pri" style="white-space:nowrap" data-act="dyRepSend" data-k="${k}">返信</button></div>` : ''}
     ${can ? `<div class="fb-stamps">${DY_STAMPS.map(x => `<button class="fb-stamp ${st.some(y => y.by === S.me && y.stamp === x[0]) ? 'on' : ''}" data-act="dyStamp" data-k="${k}" data-to="${esc(to)}" data-s="${x[0]}">${x[1]} ${x[2]}</button>`).join('')}</div>
-    ${dyCommenting === id ? `<div class="row" style="gap:6px"><input class="input" id="dyComIn" maxlength="500" style="flex:1;min-width:140px"><button class="btn sm pri" data-act="dyComSend" data-k="${k}" data-to="${esc(to)}">送る</button></div>` : `<button class="btn sm" data-act="dyComOpen" data-k="${k}" data-to="${esc(to)}">コメント</button>`}` : ''}</div>`;
+    <div class="row fb-com-row" style="gap:6px;flex-wrap:nowrap"><input class="input" id="dyComIn_${esc(to)}" maxlength="500" style="flex:1;min-width:0"><button class="btn sm pri" style="white-space:nowrap" data-act="dyComSend" data-k="${k}" data-to="${esc(to)}">コメント</button></div>` : ''}</div>`;
 }
 /* 自分の日報に届いたスタンプ・コメントで、まだ見ていないもの（ホームと日報の上に出す） */
-function dyUnread() { return (S.dyFb || []).filter(f => f.to === S.me && f.by !== S.me && f.at > (S.dySeen || 0)).sort((a, b) => (a.kind === 'comment' ? 0 : 1) - (b.kind === 'comment' ? 0 : 1) || b.at - a.at); }
+// 上司には、自分がコメントした日報に届いた返信も知らせる（2026-12-09 本人）
+// 部下の日報が提出されたときも知らせる（2026-12-09 本人。見られる日報だけが届くので、自分以外で直近7日に出たもの）
+function dyUnread() {
+  const fb = S.dyFb || [], mine = new Set(fb.filter(f => f.by === S.me && f.kind === 'comment').map(f => f.diary)), since = Math.max(S.dySeen || 0, Date.now() - 7 * 864e5);
+  const subs = Object.entries(S.diaryEntries || {}).flatMap(([k, m]) => Object.entries(m).filter(([u, e]) => u !== S.me && (e.text || '').trim() && (e.at || 0) > since).map(([u, e]) => ({ kind: 'diary', diary: k + '|' + u, by: u, at: e.at, text: e.text })));
+  return fb.filter(f => f.by !== S.me && f.at > (S.dySeen || 0) && (f.kind === 'reply' ? mine.has(f.diary) : f.to === S.me)).concat(subs).sort((a, b) => ({ stamp: 2, diary: 1 }[a.kind] || 0) - ({ stamp: 2, diary: 1 }[b.kind] || 0) || b.at - a.at); }
+/* 開いたときのPOP（2026-12-09 本人）。神社くんを開いて最初にお知らせがあるときだけ出す。「見る」で日報へ、「閉じる」は帯だけ残す */
+let dyPopDone = false;
+const dyMsg = (f, d, bar) => { const n = bar ? `<b>${esc(staffOr(f.by).name)}さん</b>` : `${esc(staffOr(f.by).name)}さん`, md = `${d.getMonth() + 1}/${d.getDate()}`; return f.kind === 'diary' ? `${n}が ${md}の日報を提出しました` : `${n}から ${md}の日報に${f.kind === 'reply' ? '返信' : f.kind === 'comment' ? 'コメント' : 'スタンプ'}${bar ? 'が届いています' : ''}`; };
+function dyPop(u) {
+  if (dyPopDone) return; dyPopDone = true;
+  const lab = f => f.kind === 'stamp' ? (DY_STAMPS.find(x => x[0] === f.stamp) || ['', '', 'スタンプ']).slice(1).join(' ') : f.text;   // 提出の知らせは「提出しました」だけ（2026-12-09 本人）
+  setTimeout(() => {
+    document.querySelector('.dy-pop')?.remove();
+    const el = document.createElement('div'); el.className = 'dy-thanks dy-pop';
+    el.innerHTML = `<div class="dy-thanks-card dy-pop-card"><b>お知らせが${u.length}件あります</b>
+      <div class="dy-pop-list">${u.slice(0, 3).map(f => { const d = parse(String(f.diary).split('|')[0]); return `<div class="dy-pop-i">${f.kind === 'diary' ? `<div>${dyMsg(f, d)}</div>` : `<div class="small muted">${dyMsg(f, d)}</div><div>${esc(lab(f))}</div>`}</div>`; }).join('')}${u.length > 3 ? `<div class="small muted">ほか${u.length - 3}件</div>` : ''}</div>
+      <div class="row" style="gap:8px;justify-content:center;margin-top:4px"><button class="btn" data-act="dyPopClose">閉じる</button><button class="btn pri" data-act="dyNoticeOpen" data-k="${esc(String(u[0].diary).split('|')[0])}">見る</button></div></div>`;
+    el.addEventListener('click', e => { if (e.target === el) el.remove(); });
+    document.body.appendChild(el);
+  }, 300);
+}
 function dyNotice() {
   if (!PROD) return '';
   const u = dyUnread(); if (!u.length) return '';
+  const pu = u.filter(f => f.kind !== 'reply'); if (pu.length) dyPop(pu);   // 返信はPOPに出さず、上の帯だけ（2026-12-09 本人）
   const f = u[0], d = parse(String(f.diary).split('|')[0]);
-  return `<div class="dy-notice" data-act="dyNoticeOpen" data-k="${esc(String(f.diary).split('|')[0])}">🔔 <span><b>${esc(staffOr(f.by).name)}</b>から ${d.getMonth() + 1}/${d.getDate()}の日報に${f.kind === 'comment' ? 'コメント' : 'スタンプ'}が届いています${u.length > 1 ? `（ほか${u.length - 1}件）` : ''}</span><span class="sp"></span><b class="small">見る</b></div>`;
-}
-/* 申し送りへの返信（だれでも。2026-12-08 本人） */
-function hvReplyBlock(h) {
-  if (!PROD) return '';
-  const rs = (S.hvReplies || []).filter(r => r.handover === h.id).sort((a, b) => a.at - b.at);
-  return `<div class="hv-rep">${rs.map(r => `<div class="fb-c"><b>${esc(staffOr(r.by).name)}</b>　${esc(r.text)}${r.by === S.me ? ` <button class="mini-btn" data-act="hvRepDel" data-id="${esc(r.id)}">取り消す</button>` : ''}</div>`).join('')}
-    ${hvReplying === h.id ? `<div class="row" style="gap:6px;margin-top:4px"><input class="input" id="hvRepIn" maxlength="500" style="flex:1;min-width:140px"><button class="btn sm pri" data-act="hvRepSend" data-id="${esc(h.id)}">送る</button></div>` : `<button class="mini-btn" style="margin-top:4px" data-act="hvRepOpen" data-id="${esc(h.id)}">返信</button>`}</div>`;
+  return `<div class="dy-notice" data-act="dyNoticeOpen" data-k="${esc(String(f.diary).split('|')[0])}"><span>${dyMsg(f, d, true)}${u.length > 1 ? `（ほか${u.length - 1}件）` : ''}</span><span class="sp"></span><b class="small">見る</b></div>`;
 }
 function vDiaryProd() {
   const k = diaryDay, a = autoInfo(k), mine = myEntry(k), order = diaryPeople().map(p => p.id);
   // 宮司・勝史・鈴木・今井の順。自分の欄（書く欄）もその順の位置に出す
-  const entryList = entriesOn(k).filter(e => e.by !== S.me).concat(isGuji() ? [] : [{ by: S.me }]).sort((x, y) => (order.indexOf(x.by) + 1 || 99) - (order.indexOf(y.by) + 1 || 99));
-  const todays = S.handovers.filter(h => h.date === k).sort((x, y) => x.at - y.at);
+  // 2026-12-09 本人：自分の欄は左、ほかの人の日報は右の列の上に出す（スマホは検討中のため、今は縦に並ぶ）
+  const entryList = isGuji() ? [] : [{ by: S.me }];
+  const others = entriesOn(k).filter(e => e.by !== S.me);
+  const notYet = (DY_VIEW[S.me] || []).filter(id => id !== '@temp' && !others.some(e => e.by === id));
   const cmp = S.ui.diaryCmp;
   const p1 = cmp === 'weekday' ? key(addDays(a.d, -364)) : key(new Date(a.d.getFullYear() - 1, a.d.getMonth(), a.d.getDate()));
   const p2 = cmp === 'weekday' ? key(addDays(a.d, -728)) : key(new Date(a.d.getFullYear() - 2, a.d.getMonth(), a.d.getDate()));
   const kt = [a.ky.roku, a.ky.inu && '戌の日', a.ky.ichi && '一粒万倍日', a.ky.ten && '天赦日'].filter(Boolean).join('<br>');
-  const results = diaryQ ? Object.entries(S.diary).filter(([, v]) => v.text.includes(diaryQ)).concat(S.handovers.filter(h => h.text.includes(diaryQ)).map(h => [h.date, { text: '申し送り：' + h.text }])).sort((x, y) => x[0] < y[0] ? 1 : -1).slice(0, 30) : [];
+  const results = diaryQ ? Object.entries(S.diary).filter(([, v]) => v.text.includes(diaryQ)).sort((x, y) => x[0] < y[0] ? 1 : -1).slice(0, 30) : [];
   return `
   ${dyNotice()}<div class="page-h"><h1>日報</h1></div>
   <div class="diary">
@@ -4861,25 +4949,29 @@ function vDiaryProd() {
         <span class="sp"></span>
         <div class="cal-nav"><button class="btn sm" data-act="diaryMove" data-n="-1">${ICON.left}<span>前の日</span></button><button class="btn sm" data-act="diaryToday" ${k === TK ? 'disabled' : ''}>今日</button><button class="btn sm" data-act="diaryMove" data-n="1" ${k >= TK ? 'disabled' : ''}><span>次の日</span>${ICON.right}</button></div>
       </div>
-      ${noteCardProd(k)}
       <div class="auto">
         <div><div class="l">天気 <span class="autotag">自動</span></div><div class="v">${a.wx ? `${WX_ICON[a.wx.kind]} ${WX_LABEL[a.wx.kind]}` : '—'}</div><div class="small muted">${a.wx ? `${a.wx.tmax}° / ${a.wx.tmin}°` : ''}</div></div>
         <div><div class="l">暦 <span class="autotag">自動</span></div><div class="v" style="font-size:13.5px">${kt}</div><div class="small muted">${a.ky.kanshi}</div></div>
         <div><div class="l">来訪 <span class="autotag">自動</span></div><div class="v num">${a.visits}件</div><div class="small muted">外出 ${outingsOn(k).length}件</div></div>
-        <div><div class="l">祈願 <span class="autotag">自動</span></div>${kiganReady() ? `<div class="v num">${kiganOn(k)}件</div><div class="small muted">今月 ${kiganMonth(k)}件</div>` : '<div class="v num">—</div><div class="small muted">予約台帳とつながると自動で数えます</div>'}</div>
+        <div><div class="l">祈願 <span class="autotag">自動</span></div>${kiganReady() ? `<div class="v num">${kiganOn(k)}件</div><div class="small muted">今月 ${kiganMonth(k)}件</div>` : '<div class="v num">—</div><div class="small muted kg-note">予約台帳とつながると自動で数えます</div>'}</div>
       </div>
       ${diaryEvents(k)}
-      ${entryList.length ? '<h4 class="dy-h">今日の出来事</h4>' : ''}
-      ${entryList.map(e => e.by === S.me ? `<div class="dy-entry mine"><div class="dy-who">${avatar(me().name, me().color, true)}<b>${esc(me().name)}</b><span class="small muted">（自分）</span></div>
-        ${dyInputs(mine.text || '')}
-        <div class="row" style="margin-top:6px"><span class="sp"></span><button class="btn pri" data-act="saveDiary">保存</button></div>${dyFbBlock(k, S.me)}</div>`
-        : `<div class="dy-entry"><div class="dy-who">${avatar(staffById(e.by)?.name || '?', staffById(e.by)?.color || 'var(--brand)', true)}<b>${esc(staffById(e.by)?.name || '')}</b></div>${dyView(e.text)}${dyFbBlock(k, e.by)}</div>`).join('')}
-      <h4 class="dy-h">申し送り事項</h4>
-      ${todays.map(h => `<div class="hv-item mine-day"><div class="row" style="gap:6px"><b class="small">${esc(staffById(h.by)?.name || '')}</b>${h.done ? `<span class="tag gray">対応済（${esc(staffById(h.doneBy)?.name || '')}）</span>` : ''}<span class="sp"></span>${h.by === S.me && !h.done ? `<button class="mini-btn" data-act="hvDel" data-id="${esc(h.id)}">取り消す</button>` : ''}</div><div style="white-space:pre-wrap;margin-top:2px">${esc(h.text)}</div>${hvReplyBlock(h)}</div>`).join('') || '<div class="small muted" style="margin-bottom:8px">この日の申し送りはまだありません</div>'}
-      <textarea class="input" id="hvText" style="min-height:56px" placeholder="職員に伝えること"></textarea>
-      <div class="row" style="margin-top:6px"><label class="row small" style="gap:6px"><input type="checkbox" id="hvBoard"> 掲示板にも載せる</label><span class="sp"></span><button class="btn" data-act="hvAdd">＋ 申し送りを追加</button></div>
+      ${entryList.length ? `<h4 class="dy-h">${k === TK ? '今日の日報' : '日報'}</h4>` : ''}
+      ${entryList.map(() => {
+        // 2026-12-09 本人：提出したら色が変わり、提出済みと一目でわかる。直すときは「編集」を押す
+        const done = !!(mine.text || '').trim(), editing = done && dyEditing === k, tm = mine.at ? new Date(mine.at) : null;
+        const who = `<div class="dy-who">${avatar(me().name, me().color, true)}<b>${esc(me().name)}</b><span class="small muted">（自分）</span>${done && !editing ? `<span class="sp"></span><span class="dy-done-tag">✓ 提出済み${tm ? `<span class="num">${tm.getHours()}:${String(tm.getMinutes()).padStart(2, '0')}</span>` : ''}</span>` : ''}</div>`;
+        if (done && !editing) return `<div class="dy-entry mine done">${who}${dyView(mine.text)}
+          <div class="row" style="margin-top:8px"><span class="sp"></span><button class="btn sm" data-act="dyEdit">編集</button></div>${dyFbBlock(k, S.me)}</div>`;
+        return `<div class="dy-entry mine">${who}${dyInputs(mine.text || '')}
+          <div class="row" style="margin-top:6px"><span class="sp"></span>${editing ? '<button class="btn" data-act="dyEditCancel">やめる</button>' : ''}<button class="btn pri" data-act="saveDiary">${editing ? '再提出' : '提出'}</button></div>${dyFbBlock(k, S.me)}</div>`;
+      }).join('')}
     </section>
     <section>
+      ${others.length || notYet.length ? `<div class="card card-p dy-others"><h3 style="font-size:15px;margin-bottom:10px">職員の日報</h3>
+        ${others.map(e => `<div class="dy-entry"><div class="dy-who">${avatar(staffById(e.by)?.name || '?', staffById(e.by)?.color || 'var(--brand)', true)}<b>${esc(staffById(e.by)?.name || '')}</b></div>${dyView(e.text)}${dyFbBlock(k, e.by)}</div>`).join('')}
+        ${notYet.map(id => `<div class="dy-entry dy-notyet"><div class="dy-who">${avatar(staffById(id)?.name || '?', staffById(id)?.color || 'var(--brand)', true)}<b>${esc(staffById(id)?.name || '')}</b><span class="small muted">未提出</span></div></div>`).join('')}
+      </div>` : ''}
       <div class="row" style="margin-bottom:12px"><h3 style="font-size:15px">過去の同じ時期</h3><span class="sp"></span>
         <div class="seg"><button class="${cmp === 'weekday' ? 'on' : ''}" data-act="diaryCmp" data-v="weekday">同じ曜日</button><button class="${cmp === 'date' ? 'on' : ''}" data-act="diaryCmp" data-v="date">同じ日付</button></div></div>
       ${pastCardProd(p1, '1年前')}${pastCardProd(p2, '2年前')}
@@ -4890,22 +4982,26 @@ function vDiaryProd() {
     </section>
   </div>`;
 }
+/* 2026-12-09 本人：提出したら「お疲れさまでした」を出す（その日の最初の提出だけ。押すか3秒で消える） */
+/* 季節の花の絵（2026-12-09 本人：日本の花で季節によって変わる。Codex が描いた 季節の花/*.svg を取り込んだもの。id は月ごとに f1〜f12 を頭に付けて重ならないようにした）。1月から順に */
+const DY_FLOWER = ["<svg width=\"96\" height=\"96\" role=\"img\" aria-label=\"松\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <g transform=\"translate(3.5 3.5) scale(.89)\"> <path d=\"M16 56Q23 51 30 42Q38 34 44 18M28 44Q24 37 17 34M34 37Q41 36 49 32\" fill=\"none\" stroke=\"#87644e\" stroke-width=\"2.8\"/> <path d=\"M18 54Q32 43 40 27\" fill=\"none\" stroke=\"#c59b72\" stroke-width=\"0.85\"/> <defs><g id=\"f1needles\"><path d=\"M0 0Q-4-5-15-8Q-12-12-7-13Q-7-16-4-18Q1-13 2-18Q8-15 9-13Q14-12 16-7Q7-6 0 0Z\" fill=\"#80a58a\"/><path d=\"M0 0Q-6-8-15-8 M0 0Q-8-11-14-13 M0 0Q-7-13-10-16 M0 0Q-4-14-4-18 M0 0Q0-13 2-18 M0 0Q4-13 8-16 M0 0Q7-10 13-13 M0 0Q8-7 16-7\" fill=\"none\" stroke=\"#47785e\" stroke-width=\"1.4\"/><path d=\"M0 0Q-3-12-7-16M0 0Q3-11 5-16M0 0Q8-8 14-10\" fill=\"none\" stroke=\"#a3bf92\" stroke-width=\"1.15\"/></g></defs> <use href=\"#f1needles\" transform=\"translate(17 34) rotate(-46) scale(.83)\"/> <use href=\"#f1needles\" transform=\"translate(49 32) rotate(38) scale(.73)\"/> <use href=\"#f1needles\" transform=\"translate(44 21) rotate(13)\"/> <path d=\"M32 42q-4 2-4 7t3 5q5-2 5-8q0-3-4-4Z\" fill=\"#ac805b\" stroke=\"#76553f\" stroke-width=\"0.9\"/> <path d=\"M30 46l2 2 3-1m-6 2l2 2 3-1\" fill=\"none\" stroke=\"#e3b385\" stroke-width=\"0.8\"/> </g> </svg>", "<svg width=\"96\" height=\"96\" role=\"img\" aria-label=\"梅\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <path d=\"M11 55Q34 51 50 34M19 53Q14 46 13 39M37 44Q45 46 52 44\" fill=\"none\" stroke=\"#8b6856\" stroke-width=\"2.3\"/> <path d=\"M13 44C3 42 5 33 11 34C16 34 17 39 13 44Z\" fill=\"#d77b8c\" stroke=\"#a75166\" stroke-width=\"0.9\"/> <path d=\"M50 45C53 37 60 40 58 45C57 48 52 48 50 45Z\" fill=\"#e5a0a9\" stroke=\"#a75166\" stroke-width=\"0.9\"/> <defs><g id=\"f2petal\"><path d=\"M29 28C23 25 21 17 25 12C28 8 35 8 38 12C42 17 39 24 34 28Z\" fill=\"#dc7c8d\" stroke=\"#a75166\" stroke-width=\"0.9\"/><path d=\"M27 18Q28 14 31 13\" fill=\"none\" stroke=\"#efacb3\" stroke-width=\"1\"/></g></defs> <use href=\"#f2petal\" transform=\"rotate(0.000 32 28)\"/> <use href=\"#f2petal\" transform=\"rotate(72.000 32 28)\"/> <use href=\"#f2petal\" transform=\"rotate(144.000 32 28)\"/> <use href=\"#f2petal\" transform=\"rotate(216.000 32 28)\"/> <use href=\"#f2petal\" transform=\"rotate(288.000 32 28)\"/> <circle cx=\"32\" cy=\"28\" r=\"4.5\" fill=\"#a9516d\"/> <path d=\"M33.6 28.4L38.4 29.7M33.1 29.3L37.0 34.1M32.1 29.7L32.3 34.6M31.1 29.4L27.7 34.6M30.4 28.6L25.8 30.4M30.4 27.6L24.4 26.0M30.9 26.7L27.8 22.8M31.9 26.3L31.6 20.1M32.9 26.6L35.6 22.4M33.6 27.4L39.4 25.2\" fill=\"none\" stroke=\"#f6c48c\" stroke-width=\"0.72\"/><circle cx=\"38.4\" cy=\"29.7\" r=\"1\" fill=\"#ffe2aa\"/><circle cx=\"37.0\" cy=\"34.1\" r=\"1\" fill=\"#ffe2aa\"/><circle cx=\"32.3\" cy=\"34.6\" r=\"1\" fill=\"#ffe2aa\"/><circle cx=\"27.7\" cy=\"34.6\" r=\"1\" fill=\"#ffe2aa\"/><circle cx=\"25.8\" cy=\"30.4\" r=\"1\" fill=\"#ffe2aa\"/><circle cx=\"24.4\" cy=\"26.0\" r=\"1\" fill=\"#ffe2aa\"/><circle cx=\"27.8\" cy=\"22.8\" r=\"1\" fill=\"#ffe2aa\"/><circle cx=\"31.6\" cy=\"20.1\" r=\"1\" fill=\"#ffe2aa\"/><circle cx=\"35.6\" cy=\"22.4\" r=\"1\" fill=\"#ffe2aa\"/><circle cx=\"39.4\" cy=\"25.2\" r=\"1\" fill=\"#ffe2aa\"/> </svg>", "<svg width=\"96\" height=\"96\" role=\"img\" aria-label=\"桃\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <path d=\"M12 55Q30 48 43 32Q48 28 51 17M38 38L50 42\" fill=\"none\" stroke=\"#916a55\" stroke-width=\"2.35\"/> <path d=\"M38 44Q48 42 57 47Q48 51 38 44Z\" fill=\"#83a389\" stroke=\"#4c715c\" stroke-width=\"0.9\"/><path d=\"M40 45L54 47\" fill=\"none\" stroke=\"#dddfad\" stroke-width=\"0.75\"/> <path d=\"M18 50Q10 45 8 38Q17 40 20 49Z\" fill=\"#83a389\" stroke=\"#4c715c\" stroke-width=\"0.9\"/><path d=\"M18 48L11 41\" fill=\"none\" stroke=\"#dddfad\" stroke-width=\"0.75\"/> <path d=\"M49 22Q46 11 54 8Q59 13 54 19Z\" fill=\"#e59aab\" stroke=\"#b76279\" stroke-width=\"0.9\"/> <g transform=\"translate(31 31)\"> <defs><g id=\"f3petal\"><path d=\"M-2 0C-8-5-10-13-6-19Q-3-22 0-23Q7-20 8-14Q10-7 2 0Z\" fill=\"#ed9cae\" stroke=\"#bc657d\" stroke-width=\"0.9\"/><path d=\"M0-3Q-3-9-2-15\" fill=\"none\" stroke=\"#db7e9e\" stroke-width=\"0.85\"/></g></defs><use href=\"#f3petal\" transform=\"rotate(-11.000 0 0)\"/> <use href=\"#f3petal\" transform=\"rotate(61.000 0 0)\"/> <use href=\"#f3petal\" transform=\"rotate(133.000 0 0)\"/> <use href=\"#f3petal\" transform=\"rotate(205.000 0 0)\"/> <use href=\"#f3petal\" transform=\"rotate(277.000 0 0)\"/><circle cx=\"0\" cy=\"0\" r=\"4.5\" fill=\"#c66c8d\"/><path d=\"M1.7 0.0L6.2 0.0M1.3 1.1L5.7 4.8M0.3 1.7L1.1 6.1M-0.8 1.5L-3.7 6.4M-1.6 0.6L-5.8 2.1M-1.6 -0.6L-7.0 -2.5M-0.9 -1.5L-3.1 -5.4M0.3 -1.7L1.3 -7.3M1.3 -1.1L4.8 -4.0\" fill=\"none\" stroke=\"#f9ccd1\" stroke-width=\"0.72\"/><circle cx=\"6.2\" cy=\"0.0\" r=\"1\" fill=\"#fce3ab\"/><circle cx=\"5.7\" cy=\"4.8\" r=\"1\" fill=\"#fce3ab\"/><circle cx=\"1.1\" cy=\"6.1\" r=\"1\" fill=\"#fce3ab\"/><circle cx=\"-3.7\" cy=\"6.4\" r=\"1\" fill=\"#fce3ab\"/><circle cx=\"-5.8\" cy=\"2.1\" r=\"1\" fill=\"#fce3ab\"/><circle cx=\"-7.0\" cy=\"-2.5\" r=\"1\" fill=\"#fce3ab\"/><circle cx=\"-3.1\" cy=\"-5.4\" r=\"1\" fill=\"#fce3ab\"/><circle cx=\"1.3\" cy=\"-7.3\" r=\"1\" fill=\"#fce3ab\"/><circle cx=\"4.8\" cy=\"-4.0\" r=\"1\" fill=\"#fce3ab\"/> </g> </svg>", "<svg width=\"96\" height=\"96\" role=\"img\" aria-label=\"桜\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <path d=\"M12 55Q35 50 48 36M44 40Q48 32 48 23M40 43Q47 47 52 52\" fill=\"none\" stroke=\"#917367\" stroke-width=\"1.85\"/> <g transform=\"translate(28 29)\"> <defs><g id=\"f4petal\"><path d=\"M-2 0C-8-5-12-13-8-18Q-6-21-3-21L0-17L3-21Q7-22 9-17C12-12 7-4 2 0Z\" fill=\"#f6ced8\" stroke=\"#c3829c\" stroke-width=\"0.9\"/><path d=\"M0-3L0-13\" fill=\"none\" stroke=\"#da9db1\" stroke-width=\"0.75\"/></g></defs><use href=\"#f4petal\" transform=\"rotate(9.000 0 0)\"/> <use href=\"#f4petal\" transform=\"rotate(81.000 0 0)\"/> <use href=\"#f4petal\" transform=\"rotate(153.000 0 0)\"/> <use href=\"#f4petal\" transform=\"rotate(225.000 0 0)\"/> <use href=\"#f4petal\" transform=\"rotate(297.000 0 0)\"/><circle cx=\"0\" cy=\"0\" r=\"4\" fill=\"#cf7898\"/><path d=\"M1.7 0.0L5.7 0.0M1.2 1.2L4.8 4.8M0.0 1.7L0.0 5.7M-1.2 1.2L-4.8 4.8M-1.7 0.0L-5.7 0.0M-1.2 -1.2L-4.8 -4.8M-0.0 -1.7L-0.0 -5.7M1.2 -1.2L4.8 -4.8\" fill=\"none\" stroke=\"#e29ab3\" stroke-width=\"0.72\"/><circle cx=\"5.7\" cy=\"0.0\" r=\"1\" fill=\"#a9567a\"/><circle cx=\"4.8\" cy=\"4.8\" r=\"1\" fill=\"#a9567a\"/><circle cx=\"0.0\" cy=\"5.7\" r=\"1\" fill=\"#a9567a\"/><circle cx=\"-4.8\" cy=\"4.8\" r=\"1\" fill=\"#a9567a\"/><circle cx=\"-5.7\" cy=\"0.0\" r=\"1\" fill=\"#a9567a\"/><circle cx=\"-4.8\" cy=\"-4.8\" r=\"1\" fill=\"#a9567a\"/><circle cx=\"-0.0\" cy=\"-5.7\" r=\"1\" fill=\"#a9567a\"/><circle cx=\"4.8\" cy=\"-4.8\" r=\"1\" fill=\"#a9567a\"/> </g> <path d=\"M50 50C50 44 54 41 57 43L56 46L59 45C61 49 55 53 50 50Z\" fill=\"#f4c1d0\" stroke=\"#c3829c\" stroke-width=\"0.9\"/> <path d=\"M49 24q-2-5 2-9l2 1 2-1q3 5-6 9Z\" fill=\"#e9aabd\" stroke=\"#c3829c\" stroke-width=\"0.9\"/> </svg>", "<svg width=\"96\" height=\"96\" role=\"img\" aria-label=\"藤\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <path d=\"M8 15Q26 6 55 13M23 11Q18 28 24 56M40 11Q45 27 42 52\" fill=\"none\" stroke=\"#7b7860\" stroke-width=\"1.6\"/> <path d=\"M28 11Q16 1 8 6Q15 15 28 11Z\" fill=\"#83a389\" stroke=\"#4c715c\" stroke-width=\"0.9\"/><path d=\"M23 10L12 7\" fill=\"none\" stroke=\"#dddfad\" stroke-width=\"0.75\"/> <path d=\"M38 11Q45 3 56 6Q50 14 38 11Z\" fill=\"#83a389\" stroke=\"#4c715c\" stroke-width=\"0.9\"/><path d=\"M41 10L53 7\" fill=\"none\" stroke=\"#dddfad\" stroke-width=\"0.75\"/> <defs><g id=\"f5bloom\"><path d=\"M0-3C-4-5-7-1-4 2Q-1 5 2 2Q6 3 6-1Q5-5 0-3Z\" fill=\"#b19aca\" stroke=\"#795e98\" stroke-width=\"0.7\"/><path d=\"M-3 0Q0-2 3-1Q2 1 0 2Z\" fill=\"#e6d4eb\"/></g></defs> <use href=\"#f5bloom\" transform=\"translate(17 17) rotate(-25) scale(1)\"/> <use href=\"#f5bloom\" transform=\"translate(25 20) rotate(24) scale(1.08)\"/> <use href=\"#f5bloom\" transform=\"translate(16 24) rotate(-23) scale(1)\"/> <use href=\"#f5bloom\" transform=\"translate(26 27) rotate(28) scale(1)\"/> <use href=\"#f5bloom\" transform=\"translate(17 31) rotate(-19) scale(0.96)\"/> <use href=\"#f5bloom\" transform=\"translate(25 34) rotate(26) scale(0.95)\"/> <use href=\"#f5bloom\" transform=\"translate(18 38) rotate(-20) scale(0.86)\"/> <use href=\"#f5bloom\" transform=\"translate(26 41) rotate(25) scale(0.83)\"/> <use href=\"#f5bloom\" transform=\"translate(20 46) rotate(-21) scale(0.76)\"/> <use href=\"#f5bloom\" transform=\"translate(25 50) rotate(22) scale(0.68)\"/> <use href=\"#f5bloom\" transform=\"translate(23 55) rotate(19) scale(0.55)\"/> <use href=\"#f5bloom\" transform=\"translate(39 17) rotate(-21) scale(1)\"/> <use href=\"#f5bloom\" transform=\"translate(48 19) rotate(27) scale(1)\"/> <use href=\"#f5bloom\" transform=\"translate(39 24) rotate(-20) scale(0.97)\"/> <use href=\"#f5bloom\" transform=\"translate(49 26) rotate(31) scale(1)\"/> <use href=\"#f5bloom\" transform=\"translate(39 31) rotate(-25) scale(0.9)\"/> <use href=\"#f5bloom\" transform=\"translate(47 34) rotate(29) scale(0.9)\"/> <use href=\"#f5bloom\" transform=\"translate(40 39) rotate(-24) scale(0.82)\"/> <use href=\"#f5bloom\" transform=\"translate(46 43) rotate(26) scale(0.72)\"/> <use href=\"#f5bloom\" transform=\"translate(42 49) rotate(20) scale(0.6)\"/> </svg>", "<svg width=\"96\" height=\"96\" role=\"img\" aria-label=\"紫陽花\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <path d=\"M31 45Q31 53 34 59\" fill=\"none\" stroke=\"#618267\" stroke-width=\"2.1\"/> <path d=\"M31 53Q14 59 8 45L10 45L8 41L12 42L11 39Q26 39 31 53Z\" fill=\"#83a389\" stroke=\"#4c715c\" stroke-width=\"0.9\"/><path d=\"M29 52L13 44M20 47L18 43M23 49L19 51\" fill=\"none\" stroke=\"#dddfad\" stroke-width=\"0.75\"/> <path d=\"M33 53Q39 40 55 40L53 44L56 44L53 48L54 48Q48 58 33 53Z\" fill=\"#83a389\" stroke=\"#4c715c\" stroke-width=\"0.9\"/><path d=\"M36 52L51 44M43 48L43 45M44 48L48 50\" fill=\"none\" stroke=\"#dddfad\" stroke-width=\"0.75\"/> <defs><g id=\"f6floret0\"><path d=\"M0-2C-6-8 3-10 2-3C8-7 11 2 3 2C9 8 0 11-1 4C-6 9-11 1-4-1Z\" fill=\"#a8bedc\" stroke=\"#6885aa\" stroke-width=\"0.75\"/><circle cx=\"0\" cy=\"0\" r=\"1.3\" fill=\"#f9e8bb\"/></g></defs> <defs><g id=\"f6floret1\"><path d=\"M0-2C-6-8 3-10 2-3C8-7 11 2 3 2C9 8 0 11-1 4C-6 9-11 1-4-1Z\" fill=\"#bca6d1\" stroke=\"#88749f\" stroke-width=\"0.75\"/><circle cx=\"0\" cy=\"0\" r=\"1.3\" fill=\"#f9e8bb\"/></g></defs> <defs><g id=\"f6floret2\"><path d=\"M0-2C-6-8 3-10 2-3C8-7 11 2 3 2C9 8 0 11-1 4C-6 9-11 1-4-1Z\" fill=\"#91aecc\" stroke=\"#6885aa\" stroke-width=\"0.75\"/><circle cx=\"0\" cy=\"0\" r=\"1.3\" fill=\"#f9e8bb\"/></g></defs> <defs><g id=\"f6floret3\"><path d=\"M0-2C-6-8 3-10 2-3C8-7 11 2 3 2C9 8 0 11-1 4C-6 9-11 1-4-1Z\" fill=\"#d6c0db\" stroke=\"#9780a7\" stroke-width=\"0.75\"/><circle cx=\"0\" cy=\"0\" r=\"1.3\" fill=\"#f9e8bb\"/></g></defs> <use href=\"#f6floret0\" transform=\"translate(23 14) rotate(4) scale(0.88)\"/> <use href=\"#f6floret0\" transform=\"translate(45 18) rotate(-12) scale(0.87)\"/> <use href=\"#f6floret0\" transform=\"translate(18 33) rotate(22) scale(0.96)\"/> <use href=\"#f6floret0\" transform=\"translate(38 37) rotate(8) scale(0.94)\"/> <use href=\"#f6floret1\" transform=\"translate(34 12) rotate(26) scale(0.9)\"/> <use href=\"#f6floret1\" transform=\"translate(12 25) rotate(5) scale(0.79)\"/> <use href=\"#f6floret1\" transform=\"translate(43 28) rotate(18) scale(0.95)\"/> <use href=\"#f6floret2\" transform=\"translate(26 38) rotate(-20) scale(0.92)\"/> <use href=\"#f6floret2\" transform=\"translate(50 27) rotate(-28) scale(0.76)\"/> <use href=\"#f6floret2\" transform=\"translate(24 23) rotate(-17) scale(0.94)\"/> <use href=\"#f6floret3\" transform=\"translate(15 18) rotate(30) scale(0.7)\"/> <use href=\"#f6floret3\" transform=\"translate(33 21) rotate(23) scale(0.97)\"/> <use href=\"#f6floret3\" transform=\"translate(30 30) rotate(-10) scale(1)\"/> </svg>", "<svg width=\"96\" height=\"96\" role=\"img\" aria-label=\"朝顔\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <path d=\"M34 39Q38 49 25 56Q18 60 17 54Q17 50 21 51\" fill=\"none\" stroke=\"#729677\" stroke-width=\"1.65\"/> <path d=\"M37 47C36 39 44 38 47 41Q50 37 55 36Q55 43 59 47Q54 52 49 51Q44 57 37 47Z\" fill=\"#83a389\" stroke=\"#4c715c\" stroke-width=\"0.9\"/><path d=\"M38 48Q49 48 54 40M46 47L44 43M49 45L53 47\" fill=\"none\" stroke=\"#dddfad\" stroke-width=\"0.75\"/> <path d=\"M29 8C38 4 48 11 51 20C54 26 51 33 48 38C42 47 29 47 20 44C11 42 6 35 6 26C5 17 14 8 22 9Q25 9 29 8Z\" fill=\"#828fc7\" stroke=\"#5967a0\" stroke-width=\"1.15\"/> <path d=\"M29 27L29 10L33 23L47 18L38 27L45 38L33 33L23 42L24 33L10 27L22 24Z\" fill=\"#dce0f2\"/> <path d=\"M29 26Q35 25 36 30Q35 35 30 34Q25 35 24 30Q25 27 29 26Z\" fill=\"#f9f3eb\"/> <circle cx=\"30\" cy=\"30\" r=\"1.5\" fill=\"#d6a5c0\"/> <path d=\"M10 22Q15 13 23 13M40 12Q46 15 48 20\" fill=\"none\" stroke=\"#acb8e2\" stroke-width=\"0.9\"/> </svg>", "<svg width=\"96\" height=\"96\" role=\"img\" aria-label=\"向日葵\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <path d=\"M32 41Q31 51 33 59\" fill=\"none\" stroke=\"#73906b\" stroke-width=\"2.4\"/> <path d=\"M32 51Q44 43 55 46Q46 58 32 53Z\" fill=\"#83a389\" stroke=\"#4c715c\" stroke-width=\"0.9\"/><path d=\"M34 52L51 47\" fill=\"none\" stroke=\"#dddfad\" stroke-width=\"0.75\"/> <path d=\"M31 55Q22 57 13 47Q24 47 31 55Z\" fill=\"#83a389\" stroke=\"#4c715c\" stroke-width=\"0.9\"/><path d=\"M29 54L17 49\" fill=\"none\" stroke=\"#dddfad\" stroke-width=\"0.75\"/> <g transform=\"translate(32 28)\"> <defs><g id=\"f8petal\"><path d=\"M-3 1C-7-4-5-14-1-22Q1-24 3-21C7-14 5-5 3 1Z\" fill=\"#edbe63\" stroke=\"#ad7942\" stroke-width=\"0.75\"/></g></defs><defs><g id=\"f8inner\"><path d=\"M-3 0C-5-6-3-13 0-18C4-15 6-7 3 0Z\" fill=\"#f6d17b\" stroke=\"#c78f45\" stroke-width=\"0.65\"/></g></defs><use href=\"#f8petal\" transform=\"rotate(0.000 0 0)\"/> <use href=\"#f8petal\" transform=\"rotate(24.000 0 0)\"/> <use href=\"#f8petal\" transform=\"rotate(48.000 0 0)\"/> <use href=\"#f8petal\" transform=\"rotate(72.000 0 0)\"/> <use href=\"#f8petal\" transform=\"rotate(96.000 0 0)\"/> <use href=\"#f8petal\" transform=\"rotate(120.000 0 0)\"/> <use href=\"#f8petal\" transform=\"rotate(144.000 0 0)\"/> <use href=\"#f8petal\" transform=\"rotate(168.000 0 0)\"/> <use href=\"#f8petal\" transform=\"rotate(192.000 0 0)\"/> <use href=\"#f8petal\" transform=\"rotate(216.000 0 0)\"/> <use href=\"#f8petal\" transform=\"rotate(240.000 0 0)\"/> <use href=\"#f8petal\" transform=\"rotate(264.000 0 0)\"/> <use href=\"#f8petal\" transform=\"rotate(288.000 0 0)\"/> <use href=\"#f8petal\" transform=\"rotate(312.000 0 0)\"/> <use href=\"#f8petal\" transform=\"rotate(336.000 0 0)\"/><use href=\"#f8inner\" transform=\"rotate(12.000 0 0)\"/> <use href=\"#f8inner\" transform=\"rotate(39.692 0 0)\"/> <use href=\"#f8inner\" transform=\"rotate(67.385 0 0)\"/> <use href=\"#f8inner\" transform=\"rotate(95.077 0 0)\"/> <use href=\"#f8inner\" transform=\"rotate(122.769 0 0)\"/> <use href=\"#f8inner\" transform=\"rotate(150.462 0 0)\"/> <use href=\"#f8inner\" transform=\"rotate(178.154 0 0)\"/> <use href=\"#f8inner\" transform=\"rotate(205.846 0 0)\"/> <use href=\"#f8inner\" transform=\"rotate(233.538 0 0)\"/> <use href=\"#f8inner\" transform=\"rotate(261.231 0 0)\"/> <use href=\"#f8inner\" transform=\"rotate(288.923 0 0)\"/> <use href=\"#f8inner\" transform=\"rotate(316.615 0 0)\"/> <use href=\"#f8inner\" transform=\"rotate(344.308 0 0)\"/><path d=\"M0-12C8-12 12-7 12 0C12 7 8 12 0 12C-7 12-12 7-12 0C-12-7-7-12 0-12Z\" fill=\"#755443\" stroke=\"#9d704e\" stroke-width=\"1.05\"/><circle cx=\"0.0\" cy=\"0.0\" r=\"0.77\" fill=\"#edbc79\"/><circle cx=\"-1.4\" cy=\"1.3\" r=\"0.77\" fill=\"#9d704e\"/><circle cx=\"0.2\" cy=\"-2.7\" r=\"0.77\" fill=\"#9d704e\"/><circle cx=\"2.0\" cy=\"2.6\" r=\"0.77\" fill=\"#edbc79\"/><circle cx=\"-3.7\" cy=\"-0.7\" r=\"0.77\" fill=\"#9d704e\"/><circle cx=\"3.6\" cy=\"-2.3\" r=\"0.77\" fill=\"#9d704e\"/><circle cx=\"-1.2\" cy=\"4.5\" r=\"0.77\" fill=\"#edbc79\"/><circle cx=\"-2.3\" cy=\"-4.5\" r=\"0.77\" fill=\"#9d704e\"/><circle cx=\"5.0\" cy=\"1.8\" r=\"0.77\" fill=\"#9d704e\"/><circle cx=\"-5.3\" cy=\"2.2\" r=\"0.77\" fill=\"#edbc79\"/><circle cx=\"2.5\" cy=\"-5.4\" r=\"0.77\" fill=\"#9d704e\"/><circle cx=\"1.9\" cy=\"6.0\" r=\"0.77\" fill=\"#9d704e\"/><circle cx=\"-5.7\" cy=\"-3.3\" r=\"0.77\" fill=\"#edbc79\"/><circle cx=\"6.7\" cy=\"-1.5\" r=\"0.68\" fill=\"#9d704e\"/><circle cx=\"-4.1\" cy=\"5.8\" r=\"0.68\" fill=\"#9d704e\"/><circle cx=\"-1.0\" cy=\"-7.3\" r=\"0.68\" fill=\"#edbc79\"/><circle cx=\"5.8\" cy=\"4.9\" r=\"0.68\" fill=\"#9d704e\"/><circle cx=\"-7.8\" cy=\"0.3\" r=\"0.68\" fill=\"#9d704e\"/><circle cx=\"5.7\" cy=\"-5.7\" r=\"0.68\" fill=\"#edbc79\"/><circle cx=\"-0.4\" cy=\"8.3\" r=\"0.68\" fill=\"#9d704e\"/><circle cx=\"-5.5\" cy=\"-6.5\" r=\"0.68\" fill=\"#9d704e\"/><circle cx=\"8.6\" cy=\"1.1\" r=\"0.68\" fill=\"#edbc79\"/><circle cx=\"-7.3\" cy=\"5.1\" r=\"0.68\" fill=\"#9d704e\"/><circle cx=\"2.0\" cy=\"-8.9\" r=\"0.68\" fill=\"#9d704e\"/><circle cx=\"4.7\" cy=\"8.1\" r=\"0.68\" fill=\"#edbc79\"/><circle cx=\"-9.1\" cy=\"-2.9\" r=\"0.68\" fill=\"#9d704e\"/><circle cx=\"8.8\" cy=\"-4.1\" r=\"0.68\" fill=\"#9d704e\"/> </g> </svg>", "<svg width=\"96\" height=\"96\" role=\"img\" aria-label=\"桔梗\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <path d=\"M32 40Q37 49 34 58M36 49Q40 40 47 39\" fill=\"none\" stroke=\"#77967b\" stroke-width=\"1.8\"/> <path d=\"M35 53Q20 49 14 52Q23 60 35 53Z\" fill=\"#83a389\" stroke=\"#4c715c\" stroke-width=\"0.9\"/><path d=\"M32 53L18 53\" fill=\"none\" stroke=\"#dddfad\" stroke-width=\"0.75\"/> <path d=\"M36 51Q42 49 48 49Q44 56 36 52Z\" fill=\"#83a389\" stroke=\"#4c715c\" stroke-width=\"0.9\"/><path d=\"M38 52L45 50\" fill=\"none\" stroke=\"#dddfad\" stroke-width=\"0.75\"/> <path d=\"M46 41l-2-5 4-5 5 2 2 5-3 4Z\" fill=\"#a8a2ce\" stroke=\"#716891\" stroke-width=\"0.9\"/> <path d=\"M48 32L49 39L54 38\" fill=\"none\" stroke=\"#d1c0e4\" stroke-width=\"0.8\"/> <path d=\"M30 6Q38 10 42 18Q49 18 55 18Q55 27 45 34Q47 42 44 49Q35 49 29 42Q22 48 12 46Q11 38 17 31Q8 25 7 17Q17 14 24 17Q26 10 30 6Z\" fill=\"#a29aca\" stroke=\"#6d639f\" stroke-width=\"1.05\"/> <path d=\"M30 27L30 8L38 23L53 19L40 30L44 47L31 36L14 45L23 31L9 18L24 23Z\" fill=\"#8882b7\"/> <path d=\"M30 29L30 10M31 29L50 20M32 31L43 46M29 31L15 44M28 29L10 18\" fill=\"none\" stroke=\"#c0b9de\" stroke-width=\"0.75\"/> <path d=\"M29 26l2 2 3-1-1 3 2 2-4 0-2 3-1-3-3-2 3-1Z\" fill=\"#f4e7bf\"/> </svg>", "<svg width=\"96\" height=\"96\" role=\"img\" aria-label=\"菊\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <path d=\"M34 43Q34 51 30 59\" fill=\"none\" stroke=\"#75937a\" stroke-width=\"1.9\"/> <path d=\"M32 54L26 54L25 56L21 54L18 54L17 51L12 47L18 46L19 44L23 46L26 46Z\" fill=\"#83a389\" stroke=\"#4c715c\" stroke-width=\"0.9\"/><path d=\"M30 53L16 47M22 50L21 47\" fill=\"none\" stroke=\"#dddfad\" stroke-width=\"0.75\"/> <path d=\"M33 55L38 50L38 47L42 48L45 45L47 47L51 47L49 51L50 53L44 53L41 56Z\" fill=\"#83a389\" stroke=\"#4c715c\" stroke-width=\"0.9\"/><path d=\"M35 54L47 49\" fill=\"none\" stroke=\"#dddfad\" stroke-width=\"0.75\"/> <g transform=\"translate(32 29)\"> <defs><g id=\"f10petal\"><path d=\"M-1 1C-4-4-4-13-2-20Q0-24 2-19C4-12 3-4 1 1Z\" fill=\"#eee0b2\" stroke=\"#b68e60\" stroke-width=\"0.72\"/><path d=\"M0-4Q-1-12 0-18\" fill=\"none\" stroke=\"#fff1cc\" stroke-width=\"0.72\"/></g></defs><use href=\"#f10petal\" transform=\"rotate(0.000 0 0)\"/> <use href=\"#f10petal\" transform=\"rotate(22.500 0 0)\"/> <use href=\"#f10petal\" transform=\"rotate(45.000 0 0)\"/> <use href=\"#f10petal\" transform=\"rotate(67.500 0 0)\"/> <use href=\"#f10petal\" transform=\"rotate(90.000 0 0)\"/> <use href=\"#f10petal\" transform=\"rotate(112.500 0 0)\"/> <use href=\"#f10petal\" transform=\"rotate(135.000 0 0)\"/> <use href=\"#f10petal\" transform=\"rotate(157.500 0 0)\"/> <use href=\"#f10petal\" transform=\"rotate(180.000 0 0)\"/> <use href=\"#f10petal\" transform=\"rotate(202.500 0 0)\"/> <use href=\"#f10petal\" transform=\"rotate(225.000 0 0)\"/> <use href=\"#f10petal\" transform=\"rotate(247.500 0 0)\"/> <use href=\"#f10petal\" transform=\"rotate(270.000 0 0)\"/> <use href=\"#f10petal\" transform=\"rotate(292.500 0 0)\"/> <use href=\"#f10petal\" transform=\"rotate(315.000 0 0)\"/> <use href=\"#f10petal\" transform=\"rotate(337.500 0 0)\"/><use href=\"#f10petal\" transform=\"rotate(10) scale(.75)\"/> <use href=\"#f10petal\" transform=\"rotate(40) scale(.75)\"/> <use href=\"#f10petal\" transform=\"rotate(70) scale(.75)\"/> <use href=\"#f10petal\" transform=\"rotate(100) scale(.75)\"/> <use href=\"#f10petal\" transform=\"rotate(130) scale(.75)\"/> <use href=\"#f10petal\" transform=\"rotate(160) scale(.75)\"/> <use href=\"#f10petal\" transform=\"rotate(190) scale(.75)\"/> <use href=\"#f10petal\" transform=\"rotate(220) scale(.75)\"/> <use href=\"#f10petal\" transform=\"rotate(250) scale(.75)\"/> <use href=\"#f10petal\" transform=\"rotate(280) scale(.75)\"/> <use href=\"#f10petal\" transform=\"rotate(310) scale(.75)\"/> <use href=\"#f10petal\" transform=\"rotate(340) scale(.75)\"/><use href=\"#f10petal\" transform=\"rotate(17) scale(.49)\"/> <use href=\"#f10petal\" transform=\"rotate(62) scale(.49)\"/> <use href=\"#f10petal\" transform=\"rotate(107) scale(.49)\"/> <use href=\"#f10petal\" transform=\"rotate(152) scale(.49)\"/> <use href=\"#f10petal\" transform=\"rotate(197) scale(.49)\"/> <use href=\"#f10petal\" transform=\"rotate(242) scale(.49)\"/> <use href=\"#f10petal\" transform=\"rotate(287) scale(.49)\"/> <use href=\"#f10petal\" transform=\"rotate(332) scale(.49)\"/><circle cx=\"0\" cy=\"0\" r=\"3.8\" fill=\"#dba85f\"/><circle cx=\"-0.8\" cy=\"-0.8\" r=\"1.5\" fill=\"#f8d287\"/> </g> </svg>", "<svg width=\"96\" height=\"96\" role=\"img\" aria-label=\"紅葉\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <path d=\"M32 42Q30 50 23 58\" fill=\"none\" stroke=\"#9c5947\" stroke-width=\"2.0\"/> <path d=\"M32 44L26 48L27 43L21 46L21 43L12 44L15 40L10 38L17 37L12 35L13 33L6 30L10 28L5 24L14 25L14 22L22 26L19 21L21 21L17 14L20 14L17 7L26 13L26 10L30 18L30 12L32 13L34 4L37 13L39 12L39 22L42 17L44 18L51 11L49 20L52 20L46 28L53 25L53 27L59 26L55 32L57 33L49 37L52 39L44 40L46 44L40 43L38 47Z\" fill=\"#d78762\" stroke=\"#a75848\" stroke-width=\"1.05\"/> <path d=\"M32 43L34 7L37 16L39 14L39 24L43 19L49 14L46 24L49 23L44 31L55 28L49 35L45 38L49 39L42 40L44 43L39 42L38 46Z\" fill=\"#c46b58\"/> <path d=\"M32 43L34 12M32 43Q28 27 21 13M32 43Q23 34 10 27M31 42Q22 39 16 41M33 42Q39 27 48 16M33 43Q42 35 54 29\" fill=\"none\" stroke=\"#f4be87\" stroke-width=\"0.92\"/> </svg>", "<svg width=\"96\" height=\"96\" role=\"img\" aria-label=\"椿\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <path d=\"M27 55Q39 49 43 38\" fill=\"none\" stroke=\"#6f8066\" stroke-width=\"1.85\"/> <path d=\"M33 47Q14 60 5 45Q20 36 33 47Z\" fill=\"#739b81\" stroke=\"#4c715c\" stroke-width=\"0.9\"/><path d=\"M30 47Q20 49 9 45M21 47L17 43M18 47L14 50\" fill=\"none\" stroke=\"#dddfad\" stroke-width=\"0.75\"/> <path d=\"M35 47Q45 33 59 38Q53 53 35 47Z\" fill=\"#82aa89\" stroke=\"#4c715c\" stroke-width=\"0.9\"/><path d=\"M38 46Q46 43 55 39M47 43L47 40M47 43L51 44\" fill=\"none\" stroke=\"#dddfad\" stroke-width=\"0.75\"/> <g transform=\"translate(32 28)\"> <defs><g id=\"f12petal\"><path d=\"M-3 3C-12-2-15-12-10-18C-4-23 6-23 10-18C14-12 11-5 4 2Z\" fill=\"#cf7784\" stroke=\"#a85262\" stroke-width=\"0.95\"/></g></defs><use href=\"#f12petal\" transform=\"rotate(10.000 0 0)\"/> <use href=\"#f12petal\" transform=\"rotate(82.000 0 0)\"/> <use href=\"#f12petal\" transform=\"rotate(154.000 0 0)\"/> <use href=\"#f12petal\" transform=\"rotate(226.000 0 0)\"/> <use href=\"#f12petal\" transform=\"rotate(298.000 0 0)\"/><path d=\"M-12-4Q-9-10 1-7Q10-12 12-4Q13 3 7 8Q0 13-7 8Q-13 5-12-4Z\" fill=\"#b85e70\" stroke=\"#a85262\" stroke-width=\"0.9\"/><path d=\"M-3 4Q-4-1-5-4L-1-3L1-6L3-3L6-4Q5 1 3 4Z\" fill=\"#f4d499\"/><path d=\"M1.7 1.4L6.1 2.3M1.3 2.1L5.5 6.0M0.5 2.6L1.9 6.9M-0.4 2.7L-1.5 8.2M-1.1 2.3L-4.2 5.6M-1.6 1.5L-7.0 3.3M-1.7 0.6L-6.1 -0.3M-1.3 -0.1L-5.5 -4.0M-0.5 -0.6L-1.9 -4.9M0.4 -0.7L1.5 -6.2M1.1 -0.3L4.2 -3.6M1.6 0.5L7.0 -1.3\" fill=\"none\" stroke=\"#f7cf86\" stroke-width=\"0.72\"/><circle cx=\"6.1\" cy=\"2.3\" r=\"1\" fill=\"#ffe3a6\"/><circle cx=\"5.5\" cy=\"6.0\" r=\"1\" fill=\"#ffe3a6\"/><circle cx=\"1.9\" cy=\"6.9\" r=\"1\" fill=\"#ffe3a6\"/><circle cx=\"-1.5\" cy=\"8.2\" r=\"1\" fill=\"#ffe3a6\"/><circle cx=\"-4.2\" cy=\"5.6\" r=\"1\" fill=\"#ffe3a6\"/><circle cx=\"-7.0\" cy=\"3.3\" r=\"1\" fill=\"#ffe3a6\"/><circle cx=\"-6.1\" cy=\"-0.3\" r=\"1\" fill=\"#ffe3a6\"/><circle cx=\"-5.5\" cy=\"-4.0\" r=\"1\" fill=\"#ffe3a6\"/><circle cx=\"-1.9\" cy=\"-4.9\" r=\"1\" fill=\"#ffe3a6\"/><circle cx=\"1.5\" cy=\"-6.2\" r=\"1\" fill=\"#ffe3a6\"/><circle cx=\"4.2\" cy=\"-3.6\" r=\"1\" fill=\"#ffe3a6\"/><circle cx=\"7.0\" cy=\"-1.3\" r=\"1\" fill=\"#ffe3a6\"/> </g> </svg>"];
+function dyThanks() {
+  document.querySelector('.dy-thanks')?.remove(); document.querySelector('.toast')?.remove();
+  const el = document.createElement('div'); el.className = 'dy-thanks';
+  el.innerHTML = `<div class="dy-thanks-card"><div class="dy-thanks-ic">${DY_FLOWER[new Date().getMonth()]}</div><b>お疲れさまでした</b><div class="small muted">日報の提出が完了しました</div></div>`;
+  el.onclick = () => el.remove(); document.body.appendChild(el); setTimeout(() => el.remove(), 3000);
+}
 if (PROD) {
   vDiary = vDiaryProd; prevNote = prevNoteProd; noteCard = noteCardProd; pastCard = pastCardProd;
   Object.assign(ACT, {
+    dyEdit() { dyEditing = diaryDay; render(); document.getElementById('dy_shoken')?.focus(); },
+    dyEditCancel() { dyEditing = null; render(); },
     saveDiary() {
       const k = diaryDay, a = autoInfo(k), v1 = (document.getElementById('dy_shoken') || {}).value || '', v2 = (document.getElementById('dy_manabi') || {}).value || '';
-      if (!v1.trim() !== !v2.trim()) return toast('2つとも書いてください');
-      const day = S.diaryEntries[k] = S.diaryEntries[k] || {};
+      if (!v1.trim() !== !v2.trim() || (!v1.trim() && !((S.diaryEntries[k] || {})[S.me] || {}).text)) return toast('2つとも書いてください');
+      const day = S.diaryEntries[k] = S.diaryEntries[k] || {}, first = !((day[S.me] || {}).text || '').trim();
       day[S.me] = { text: dyRead(), wx: a.wx ? { kind: a.wx.kind, tmax: a.wx.tmax, tmin: a.wx.tmin } : (day[S.me] || {}).wx, at: Date.now() };
-      diaryCompat(); save(); render(); toast('日報を保存しました');
-    },
-    hvAdd() {
-      const text = (document.getElementById('hvText').value || '').trim(); if (!text) return toast('申し送りを入れてください');
-      const k = diaryDay, h = { id: 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), date: k, text, by: S.me, at: Date.now(), done: false };
-      S.handovers.push(h);
-      if (document.getElementById('hvBoard').checked) S.board.push({ id: 'b' + Date.now(), title: `申し送り（${md(parse(k))}）`, body: text, by: S.me, at: Date.now(), target: 'staff', reads: { [S.me]: Date.now() } });
-      save(); render(); toast('申し送りを追加しました');
+      dyEditing = null; diaryCompat(); save(); render(); !v1.trim() ? toast('取り消しました') : first ? dyThanks() : toast('再提出しました');
     },
     dyStamp(el) {
       const id = el.dataset.k + '|' + el.dataset.to; if (!canFbTo(el.dataset.to)) return;
@@ -4915,21 +5011,18 @@ if (PROD) {
     },
     dyComOpen(el) { dyCommenting = el.dataset.k + '|' + el.dataset.to; render(); document.getElementById('dyComIn')?.focus(); },
     dyComSend(el) {
-      const t = (document.getElementById('dyComIn')?.value || '').trim(); if (!t || !canFbTo(el.dataset.to)) return;
+      const t = (document.getElementById('dyComIn_' + el.dataset.to)?.value || '').trim(); if (!t || !canFbTo(el.dataset.to)) return;
       (S.dyFb = S.dyFb || []).push({ id: fbId('f'), diary: el.dataset.k + '|' + el.dataset.to, to: el.dataset.to, kind: 'comment', stamp: '', text: t, by: S.me, at: Date.now() });
       dyCommenting = null; save(); render(); toast('コメントを送りました');
     },
-    dyComDel(el) { askConfirm('このコメントを取り消しますか？', () => { S.dyFb = (S.dyFb || []).filter(f => !(f.id === el.dataset.id && f.by === S.me)); save(); render(); }, '取り消す'); },
-    dyNoticeOpen(el) { S.dySeen = Date.now(); save(); location.hash = '#/diary/' + el.dataset.k; render(); },
-    hvRepOpen(el) { hvReplying = el.dataset.id; render(); document.getElementById('hvRepIn')?.focus(); },
-    hvRepSend(el) {
-      const t = (document.getElementById('hvRepIn')?.value || '').trim(); if (!t) return;
-      (S.hvReplies = S.hvReplies || []).push({ id: fbId('r'), handover: el.dataset.id, text: t, by: S.me, at: Date.now() });
-      hvReplying = null; save(); render(); toast('返信しました');
+    dyRepSend(el) {
+      const k = el.dataset.k, t = (document.getElementById('dyRepIn_' + k)?.value || '').trim(); if (!t) return;
+      (S.dyFb = S.dyFb || []).push({ id: fbId('f'), diary: k + '|' + S.me, to: S.me, kind: 'reply', stamp: '', text: t, by: S.me, at: Date.now() });
+      save(); render(); toast('返信しました');
     },
-    hvRepDel(el) { askConfirm('この返信を取り消しますか？', () => { S.hvReplies = (S.hvReplies || []).filter(r => !(r.id === el.dataset.id && r.by === S.me)); save(); render(); }, '取り消す'); },
-    hvDone(el) { const h = S.handovers.find(x => x.id === el.dataset.id); if (!h) return; h.done = true; h.doneBy = S.me; h.doneAt = Date.now(); save(); render(); toast('申し送りを対応済にしました'); },
-    hvDel(el) { askConfirm('この申し送りを取り消しますか？', () => { S.handovers = S.handovers.filter(x => x.id !== el.dataset.id); save(); render(); }, '取り消す'); }
+    dyComDel(el) { askConfirm('このコメントを取り消しますか？', () => { S.dyFb = (S.dyFb || []).filter(f => !(f.id === el.dataset.id && f.by === S.me)); save(); render(); }, '取り消す'); },
+    dyPopClose() { document.querySelector('.dy-pop')?.remove(); if (typeof bdPop === 'function') bdPop(); },
+    dyNoticeOpen(el) { document.querySelector('.dy-pop')?.remove(); S.dySeen = Date.now(); save(); location.hash = '#/diary/' + el.dataset.k; render(); },
   });
 }
 
@@ -5332,7 +5425,7 @@ function vAnalyticsProd() {
   const dow = [1, 2, 3, 4, 5, 6, 0].map(i => ({ t: `${WD[i]}曜日`, l: WD[i], red: i === 0, v: byKey('dow', 7)[i] })), hr = byKey('hour', 24).map((v, h) => ({ t: `${h}時台`, l: h % 3 ? '' : `${h}時`, v }));
   const hrTot = hr.reduce((n, r) => n + r.v, 0), band = (a, b) => hr.slice(a, b).reduce((n, r) => n + r.v, 0);
   // 営業時間（9〜17時。2026-12-01 本人）で分ける。時間外に見ている割合がわかる
-  const bands = [['開く前', '6〜9時', 6, 9], ['営業時間', '9〜17時', 9, 17], ['閉まったあと', '17〜24時', 17, 24], ['深夜', '0〜6時', 0, 6]].map(([l, t, a, b]) => `<span class="an-band"><b>${l}</b><span class="muted">${t}</span><b class="num">${pc(band(a, b), hrTot)}</b></span>`).join('');
+  const bands = [['開門前', '6〜9時', 6, 9], ['営業時間', '9〜17時', 9, 17], ['閉門後', '17〜24時', 17, 24], ['深夜', '0〜6時', 0, 6]].map(([l, t, a, b]) => `<span class="an-band"><b>${l}</b><span class="muted">${t}</span><b class="num">${pc(band(a, b), hrTot)}</b></span>`).join('');
   const dhCard = `<div class="card card-p an-wide"><div class="card-h"><h3>曜日・時間帯（${PL}）</h3></div>${dow.some(r => r.v) ? `<div class="an-dh"><div><div class="small muted" style="margin:0 0 10px">曜日：多いのは${peak(dow)}</div>${bars(dow, true)}</div><div><div class="small muted" style="margin:0 0 10px">時間帯：多いのは${peak(hr)}</div>${bars(hr)}<div class="an-bands">${bands}</div></div></div>` : `<div class="empty small">${isY ? 'この期間' : 'この月'}の記録はありません</div>`}</div>`;
   const later = t => `<div class="small muted" style="margin-top:10px">${t}</div>`;
   // 行動した数：HP側でボタンの計測が入ると、イベントとして自動で取り込まれる
