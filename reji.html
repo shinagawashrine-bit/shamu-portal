@@ -248,7 +248,13 @@ img.mark{object-fit:cover;border-radius:50% !important;background:none !importan
 .dy-entry.mine{border-color:var(--brand);background:var(--brand-soft)}
 .dy-who{display:flex;align-items:center;gap:6px;margin-bottom:6px}
 .dy-text{white-space:pre-wrap;line-height:1.7}
-.dy-k{font-size:12px;font-weight:700;color:var(--text-2);margin:8px 0 3px}.dy-k:first-child{margin-top:0}.dy-who + .dy-k{margin-top:4px}.dy-in{min-height:64px}.dy-in.dy-main{min-height:110px}
+.dy-k{font-size:12px;font-weight:700;color:var(--text-2);margin:8px 0 3px}.dy-k:first-child{margin-top:0}.dy-who + .dy-k{margin-top:4px}.dy-in{min-height:64px}
+.dy-fb{margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}.dy-entry.mine .dy-fb:empty{display:none}
+.fb-got{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.fb-got span{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;background:var(--gold-soft,#f7efd9);color:var(--gold,#9a7a1c);border-radius:999px;padding:2px 9px}.fb-got small{font-weight:600}
+.fb-c{font-size:13px;line-height:1.6;margin-bottom:4px;white-space:pre-wrap}.fb-c b{color:var(--brand)}
+.fb-stamps{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}.fb-stamp{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;font-weight:700;color:var(--text-2);cursor:pointer;touch-action:manipulation}.fb-stamp.on{border-color:var(--gold,#9a7a1c);background:var(--gold-soft,#f7efd9);color:var(--gold,#9a7a1c)}
+.dy-notice{display:flex;align-items:center;gap:8px;background:var(--gold-soft,#f7efd9);border:1px solid var(--gold,#9a7a1c);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:13.5px;cursor:pointer}
+.hv-rep{margin-top:4px}.hv-rep .fb-c{font-size:12.5px;margin:2px 0 0 10px}.dy-in.dy-main{min-height:110px}
 .hv-item{border-top:1px solid var(--hair);padding:8px 0}.hv-item:first-of-type{border-top:0}
 .hv-item.mine-day{border:1px solid var(--hair);border-radius:10px;padding:8px 10px;margin-bottom:6px}
 .rank.share li{grid-template-columns:minmax(0,1fr) 90px 44px 64px}
@@ -1791,7 +1797,7 @@ function vHome() {
   const ll = leaveLeft(S.me, lm);
   const chip = (id, label, color) => `<button class="chip ${L[id] ? 'on' : 'off'}" data-act="layer" data-id="${id}"><span class="dot" style="background:${color}"></span>${label}</button>`;
   return `
-  <div class="page-h"><h1>${greet}、${me().name}さん</h1><span class="sub">${ymdw(TODAY)}　${sum}</span></div>
+  ${typeof dyNotice === 'function' ? dyNotice() : ''}<div class="page-h"><h1>${greet}、${me().name}さん</h1><span class="sub">${ymdw(TODAY)}　${sum}</span></div>
   <div class="home">
     <section>
       <div class="cal-bar">
@@ -3761,6 +3767,9 @@ function fromServer(d, me) {
   // 日報は人ごと（id「日付|書いた人」）。申し送りは1件ずつ
   st.diaryEntries = {}; (d.diary || []).forEach(r => { const date = String(r.id).split('|')[0], by = r.by || String(r.id).split('|')[1]; if (!by) return; (st.diaryEntries[date] = st.diaryEntries[date] || {})[by] = { text: r.text || '', wx: r.wx && r.wx.kind ? { kind: r.wx.kind, tmax: r.wx.tmax, tmin: r.wx.tmin } : undefined }; });
   st.handovers = (d.handover || []).map(r => ({ id: r.id, date: r.date, text: r.text || '', by: r.by, at: num(r.at) || 0, done: yes(r.done), doneBy: r.doneBy || '', doneAt: num(r.doneAt) || 0 }));
+  st.hvReplies = (d.hvReply || []).map(r => ({ id: r.id, handover: r.handover, text: r.text || '', by: r.by, at: num(r.at) || 0 }));   // 申し送りへの返信
+  st.dyFb = (d.dyFb || []).map(r => ({ id: r.id, diary: r.diary, to: r.to, kind: r.kind, stamp: r.stamp || '', text: r.text || '', by: r.by, at: num(r.at) || 0 }));   // 日報へのスタンプ・コメント（受け口が見られる分だけ届ける）
+  st.dySeen = num(((d.dySeen || []).find(r => r.id === me.id) || {}).at) || 0;
   st.diary = {};
   st.shifts = {}; (d.shifts || []).forEach(r => st.shifts[r.id] = { shuin: r.shuin || [], honden: r.honden || [] });
   st.extraNeed = {}; (d.extraNeed || []).forEach(r => { if (num(r.n)) st.extraNeed[r.id] = num(r.n); });
@@ -3807,6 +3816,9 @@ function toRows(st) {
   R.reads = []; st.board.forEach(p => Object.entries(p.reads || {}).forEach(([u, at]) => R.reads.push({ id: p.id + '|' + u, post: p.id, user: u, at })));
   R.manual = st.manual.map(m => ({ id: m.id, cat: m.cat, title: m.title, body: m.body, kind: m.kind, by: m.by, at: m.at, files: m.files || [] }));
   R.diary = []; Object.entries(st.diaryEntries || {}).forEach(([date, m]) => Object.entries(m).forEach(([by, e]) => R.diary.push({ id: date + '|' + by, text: e.text || '', next: '', by, wx: e.wx || null, nextDone: false })));
+  R.hvReply = (st.hvReplies || []).map(r => ({ id: r.id, handover: r.handover, text: r.text, by: r.by, at: r.at }));
+  R.dyFb = (st.dyFb || []).map(f => ({ id: f.id, diary: f.diary, to: f.to, kind: f.kind, stamp: f.stamp || '', text: f.text || '', by: f.by, at: f.at }));
+  R.dySeen = st.dySeen && st.me ? [{ id: st.me, at: st.dySeen }] : [];
   R.handover = (st.handovers || []).map(h => ({ id: h.id, date: h.date, text: h.text, by: h.by, at: h.at, done: !!h.done, doneBy: h.doneBy || '', doneAt: h.doneAt || '' }));
   R.shifts = Object.entries(st.shifts).map(([id, v]) => ({ id, shuin: v.shuin || [], honden: v.honden || [] }));
   R.extraNeed = Object.entries(st.extraNeed).map(([id, n]) => ({ id, n }));
@@ -3958,7 +3970,7 @@ async function afterLogin(r) {
 }
 
 /* ── 新しい版が出たら自動で読み直す（ホーム画面に追加した神社くんも、開き直したときに新しくなる） ── */
-const BUILD = '20261208191050';
+const BUILD = '20261209104239';
 const REJI_PAGE = true;   // レジ専用の入口（reji.html）のとき true。build.py が書き換える
 const pageStamp = Date.parse(document.lastModified) || Date.now();   // 開いている画面ファイルの日付
 async function checkUpdate() {
@@ -4106,7 +4118,7 @@ function vAdmin() {
     </div>
     ${ADM.invites.length ? `<h4 class="small muted" style="margin:14px 0 6px">使われていない招待コード</h4><ul class="mini-list">${ADM.invites.map(i => `<li>${esc(i.label || '—')}<span class="small muted">${i.type === 'register' ? 'レジ' : i.type === 'shared' ? '共有' : esc(nameOf(i.userId))}・${fmt(i.expires)}まで</span></li>`).join('')}</ul>` : ''}`;
   } else {
-    const TB = { leaves: '公休', tempWork: '臨時職員の出勤', visits: '来訪者', kigan: '祈願・外祭・結婚式の予約', outings: '外出', rituals: '祭典', seasons: '時期', board: '掲示板', reads: '既読', manual: 'マニュアル', diary: '日報', shifts: 'シフト', extraNeed: '追加の人数', requests: '希望シフト', seasonReq: '巫女の希望', draft: 'シフトの下書き', settings: '設定' };
+    const TB = { leaves: '公休', tempWork: '臨時職員の出勤', visits: '来訪者', kigan: '祈願・外祭・結婚式の予約', outings: '外出', rituals: '祭典', seasons: '時期', board: '掲示板', reads: '既読', manual: 'マニュアル', diary: '日報', hvReply: '申し送りへの返信', dyFb: '日報のスタンプ・コメント', dySeen: '日報の通知を見た時刻', shifts: 'シフト', extraNeed: '追加の人数', requests: '希望シフト', seasonReq: '巫女の希望', draft: 'シフトの下書き', settings: '設定' };
     const logTarget = t => { const m = /^(\w+):(.*)$/.exec(t || ''); return m && TB[m[1]] ? TB[m[1]] + (/^\d{4}-\d{2}(-\d{2})?$/.test(m[2]) ? '（' + (m[2].length === 10 ? warekiDate(parse(m[2])) : warekiMonth(Number(m[2].slice(0, 4)), Number(m[2].slice(5)))) + '）' : '') : (t || ''); };
     const A = { login: 'ログイン', login_fail: 'ログイン失敗', lock: 'ロック', add: '追加', update: '変更', delete: '削除', upload: 'PDFの登録', device_register: '端末の登録', device_register_fail: '招待コードの失敗', device_revoke: '端末の取り消し', invite: '招待コード', pin_change: '暗証番号の変更', user_add: '人の登録', user_resetPin: '番号の再発行', user_unlock: 'ロック解除', user_disable: '無効化', user_enable: '有効化', user_update: '人の編集', setup: '最初の設定' };
     body = `<div class="card" style="overflow:hidden"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>日時</th><th>だれが</th><th>何を</th><th>対象</th></tr></thead><tbody>${ADM.logs.map(l => `<tr><td class="small num" style="white-space:nowrap">${esc(String(l.at).slice(5, 16))}</td><td class="small">${esc(nameOf(l.userId) === '—' ? (l.userId || '—') : nameOf(l.userId))}</td><td class="small">${esc(A[l.action] || l.action)}</td><td class="small muted">${esc(logTarget(l.target))}</td></tr>`).join('')}</tbody></table></div></div>`;
@@ -4781,7 +4793,7 @@ function diaryCompat() {
 }
 /* 申し送り：その日より前の7日間に書かれた、まだ対応済でないもの */
 const openHandovers = k => S.handovers.filter(h => !h.done && h.date < k && h.date >= key(addDays(parse(k), -7))).sort((a, b) => a.at - b.at);
-const handoverItem = (h, compact) => `<div class="hv-item"><div class="row" style="gap:6px"><span class="small" style="font-weight:700;color:var(--brand)">${md(parse(h.date))} ${esc(staffById(h.by)?.name || '')}</span><span class="sp"></span><button class="mini-btn" data-act="hvDone" data-id="${esc(h.id)}">対応済</button></div><div style="white-space:pre-wrap;margin-top:2px${compact ? ';font-size:13px' : ''}">${esc(h.text)}</div></div>`;
+const handoverItem = (h, compact) => `<div class="hv-item"><div class="row" style="gap:6px"><span class="small" style="font-weight:700;color:var(--brand)">${md(parse(h.date))} ${esc(staffById(h.by)?.name || '')}</span><span class="sp"></span><button class="mini-btn" data-act="hvDone" data-id="${esc(h.id)}">対応済</button></div><div style="white-space:pre-wrap;margin-top:2px${compact ? ';font-size:13px' : ''}">${esc(h.text)}</div>${hvReplyBlock(h)}</div>`;
 function prevNoteProd(k) { return openHandovers(k).length ? openHandovers(k)[0] : null; }
 function noteCardProd(k, compact) {
   const hs = openHandovers(k); if (!hs.length) return '';
@@ -4800,10 +4812,39 @@ function diaryEvents(k) {
   if (!allDay.length && !evs.length) return '';
   return `<h4 class="dy-h">予定</h4><div class="dy-evs">${allDay.map(r => `<div class="ev-row sai" data-act="evDetail" data-kind="sai" data-id="${esc(r.id)}"><span class="t">終日</span><span><b>${esc(r.name)}</b></span></div>`).join('')}${evs.map(e => `<div class="ev-row ${e.kind}" data-act="evDetail" data-kind="${e.kind}" data-id="${esc(e.id)}"><span class="t">${e.start}</span><span><b>${esc(e.title)}</b>${e.sub ? `<span class="small muted">　${esc(e.sub)}</span>` : ''}</span></div>`).join('')}</div>`;
 }
+/* 日報へのスタンプ・コメント（2026-12-08 本人）。付けられるのは（12-09 今井→臨時職員を追加）：勝史→鈴木・今井・臨時職員、鈴木→今井・臨時職員（受け口でも同じ決まりで確かめる） */
+const DY_SEE = { katsushi: ['suzuki', 'imai', '@temp'], suzuki: ['imai', '@temp'], imai: ['@temp'] };
+const DY_STAMPS = [['great', '💮', 'よくできました'], ['good', '👍', 'いいね'], ['thanks', '🙏', 'ありがとう'], ['idea', '💡', 'なるほど'], ['cheer', '🔥', 'その調子']];
+const canFbTo = to => to !== S.me && (DY_SEE[S.me] || []).some(x => x === to || (x === '@temp' && TEMP_STAFF.some(t => t.id === to)));
+let dyCommenting = null, hvReplying = null;
+const fbId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function dyFbBlock(k, to) {
+  const id = k + '|' + to, fs = (S.dyFb || []).filter(f => f.diary === id), st = fs.filter(f => f.kind === 'stamp'), cs = fs.filter(f => f.kind === 'comment').sort((a, b) => a.at - b.at), can = canFbTo(to);
+  if (!fs.length && !can) return '';
+  const got = DY_STAMPS.filter(x => st.some(y => y.stamp === x[0])).map(x => `<span>${x[1]} ${x[2]}<small>（${st.filter(y => y.stamp === x[0]).map(y => esc(staffOr(y.by).name)).join('・')}）</small></span>`).join('');
+  return `<div class="dy-fb">${got ? `<div class="fb-got">${got}</div>` : ''}${cs.map(c => `<div class="fb-c"><b>${esc(staffOr(c.by).name)}</b>　${esc(c.text)}${c.by === S.me ? ` <button class="mini-btn" data-act="dyComDel" data-id="${esc(c.id)}">取り消す</button>` : ''}</div>`).join('')}
+    ${can ? `<div class="fb-stamps">${DY_STAMPS.map(x => `<button class="fb-stamp ${st.some(y => y.by === S.me && y.stamp === x[0]) ? 'on' : ''}" data-act="dyStamp" data-k="${k}" data-to="${esc(to)}" data-s="${x[0]}">${x[1]} ${x[2]}</button>`).join('')}</div>
+    ${dyCommenting === id ? `<div class="row" style="gap:6px"><input class="input" id="dyComIn" maxlength="500" style="flex:1;min-width:140px"><button class="btn sm pri" data-act="dyComSend" data-k="${k}" data-to="${esc(to)}">送る</button></div>` : `<button class="btn sm" data-act="dyComOpen" data-k="${k}" data-to="${esc(to)}">コメント</button>`}` : ''}</div>`;
+}
+/* 自分の日報に届いたスタンプ・コメントで、まだ見ていないもの（ホームと日報の上に出す） */
+function dyUnread() { return (S.dyFb || []).filter(f => f.to === S.me && f.by !== S.me && f.at > (S.dySeen || 0)).sort((a, b) => (a.kind === 'comment' ? 0 : 1) - (b.kind === 'comment' ? 0 : 1) || b.at - a.at); }
+function dyNotice() {
+  if (!PROD) return '';
+  const u = dyUnread(); if (!u.length) return '';
+  const f = u[0], d = parse(String(f.diary).split('|')[0]);
+  return `<div class="dy-notice" data-act="dyNoticeOpen" data-k="${esc(String(f.diary).split('|')[0])}">🔔 <span><b>${esc(staffOr(f.by).name)}</b>から ${d.getMonth() + 1}/${d.getDate()}の日報に${f.kind === 'comment' ? 'コメント' : 'スタンプ'}が届いています${u.length > 1 ? `（ほか${u.length - 1}件）` : ''}</span><span class="sp"></span><b class="small">見る</b></div>`;
+}
+/* 申し送りへの返信（だれでも。2026-12-08 本人） */
+function hvReplyBlock(h) {
+  if (!PROD) return '';
+  const rs = (S.hvReplies || []).filter(r => r.handover === h.id).sort((a, b) => a.at - b.at);
+  return `<div class="hv-rep">${rs.map(r => `<div class="fb-c"><b>${esc(staffOr(r.by).name)}</b>　${esc(r.text)}${r.by === S.me ? ` <button class="mini-btn" data-act="hvRepDel" data-id="${esc(r.id)}">取り消す</button>` : ''}</div>`).join('')}
+    ${hvReplying === h.id ? `<div class="row" style="gap:6px;margin-top:4px"><input class="input" id="hvRepIn" maxlength="500" style="flex:1;min-width:140px"><button class="btn sm pri" data-act="hvRepSend" data-id="${esc(h.id)}">送る</button></div>` : `<button class="mini-btn" style="margin-top:4px" data-act="hvRepOpen" data-id="${esc(h.id)}">返信</button>`}</div>`;
+}
 function vDiaryProd() {
   const k = diaryDay, a = autoInfo(k), mine = myEntry(k), order = diaryPeople().map(p => p.id);
   // 宮司・勝史・鈴木・今井の順。自分の欄（書く欄）もその順の位置に出す
-  const entryList = entriesOn(k).filter(e => e.by !== S.me).concat([{ by: S.me }]).sort((x, y) => (order.indexOf(x.by) + 1 || 99) - (order.indexOf(y.by) + 1 || 99));
+  const entryList = entriesOn(k).filter(e => e.by !== S.me).concat(isGuji() ? [] : [{ by: S.me }]).sort((x, y) => (order.indexOf(x.by) + 1 || 99) - (order.indexOf(y.by) + 1 || 99));
   const todays = S.handovers.filter(h => h.date === k).sort((x, y) => x.at - y.at);
   const cmp = S.ui.diaryCmp;
   const p1 = cmp === 'weekday' ? key(addDays(a.d, -364)) : key(new Date(a.d.getFullYear() - 1, a.d.getMonth(), a.d.getDate()));
@@ -4811,7 +4852,7 @@ function vDiaryProd() {
   const kt = [a.ky.roku, a.ky.inu && '戌の日', a.ky.ichi && '一粒万倍日', a.ky.ten && '天赦日'].filter(Boolean).join('<br>');
   const results = diaryQ ? Object.entries(S.diary).filter(([, v]) => v.text.includes(diaryQ)).concat(S.handovers.filter(h => h.text.includes(diaryQ)).map(h => [h.date, { text: '申し送り：' + h.text }])).sort((x, y) => x[0] < y[0] ? 1 : -1).slice(0, 30) : [];
   return `
-  <div class="page-h"><h1>日報</h1></div>
+  ${dyNotice()}<div class="page-h"><h1>日報</h1></div>
   <div class="diary">
     <section class="card card-p">
       <div class="row diary-h" style="margin-bottom:14px">
@@ -4828,13 +4869,13 @@ function vDiaryProd() {
         <div><div class="l">祈願 <span class="autotag">自動</span></div>${kiganReady() ? `<div class="v num">${kiganOn(k)}件</div><div class="small muted">今月 ${kiganMonth(k)}件</div>` : '<div class="v num">—</div><div class="small muted">予約台帳とつながると自動で数えます</div>'}</div>
       </div>
       ${diaryEvents(k)}
-      <h4 class="dy-h">今日の出来事</h4>
+      ${entryList.length ? '<h4 class="dy-h">今日の出来事</h4>' : ''}
       ${entryList.map(e => e.by === S.me ? `<div class="dy-entry mine"><div class="dy-who">${avatar(me().name, me().color, true)}<b>${esc(me().name)}</b><span class="small muted">（自分）</span></div>
         ${dyInputs(mine.text || '')}
-        <div class="row" style="margin-top:6px"><span class="sp"></span><button class="btn pri" data-act="saveDiary">保存</button></div></div>`
-        : `<div class="dy-entry"><div class="dy-who">${avatar(staffById(e.by)?.name || '?', staffById(e.by)?.color || 'var(--brand)', true)}<b>${esc(staffById(e.by)?.name || '')}</b></div>${dyView(e.text)}</div>`).join('')}
+        <div class="row" style="margin-top:6px"><span class="sp"></span><button class="btn pri" data-act="saveDiary">保存</button></div>${dyFbBlock(k, S.me)}</div>`
+        : `<div class="dy-entry"><div class="dy-who">${avatar(staffById(e.by)?.name || '?', staffById(e.by)?.color || 'var(--brand)', true)}<b>${esc(staffById(e.by)?.name || '')}</b></div>${dyView(e.text)}${dyFbBlock(k, e.by)}</div>`).join('')}
       <h4 class="dy-h">申し送り事項</h4>
-      ${todays.map(h => `<div class="hv-item mine-day"><div class="row" style="gap:6px"><b class="small">${esc(staffById(h.by)?.name || '')}</b>${h.done ? `<span class="tag gray">対応済（${esc(staffById(h.doneBy)?.name || '')}）</span>` : ''}<span class="sp"></span>${h.by === S.me && !h.done ? `<button class="mini-btn" data-act="hvDel" data-id="${esc(h.id)}">取り消す</button>` : ''}</div><div style="white-space:pre-wrap;margin-top:2px">${esc(h.text)}</div></div>`).join('') || '<div class="small muted" style="margin-bottom:8px">この日の申し送りはまだありません</div>'}
+      ${todays.map(h => `<div class="hv-item mine-day"><div class="row" style="gap:6px"><b class="small">${esc(staffById(h.by)?.name || '')}</b>${h.done ? `<span class="tag gray">対応済（${esc(staffById(h.doneBy)?.name || '')}）</span>` : ''}<span class="sp"></span>${h.by === S.me && !h.done ? `<button class="mini-btn" data-act="hvDel" data-id="${esc(h.id)}">取り消す</button>` : ''}</div><div style="white-space:pre-wrap;margin-top:2px">${esc(h.text)}</div>${hvReplyBlock(h)}</div>`).join('') || '<div class="small muted" style="margin-bottom:8px">この日の申し送りはまだありません</div>'}
       <textarea class="input" id="hvText" style="min-height:56px" placeholder="職員に伝えること"></textarea>
       <div class="row" style="margin-top:6px"><label class="row small" style="gap:6px"><input type="checkbox" id="hvBoard"> 掲示板にも載せる</label><span class="sp"></span><button class="btn" data-act="hvAdd">＋ 申し送りを追加</button></div>
     </section>
@@ -4866,6 +4907,27 @@ if (PROD) {
       if (document.getElementById('hvBoard').checked) S.board.push({ id: 'b' + Date.now(), title: `申し送り（${md(parse(k))}）`, body: text, by: S.me, at: Date.now(), target: 'staff', reads: { [S.me]: Date.now() } });
       save(); render(); toast('申し送りを追加しました');
     },
+    dyStamp(el) {
+      const id = el.dataset.k + '|' + el.dataset.to; if (!canFbTo(el.dataset.to)) return;
+      S.dyFb = S.dyFb || []; const i = S.dyFb.findIndex(f => f.diary === id && f.kind === 'stamp' && f.by === S.me && f.stamp === el.dataset.s);
+      if (i >= 0) S.dyFb.splice(i, 1); else S.dyFb.push({ id: fbId('f'), diary: id, to: el.dataset.to, kind: 'stamp', stamp: el.dataset.s, text: '', by: S.me, at: Date.now() });
+      save(); render();
+    },
+    dyComOpen(el) { dyCommenting = el.dataset.k + '|' + el.dataset.to; render(); document.getElementById('dyComIn')?.focus(); },
+    dyComSend(el) {
+      const t = (document.getElementById('dyComIn')?.value || '').trim(); if (!t || !canFbTo(el.dataset.to)) return;
+      (S.dyFb = S.dyFb || []).push({ id: fbId('f'), diary: el.dataset.k + '|' + el.dataset.to, to: el.dataset.to, kind: 'comment', stamp: '', text: t, by: S.me, at: Date.now() });
+      dyCommenting = null; save(); render(); toast('コメントを送りました');
+    },
+    dyComDel(el) { askConfirm('このコメントを取り消しますか？', () => { S.dyFb = (S.dyFb || []).filter(f => !(f.id === el.dataset.id && f.by === S.me)); save(); render(); }, '取り消す'); },
+    dyNoticeOpen(el) { S.dySeen = Date.now(); save(); location.hash = '#/diary/' + el.dataset.k; render(); },
+    hvRepOpen(el) { hvReplying = el.dataset.id; render(); document.getElementById('hvRepIn')?.focus(); },
+    hvRepSend(el) {
+      const t = (document.getElementById('hvRepIn')?.value || '').trim(); if (!t) return;
+      (S.hvReplies = S.hvReplies || []).push({ id: fbId('r'), handover: el.dataset.id, text: t, by: S.me, at: Date.now() });
+      hvReplying = null; save(); render(); toast('返信しました');
+    },
+    hvRepDel(el) { askConfirm('この返信を取り消しますか？', () => { S.hvReplies = (S.hvReplies || []).filter(r => !(r.id === el.dataset.id && r.by === S.me)); save(); render(); }, '取り消す'); },
     hvDone(el) { const h = S.handovers.find(x => x.id === el.dataset.id); if (!h) return; h.done = true; h.doneBy = S.me; h.doneAt = Date.now(); save(); render(); toast('申し送りを対応済にしました'); },
     hvDel(el) { askConfirm('この申し送りを取り消しますか？', () => { S.handovers = S.handovers.filter(x => x.id !== el.dataset.id); save(); render(); }, '取り消す'); }
   });
