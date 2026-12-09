@@ -1536,8 +1536,8 @@ const ICON = {
    シェル（サイドバー・タブバー）
    ========================================================= */
 const NAV = [
-  ['g', '毎日'], ['home', 'ホーム', ICON.home], ['diary', '日報', ICON.diary], ['board', '掲示板', ICON.board],
-  ['g', '業務'], ['keihi', '経費', ICON.keihi], ['kigan', '祈願予約', ICON.kigan], ['tasks', 'タスク', ICON.task], ['juyo', '授与品', ICON.juyo], ['analytics', '分析', ICON.chart], ['baito', '助勤', ICON.baito], ['shogatsu', '正月', ICON.shogatsu], ['manual', 'マニュアル', ICON.manual],
+  ['g', '毎日'], ['home', 'ホーム', ICON.home], ['diary', '日報', ICON.diary],   // 掲示板は「業務」へ（2026-12-09 本人）
+  ['g', '業務'], ['board', '掲示板', ICON.board], ['juyo', '授与品', ICON.juyo], ['keihi', '経費', ICON.keihi], ['baito', '助勤', ICON.baito], ['analytics', '分析', ICON.chart], ['shogatsu', '正月', ICON.shogatsu], ['manual', 'マニュアル', ICON.manual], ['kigan', '祈願予約', ICON.kigan], ['tasks', 'タスク', ICON.task],   // 並び（2026-12-09 本人）：掲示板・授与品・経費・助勤・分析・正月・（例大祭は今後）・マニュアル
   ['g', '設定'], ['seasons', '祭典の設定', ICON.season], ['ujiko', '氏子名簿', ICON.lock]
 ];
 const PHASE1_HIDE = ['kigan', 'tasks', 'analytics', 'ujiko'];
@@ -2215,7 +2215,7 @@ function vBoard() {
   const reps = sel ? (S.bdReplies || []).filter(r => r.post === sel.id).sort((a, b) => a.at - b.at) : [];
   const repList = p => { const rs = (S.bdReplies || []).filter(r => r.post === p.id).sort((a, b) => a.at - b.at); return rs.length ? `<div class="bd-reps">${rs.length > 2 ? `<div class="small muted">ほか${rs.length - 2}件</div>` : ''}${rs.slice(-2).map(r => `<div class="bd-rep"><b>${esc(staffOr(r.by).name)}さん</b>${esc(r.text)}</div>`).join('')}</div>` : ''; };   // 一覧にも返信を出す（2026-12-09 本人）
   return `
-  <div class="page-h"><h1>掲示板</h1><span class="sp"></span><button class="btn pri" data-act="newPost">＋ 投稿する</button></div>
+  <div class="page-h"><h1>掲示板</h1><span class="sp"></span><button class="btn pri" data-act="newPost">＋ 投稿</button></div>
   <div class="grid2 bd-grid" style="align-items:start">
     <div class="card" style="overflow:hidden">${posts.map(p => { const nd = bdNeed(p, S.me); return `<div class="post${nd ? ' isnew' : ''}${p.id === postSel ? ' sel' : ''}${bdPin(p) ? ' pin' : ''}" data-act="openPost" data-id="${p.id}">
       <span class="unread ${nd ? '' : 'no'}"></span>
@@ -2236,15 +2236,16 @@ function vBoard() {
 }
 const bdAllPicked = p => !bdPeople(p).length;   // 全員を押すと全員にチェックが付き、外すと全部外れる（2026-12-09 本人）
 function newPostModal(prefill, edit) {
-  const all = bdAll().filter(x => x.id !== S.me), ps = edit ? bdPeople(edit) : [];
+  const ps = edit ? bdPeople(edit) : [];
   modal(`<div class="modal-h"><h3>${edit ? '投稿を修正' : '掲示板に投稿'}</h3><span class="sp"></span><button class="icon-btn" data-act="closeModal">${ICON.x}</button></div>
   <div class="modal-b">
-    <div class="field"><label>宛先</label><div class="bd-to"><label class="bd-chip"><input type="checkbox" id="bpAll" ${ps.length && !(edit && bdAllPicked(edit)) ? '' : 'checked'} data-act="bpAll"> 全員</label>${all.map(x => `<label class="bd-chip"><input type="checkbox" class="bpTo" value="${esc(x.id)}" data-act="bpOne" ${!ps.length || ps.includes(x.id) ? 'checked' : ''}> ${esc(x.name)}</label>`).join('')}<label class="bd-chip"><input type="checkbox" class="bpTo" value=":reji" data-act="bpOne" ${!ps.length || bdReji(edit) ? 'checked' : ''}> 社務所</label></div></div>
+    <div class="field"><label>宛先</label>
+      ${[HOSTS, TEMP_STAFF].map((grp, gi) => `<div class="bd-to" style="margin-bottom:6px">${grp.map(x => x.id === S.me ? `<label class="bd-chip"><input type="checkbox" checked disabled> ${esc(x.name)}</label>` : `<label class="bd-chip"><input type="checkbox" class="bpTo" value="${esc(x.id)}" data-act="bpOne" ${!ps.length || ps.includes(x.id) ? 'checked' : ''}> ${esc(x.name)}</label>`).join('')}${gi === 1 ? `<label class="bd-chip"><input type="checkbox" class="bpTo" value=":reji" data-act="bpOne" ${!ps.length || bdReji(edit) ? 'checked' : ''}> 社務所</label><span class="sp" style="flex:1"></span><label class="row small" style="gap:6px"><input type="checkbox" id="bpAll" ${ps.length && !(edit && bdAllPicked(edit)) ? '' : 'checked'} data-act="bpAll"> 全員</label>` : ''}</div>`).join('')}</div>
     <div class="field"><label>タイトル</label><input class="input" id="bpTitle" value="${esc((edit || prefill)?.title || '')}"></div>
     <div class="field"><label>本文</label><textarea class="input" id="bpBody" style="min-height:140px">${esc((edit || prefill)?.body || '')}</textarea></div>
     <div class="row" style="gap:16px"><label class="row small" style="gap:6px"><input type="checkbox" id="bpPin" ${edit && bdPin(edit) ? 'checked' : ''}> 重要</label></div>
   </div>
-  <div class="modal-f"><button class="btn" data-act="closeModal">やめる</button><button class="btn pri" data-act="savePost" data-id="${edit ? esc(edit.id) : ''}">${edit ? '保存' : '投稿する'}</button></div>`);
+  <div class="modal-f"><button class="btn" data-act="closeModal">戻る</button><button class="btn pri" data-act="savePost" data-id="${edit ? esc(edit.id) : ''}">${edit ? '保存' : '投稿'}</button></div>`);
 }
 /* 重要な掲示板の投稿：開いたときにPOP（日報のお知らせのPOPのあと。1回の読み込みで1回だけ） */
 let bdPopDone = false;
@@ -4027,7 +4028,7 @@ async function afterLogin(r) {
 }
 
 /* ── 新しい版が出たら自動で読み直す（ホーム画面に追加した神社くんも、開き直したときに新しくなる） ── */
-const BUILD = '20261209132032';
+const BUILD = '20261209133544';
 const REJI_PAGE = true;   // レジ専用の入口（reji.html）のとき true。build.py が書き換える
 const pageStamp = Date.parse(document.lastModified) || Date.now();   // 開いている画面ファイルの日付
 async function checkUpdate() {
