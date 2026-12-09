@@ -1492,7 +1492,7 @@ const tempOn = k => TEMP_STAFF.filter(t => S.tempWork.some(w => w.staff === t.id
 /* 臨時職員の出勤を、宮司・職員が「予定を追加」から入れる（2026-11-12 本人。ホームにボタンは置かない） */
 const canSetTemp = () => !isTemp() && TEMP_STAFF.length > 0 && (typeof P === 'undefined' || !P.me || ['guji', 'staff'].includes(P.me.role));
 const boardTargets = p => [];   // 助勤あてのお知らせはやめた（2026-11-15 本人：助勤はログインしない）。掲示板は職員だけ
-const targetLabel = p => { const ps = bdPeople(p); return ps.length ? bdAll().filter(x => ps.includes(x.id) || x.id === p.by).map(x => x.name).join('・') : bdReji(p) ? '全員' : '職員'; };   // 全員＝職員と社務所（2026-12-09 本人）
+const targetLabel = p => { const ps = bdPeople(p); if (bdReji(p) && ps.length && ps.every(x => x === p.by)) return '社務所'; return ps.length ? bdAll().filter(x => ps.includes(x.id) || x.id === p.by).map(x => x.name).join('・') : bdReji(p) ? '全員' : '職員'; };   // 全員＝職員と社務所（2026-12-09 本人）
 const mikoPeople = () => { const seen = new Set(), out = []; ['reitaisai', 'shichigosan'].forEach(t => (S.seasonMembers[t] || []).forEach(m => { if (!seen.has(m.name)) { seen.add(m.name); out.push(m); } })); return out; };
 /* 宮司は既読・未読の対象外 */
 /* 掲示板の宛先（2026-12-09 本人）：target に人の id を入れたらその人だけ。入れなければ全員（宮司・職員・臨時職員）。
@@ -2220,9 +2220,9 @@ function vBoard() {
     <div class="card" style="overflow:hidden">${posts.map(p => { const nd = bdNeed(p, S.me); return `<div class="post${nd ? ' isnew' : ''}${p.id === postSel ? ' sel' : ''}${bdPin(p) ? ' pin' : ''}" data-act="openPost" data-id="${p.id}">
       <span class="unread ${nd ? '' : 'no'}"></span>
       <div style="min-width:0;flex:1"><div class="row" style="gap:6px">${bdPin(p) ? '<span class="tag red">重要</span>' : ''}${nd ? '<span class="tag brand">未確認</span>' : ''}<h4>${esc(p.title)}</h4></div><p>${esc(p.body)}</p>
-      <div class="row small muted" style="margin-top:6px;gap:8px;flex-wrap:wrap">${avatar(staffOr(p.by).name, staffOr(p.by).color, true)}${staffOr(p.by).name}・${fmtAt(p.at)}<span class="tag ${bdPeople(p).length ? 'blue' : 'gray'}">${esc(targetLabel(p))}</span>${bdReji(p) && bdPeople(p).length ? '<span class="tag green">社務所</span>' : ''}</div>${repList(p)}</div></div>`; }).join('') || '<div class="empty">投稿はまだありません</div>'}</div>
+      <div class="row small muted" style="margin-top:6px;gap:8px;flex-wrap:wrap">${avatar(staffOr(p.by).name, staffOr(p.by).color, true)}${staffOr(p.by).name}・${fmtAt(p.at)}<span class="tag ${bdPeople(p).length ? 'blue' : 'gray'}">${esc(targetLabel(p))}</span>${bdReji(p) && bdPeople(p).length && targetLabel(p) !== '社務所' ? '<span class="tag green">社務所</span>' : ''}</div>${repList(p)}</div></div>`; }).join('') || '<div class="empty">投稿はまだありません</div>'}</div>
     <div class="card card-p bd-detail" style="position:sticky;top:18px">${sel ? `
-      <div class="row" style="gap:6px;margin-bottom:6px">${bdPin(sel) ? '<span class="tag red">重要</span>' : ''}<span class="tag ${bdPeople(sel).length ? 'blue' : 'gray'}">${esc(targetLabel(sel))}</span>${bdReji(sel) && bdPeople(sel).length ? '<span class="tag green">社務所</span>' : ''}<span class="sp"></span>${bdNeed(sel, S.me) ? `<button class="btn pri" data-act="bdConfirm" data-id="${sel.id}">確認</button>` : ''}</div>
+      <div class="row" style="gap:6px;margin-bottom:6px">${bdPin(sel) ? '<span class="tag red">重要</span>' : ''}<span class="tag ${bdPeople(sel).length ? 'blue' : 'gray'}">${esc(targetLabel(sel))}</span>${bdReji(sel) && bdPeople(sel).length && targetLabel(sel) !== '社務所' ? '<span class="tag green">社務所</span>' : ''}<span class="sp"></span>${bdNeed(sel, S.me) ? `<button class="btn pri" data-act="bdConfirm" data-id="${sel.id}">確認</button>` : ''}</div>
       <h3 style="font-size:18px;margin-bottom:6px">${esc(sel.title)}</h3>
       <div class="small muted" style="margin-bottom:14px">${staffOr(sel.by).name}・${fmtAt(sel.at)}</div>
       <p style="white-space:pre-wrap;line-height:1.8">${esc(sel.body)}</p>
@@ -2248,12 +2248,13 @@ function newPostModal(prefill, edit) {
   <div class="modal-f"><button class="btn" data-act="closeModal">戻る</button><button class="btn pri" data-act="savePost" data-id="${edit ? esc(edit.id) : ''}">${edit ? '保存' : '投稿'}</button></div>`);
 }
 /* 重要な掲示板の投稿：開いたときにPOP（日報のお知らせのPOPのあと。1回の読み込みで1回だけ） */
-let bdPopDone = false;
+let bdPopDone = false, bdPopTimer = null;
 function bdPop() {
   if (bdPopDone || typeof document === 'undefined' || document.querySelector('.dy-pop')) return;
   const u = S.board.filter(p => bdPin(p) && bdNeed(p, S.me)).sort((a, b) => b.at - a.at); if (!u.length) return;
   bdPopDone = true;
-  setTimeout(() => {
+  bdPopTimer = setTimeout(() => {
+    if (PROD && (!S || !S.session)) return;
     if (document.querySelector('.dy-pop')) { bdPopDone = false; return; }
     const el = document.createElement('div'); el.className = 'dy-thanks dy-pop bd-pop';
     el.innerHTML = `<div class="dy-thanks-card dy-pop-card"><b>重要なお知らせ</b>
@@ -3427,7 +3428,9 @@ const ACT = {
     const boxes = [...document.querySelectorAll('.bpTo')], picked = boxes.filter(c => c.checked).map(c => c.value);
     if (!picked.length) return toast('宛先を選んでください');
     const all = boxes.every(c => c.checked);   // 全部付いていれば「全員」（あとから増えた人にも届く）
-    const target = [...(all ? [':reji'] : picked), ...(document.getElementById('bpPin').checked ? [':pin'] : [])];   // 全員＝職員と社務所（2026-12-09 本人）
+    // 社務所だけのときは書いた本人を宛先に入れる（人のいない宛先は「全員」と同じ扱いになるため。2026-12-09 点検の指摘）
+    const onlyReji = !all && picked.every(t => t === ':reji');
+    const target = [...(all ? [':reji'] : onlyReji ? [':reji', S.me] : picked), ...(document.getElementById('bpPin').checked ? [':pin'] : [])];   // 全員＝職員と社務所（2026-12-09 本人）
     const old = el.dataset.id && S.board.find(x => x.id === el.dataset.id && x.by === S.me);
     if (old) { old.title = title; old.body = body; old.target = target; postSel = old.id; save(); closeModal(); render(); return toast('修正しました'); }
     const p = { id: 'b' + Date.now(), title, body, by: S.me, at: Date.now(), target, reads: {} };
@@ -3829,6 +3832,7 @@ function fromServer(d, me) {
   st.bdReplies = (d.bdReply || []).map(r => ({ id: r.id, post: r.post, text: r.text || '', by: r.by, at: num(r.at) || 0 }));   // 掲示板への返信（2026-12-09）
   st.dyFb = (d.dyFb || []).map(r => ({ id: r.id, diary: r.diary, to: r.to, kind: r.kind, stamp: r.stamp || '', text: r.text || '', by: r.by, at: num(r.at) || 0 }));   // 日報へのスタンプ・コメント（受け口が見られる分だけ届ける）
   st.dySeen = num(((d.dySeen || []).find(r => r.id === me.id) || {}).at) || 0;
+  st.dySeenDay = {}; (d.dySeen || []).forEach(r => { const [u, k] = String(r.id).split('|'); if (u === me.id && k) st.dySeenDay[k] = num(r.at) || 0; });   // 日ごとに見た時刻（id「人|日付」）
   st.diary = {};
   st.shifts = {}; (d.shifts || []).forEach(r => st.shifts[r.id] = { shuin: r.shuin || [], honden: r.honden || [] });
   st.extraNeed = {}; (d.extraNeed || []).forEach(r => { if (num(r.n)) st.extraNeed[r.id] = num(r.n); });
@@ -3877,7 +3881,7 @@ function toRows(st) {
   R.diary = []; Object.entries(st.diaryEntries || {}).forEach(([date, m]) => Object.entries(m).forEach(([by, e]) => R.diary.push({ id: date + '|' + by, text: e.text || '', next: '', by, wx: e.wx || null, nextDone: false })));
   R.bdReply = (st.bdReplies || []).map(r => ({ id: r.id, post: r.post, text: r.text, by: r.by, at: r.at }));
   R.dyFb = (st.dyFb || []).map(f => ({ id: f.id, diary: f.diary, to: f.to, kind: f.kind, stamp: f.stamp || '', text: f.text || '', by: f.by, at: f.at }));
-  R.dySeen = st.dySeen && st.me ? [{ id: st.me, at: st.dySeen }] : [];
+  R.dySeen = st.me ? [...(st.dySeen ? [{ id: st.me, at: st.dySeen }] : []), ...Object.entries(st.dySeenDay || {}).map(([k, at]) => ({ id: st.me + '|' + k, at }))] : [];
   R.shifts = Object.entries(st.shifts).map(([id, v]) => ({ id, shuin: v.shuin || [], honden: v.honden || [] }));
   R.extraNeed = Object.entries(st.extraNeed).map(([id, n]) => ({ id, n }));
   R.requests = []; Object.entries(st.requests).forEach(([pid, byM]) => Object.entries(byM).forEach(([ym, v]) => R.requests.push({ id: pid + '|' + ym, pid, ym, days: v.days || {}, at: v.at })));
@@ -3909,6 +3913,8 @@ function diff(prev, cur) {
 }
 
 /* ── 保存（差分を送る）・読み直し ── */
+const dyAfterCall = ok => { const f = P.dyAfter; P.dyAfter = null; if (f) { f(ok); if (S && typeof render === 'function' && !document.getElementById('modalBg')) render(); } };   // 日報の提出の知らせ（届いたあと）
+const dyPend = k => { try { return JSON.parse(lsGet(pendKey()) || '[]').some(c => c.c === 'diary' && c.row && c.row.id === k + '|' + S.me); } catch (e) { return false; } };   // 送れていない日報
 let syncTimer = null;
 function prodSave() {
   if (!S) return;
@@ -3929,11 +3935,13 @@ async function flush() {
       else if (r.denied && r.denied.length) denied = true;
     }
     lsSet(pendKey(), null);
+    dyAfterCall(true);
   } catch (e) {
     P.last = prev;
     // 送れなかった変更は端末に残し、つながったら自動で送り直す（画面を閉じても、次に開いたときに送る）。ログインの期限切れでも残し、次にログインしたときに送る（2026-12-02）
     const keep = {}; (JSON.parse(lsGet(pendKey()) || '[]')).concat(changes).forEach(c => keep[c.c + ':' + (c.row && c.row.id || c.id)] = c);
     lsSet(pendKey(), JSON.stringify(Object.values(keep)));
+    dyAfterCall(false);
     if (e.code === 'session' || e.code === 'must_change') { P.busy = false; syncBadge(false); return expired(e.message); }
     if (!P.offlineToast) { P.offlineToast = true; toast('通信が切れています。つながったら自動で保存します'); }
     clearTimeout(syncTimer); syncTimer = setTimeout(flush, 20000);
@@ -3971,7 +3979,13 @@ async function refresh(force) {
   } catch (e) { if (e.code === 'session' && P.token === tok) expired(e.message); }
 }
 function syncBadge(on) { let b = document.getElementById('syncBadge'); if (!b) { b = document.createElement('div'); b.id = 'syncBadge'; b.className = 'sync-badge'; b.textContent = '保存中…'; document.body.appendChild(b); } b.hidden = !on; }
-function expired(msg) { if (typeof anReset === 'function') anReset(); P.token = null; lsSet(TOKEN_KEY, null); lsSet(CACHE_KEY, null); S.session = null; P.screen = 'login'; P.msg = msg || 'もう一度ログインしてください'; closeModal(); render(); }
+/* ロック・ログアウト：画面の外に出したPOP（日報・重要な掲示板・お疲れさま）と表示待ちのタイマーを消し、次の人のログインで出し直す（2026-12-09 点検の指摘） */
+function clearPops() {
+  if (typeof dyPopTimer !== 'undefined') clearTimeout(dyPopTimer); if (typeof bdPopTimer !== 'undefined') clearTimeout(bdPopTimer);
+  if (typeof dyPopDone !== 'undefined') dyPopDone = false; if (typeof bdPopDone !== 'undefined') bdPopDone = false;
+  document.querySelectorAll('.dy-thanks, .dy-pop, .bd-pop').forEach(e => e.remove()); P.dyAfter = null;
+}
+function expired(msg) { clearPops(); if (typeof anReset === 'function') anReset(); P.token = null; lsSet(TOKEN_KEY, null); lsSet(CACHE_KEY, null); S.session = null; P.screen = 'login'; P.msg = msg || 'もう一度ログインしてください'; closeModal(); render(); }
 
 /* ── ログイン画面（端末登録・名前・暗証番号・暗証番号の変更） ── */
 const ROLE_LABEL = { guji: '宮司', staff: '職員', temp: '臨時職員', shuin: '御朱印', miko: '巫女' };
@@ -4028,7 +4042,7 @@ async function afterLogin(r) {
 }
 
 /* ── 新しい版が出たら自動で読み直す（ホーム画面に追加した神社くんも、開き直したときに新しくなる） ── */
-const BUILD = '20261209134002';
+const BUILD = '20261209140803';
 const REJI_PAGE = false;   // レジ専用の入口（reji.html）のとき true。build.py が書き換える
 const pageStamp = Date.parse(document.lastModified) || Date.now();   // 開いている画面ファイルの日付
 async function checkUpdate() {
@@ -4121,7 +4135,7 @@ if (PROD) Object.assign(ACT, {
     try { await api('changePin', { oldPin: P.oldPin, newPin: pin }); P.oldPin = null; const r = await api('data'); toast('暗証番号を変えました'); await afterLogin(Object.assign(r, { me: Object.assign(r.me, { mustChange: false }) })); }
     catch (e) { P.newPinStep = 0; P.msg = e.message; render(); }
   },
-  logout() { closeModal(); api('logout').catch(() => { }); if (typeof anReset === 'function') anReset(); P.token = null; lsSet(TOKEN_KEY, null); lsSet(CACHE_KEY, null); S.session = null; loginWho = null; loginPin = ''; P.screen = 'login'; P.msg = ''; window.scrollTo(0, 0); loadPeople(); },
+  logout() { clearPops(); closeModal(); api('logout').catch(() => { }); if (typeof anReset === 'function') anReset(); P.token = null; lsSet(TOKEN_KEY, null); lsSet(CACHE_KEY, null); S.session = null; loginWho = null; loginPin = ''; P.screen = 'login'; P.msg = ''; window.scrollTo(0, 0); loadPeople(); },
   reset() { toast('本番では使えません'); },
   // 助勤の登録・変更は助勤の画面で（2026-11-15 本人：管理画面ではなく、正月と同じ形）
   async manPdfOpen(el) {
@@ -4901,17 +4915,20 @@ function dyFbBlock(k, to) {
 /* 自分の日報に届いたスタンプ・コメントで、まだ見ていないもの（ホームと日報の上に出す） */
 // 上司には、自分がコメントした日報に届いた返信も知らせる（2026-12-09 本人）
 // 部下の日報が提出されたときも知らせる（2026-12-09 本人。見られる日報だけが届くので、自分以外で直近7日に出たもの）
+/* 通知を見た時刻：全体（前の仕組み）と日ごと。「見る」で開いた日の分だけ既読にする（2026-12-09 点検の指摘） */
+const dySeenOf = diaryId => Math.max(S.dySeen || 0, (S.dySeenDay || {})[String(diaryId).split('|')[0]] || 0);
 function dyUnread() {
   const fb = S.dyFb || [], mine = new Set(fb.filter(f => f.by === S.me && f.kind === 'comment').map(f => f.diary)), since = Math.max(S.dySeen || 0, Date.now() - 7 * 864e5);
-  const subs = Object.entries(S.diaryEntries || {}).flatMap(([k, m]) => Object.entries(m).filter(([u, e]) => u !== S.me && (e.text || '').trim() && (e.at || 0) > since).map(([u, e]) => ({ kind: 'diary', diary: k + '|' + u, by: u, at: e.at, text: e.text })));
-  return fb.filter(f => f.by !== S.me && f.at > (S.dySeen || 0) && (f.kind === 'reply' ? mine.has(f.diary) : f.to === S.me)).concat(subs).sort((a, b) => ({ stamp: 2, diary: 1 }[a.kind] || 0) - ({ stamp: 2, diary: 1 }[b.kind] || 0) || b.at - a.at); }
+  const subs = Object.entries(S.diaryEntries || {}).flatMap(([k, m]) => Object.entries(m).filter(([u, e]) => u !== S.me && (e.text || '').trim() && (e.at || 0) > Math.max(since, dySeenOf(k))).map(([u, e]) => ({ kind: 'diary', diary: k + '|' + u, by: u, at: e.at, text: e.text })));
+  return fb.filter(f => f.by !== S.me && f.at > dySeenOf(f.diary) && (f.kind === 'reply' ? mine.has(f.diary) : f.to === S.me)).concat(subs).sort((a, b) => ({ stamp: 2, diary: 1 }[a.kind] || 0) - ({ stamp: 2, diary: 1 }[b.kind] || 0) || b.at - a.at); }
 /* 開いたときのPOP（2026-12-09 本人）。神社くんを開いて最初にお知らせがあるときだけ出す。「見る」で日報へ、「閉じる」は帯だけ残す */
-let dyPopDone = false;
+let dyPopDone = false, dyPopTimer = null;
 const dyMsg = (f, d, bar) => { const n = bar ? `<b>${esc(staffOr(f.by).name)}さん</b>` : `${esc(staffOr(f.by).name)}さん`, md = `${d.getMonth() + 1}/${d.getDate()}`; return f.kind === 'diary' ? `${n}が ${md}の日報を提出しました` : `${n}から ${md}の日報に${f.kind === 'reply' ? '返信' : f.kind === 'comment' ? 'コメント' : 'スタンプ'}${bar ? 'が届いています' : ''}`; };
 function dyPop(u) {
   if (dyPopDone) return; dyPopDone = true;
   const lab = f => f.kind === 'stamp' ? (DY_STAMPS.find(x => x[0] === f.stamp) || ['', '', 'スタンプ']).slice(1).join(' ') : f.text;   // 提出の知らせは「提出しました」だけ（2026-12-09 本人）
-  setTimeout(() => {
+  dyPopTimer = setTimeout(() => {
+    if (!S || !S.session) return;
     document.querySelector('.dy-pop')?.remove();
     const el = document.createElement('div'); el.className = 'dy-thanks dy-pop';
     el.innerHTML = `<div class="dy-thanks-card dy-pop-card"><b>お知らせが${u.length}件あります</b>
@@ -4961,7 +4978,7 @@ function vDiaryProd() {
       ${entryList.map(() => {
         // 2026-12-09 本人：提出したら色が変わり、提出済みと一目でわかる。直すときは「編集」を押す
         const done = !!(mine.text || '').trim(), editing = done && dyEditing === k, tm = mine.at ? new Date(mine.at) : null;
-        const who = `<div class="dy-who">${avatar(me().name, me().color, true)}<b>${esc(me().name)}</b><span class="small muted">（自分）</span>${done && !editing ? `<span class="sp"></span><span class="dy-done-tag">✓ 提出済み${tm ? `<span class="num">${tm.getHours()}:${String(tm.getMinutes()).padStart(2, '0')}</span>` : ''}</span>` : ''}</div>`;
+        const who = `<div class="dy-who">${avatar(me().name, me().color, true)}<b>${esc(me().name)}</b><span class="small muted">（自分）</span>${done && !editing ? `<span class="sp"></span><span class="dy-done-tag">${dyPend(k) ? '送信待ち' : '✓ 提出済み'}${tm ? `<span class="num">${tm.getHours()}:${String(tm.getMinutes()).padStart(2, '0')}</span>` : ''}</span>` : ''}</div>`;
         if (done && !editing) return `<div class="dy-entry mine done">${who}${dyView(mine.text)}
           <div class="row" style="margin-top:8px"><span class="sp"></span><button class="btn sm" data-act="dyEdit">編集</button></div>${dyFbBlock(k, S.me)}</div>`;
         return `<div class="dy-entry mine">${who}${dyInputs(mine.text || '')}
@@ -5002,7 +5019,10 @@ if (PROD) {
       if (!v1.trim() !== !v2.trim() || (!v1.trim() && !((S.diaryEntries[k] || {})[S.me] || {}).text)) return toast('2つとも書いてください');
       const day = S.diaryEntries[k] = S.diaryEntries[k] || {}, first = !((day[S.me] || {}).text || '').trim();
       day[S.me] = { text: dyRead(), wx: a.wx ? { kind: a.wx.kind, tmax: a.wx.tmax, tmin: a.wx.tmin } : (day[S.me] || {}).wx, at: Date.now() };
-      dyEditing = null; diaryCompat(); save(); render(); !v1.trim() ? toast('取り消しました') : first ? dyThanks() : toast('再提出しました');
+      dyEditing = null; diaryCompat(); render();
+      // 受け口に届いてから知らせる。届かなかったときは「送信待ち」（2026-12-09 点検の指摘）
+      P.dyAfter = ok => !ok ? toast('通信が切れています。つながったら自動で提出します') : !v1.trim() ? toast('取り消しました') : first ? dyThanks() : toast('再提出しました');
+      save();
     },
     dyStamp(el) {
       const id = el.dataset.k + '|' + el.dataset.to; if (!canFbTo(el.dataset.to)) return;
@@ -5023,7 +5043,7 @@ if (PROD) {
     },
     dyComDel(el) { askConfirm('このコメントを取り消しますか？', () => { S.dyFb = (S.dyFb || []).filter(f => !(f.id === el.dataset.id && f.by === S.me)); save(); render(); }, '取り消す'); },
     dyPopClose() { document.querySelector('.dy-pop')?.remove(); if (typeof bdPop === 'function') bdPop(); },
-    dyNoticeOpen(el) { document.querySelector('.dy-pop')?.remove(); S.dySeen = Date.now(); save(); location.hash = '#/diary/' + el.dataset.k; render(); },
+    dyNoticeOpen(el) { document.querySelector('.dy-pop')?.remove(); (S.dySeenDay = S.dySeenDay || {})[el.dataset.k] = Date.now(); save(); location.hash = '#/diary/' + el.dataset.k; render(); },
   });
 }
 
