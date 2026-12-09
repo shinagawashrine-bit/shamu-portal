@@ -331,6 +331,14 @@ table.plan td.pd { font-weight: 700 } .plan-h { font-size: 15px; margin: 6px 0 -
 .bt.yk { gap: 8px; width: 1123px; height: 794px; padding: 22px 40px 18px }
 .bt.yk .bt-top { padding-bottom: 6px; border-bottom-width: 2px; align-items: baseline } .bt.yk .bt-t { font-size: 18px; letter-spacing: .05em } .bt.yk .bt-d.sm { font-size: 15px; color: #5f5357 } .bt.yk .bt-top > div:first-child { display: flex; align-items: baseline; gap: 14px }   /* チェックシートはA4横（2026-11-15 本人） */
 .bt-d.sm { font-size: 22px }
+/* お弁当の名簿（A4縦。1日ごとに 神職／巫女／御朱印＋台所。2026-12-09 本人：11/30の名簿を正月の画面から出す） */
+.mb-day { border: 1.5px solid #d9cfd1; border-radius: 10px; overflow: hidden }
+.mb-dh { display: flex; align-items: baseline; gap: 12px; padding: 7px 14px; background: #f4e9ea }
+.mb-dh b { font-size: 19px } .mb-dh .mb-k { font-size: 13px; color: #5f5357 } .mb-dh .mb-c { margin-left: auto; font-size: 14px; color: #5f5357 } .mb-dh .mb-c b { font-size: 18px; color: #2a2224 }
+.mb-r { display: grid; grid-template-columns: 112px 1fr 34px; gap: 10px; padding: 6px 14px; border-top: 1px solid #efe9ea; align-items: start }
+.mb-g { font-size: 13px; font-weight: 700; color: #5f5357; padding-top: 3px } .mb-n { display: flex; flex-wrap: wrap; gap: 4px 6px } .mb-x { text-align: right; font-size: 14px; color: #5f5357; padding-top: 3px }
+.mb-nm { border: 1px solid #cfc3c6; border-radius: 4px; padding: 1px 7px; font-size: 15px; white-space: nowrap } .mb-nm small { font-size: 11px; color: #8e8185; margin-left: 3px } .mb-nm.am { border-style: dashed }
+.mb-lg { display: flex; gap: 18px; font-size: 12px; color: #5f5357 }
 .yk-g { display: grid; gap: 6px }
 .yk-h { display: flex; align-items: baseline; gap: 12px; border-left: 5px solid #9c545b; padding-left: 10px }
 .yk-h > b { font-size: 20px } .yk-c { font-size: 13px; color: #8e8185 } .yk-p { font-size: 14px; color: #5f5357 }
@@ -2095,6 +2103,47 @@ function yoyakuPages() {
     <section class="yk-g"><table class="yk-tb" style="--rh:${pg.ROW - 9}px"><thead><tr><th class="ck">予約</th><th>日付</th><th>食事</th><th>業者</th><th>お弁当</th><th>電話番号</th><th class="r">個数</th><th>手配</th><th>備考</th></tr></thead><tbody>${pg.rows.map(r => `<tr><td class="ck"><span class="box"></span></td><td class="dd ${dayCls(r.d)}">${mLab(r.d)}</td><td>${mealName(r.d.k, r.m)}</td><td>${esc(r.o.vendor) || dash}</td><td>${esc(r.o.menu) || dash}</td><td>${esc(r.o.tel)}</td><td class="r"><b>${r.n || ''}</b></td><td>${HOW[r.o.how] || ''}</td><td class="note">${esc(r.o.note)}</td></tr>`).join('')}</tbody></table></section>
     <div class="bt-f"><span class="sp"></span><span>${wafuToday()} 作成</span></div></div>`; });
 }
+/* お弁当の名簿：1日ごとに、食べる人の名前を3つの区分で（2026-12-09 本人：11/30に作った名簿を、予約のチェックシートの左のボタンからPDFで）。
+   毎回いまのデータから作る。公休の人と、お昼も夕食もない人は出さない。三が日はお昼だけの人を点線、夕食だけの人に「夕食だけ」。12/31は名前がないので出さない */
+const MB_G = [['神職', { '神職': '', '臨時神職': '臨時' }], ['巫女', { '巫女': '', '授与所（男性）': '授与所' }], ['御朱印＋台所', { '御朱印': '', '台所': '台所', '本殿': '本殿' }]];
+function meiboDay(d) {
+  const k = d.k, hd = hasDinner(k), c = mealCount(k), ps = mealPeople(k).filter(p => lunchOn(k, p) || dinnerOn(k, p));
+  const chip = (n, t, am, dn) => `<span class="mb-nm${am ? ' am' : ''}">${esc(n)}${t ? `<small>${esc(t)}</small>` : ''}${am ? '<small>お昼だけ</small>' : ''}${dn ? '<small>夕食だけ</small>' : ''}</span>`;
+  const rows = MB_G.map(([g, sub]) => { const xs = ps.filter(p => p.grp in sub);
+    return { g, n: xs.filter(p => lunchOn(k, p)).length, h: xs.map(p => chip(p.name, sub[p.grp], hd && lunchOn(k, p) && !dinnerOn(k, p), !lunchOn(k, p))) }; });
+  const gs = guestsOf(k).filter(x => x.L || (hd && x.D));
+  if (gs.length) rows.push({ g: '追加', n: gs.filter(x => x.L).reduce((a, x) => a + gCnt(x), 0), h: gs.map(x => chip(x.name || '（名前なし）', gCnt(x) > 1 ? `${gCnt(x)}個` : '', hd && x.L && !x.D, !x.L)) });
+  const html = `<section class="mb-day"><div class="mb-dh"><b>${mLab(d)}</b><span class="mb-k">${(KINDS.find(x => x[0] === d.kind) || [])[1] || ''}</span><span class="mb-c">お昼 <b>${c.L}</b>個${hd ? `　夕食 <b>${c.D}</b>個` : '　夕食なし'}</span></div>
+    ${rows.map(r => `<div class="mb-r"><div class="mb-g">${r.g}</div><div class="mb-n">${r.h.join('') || '<span class="bt-none">なし</span>'}</div><div class="mb-x">${r.n}</div></div>`).join('')}</section>`;
+  return html;
+}
+function meiboPages() {
+  // 実際に並べて高さを測り、1枚に入るだけ入れる
+  const page = (pg, i, total) => `<div class="bt mb" style="gap:12px;padding:40px 48px 32px"><div class="bt-top"><div><div class="bt-t">お弁当の名簿</div><div class="bt-d sm">${wareki(Y)} 正月</div></div><div class="bt-s">品川神社${total > 1 ? `　${i + 1}/${total}` : ''}</div></div>
+    <div class="mb-lg"><span>右の数字はお昼の個数</span>${mDays().some(d => !isEveK(d.k) && hasDinner(d.k)) ? '<span>点線の枠＝お昼だけ（夕食なし）</span>' : ''}</div>
+    ${pg.join('')}<div class="bt-f"><span class="sp"></span><span>${wafuToday()} 作成</span></div></div>`;
+  const days = mDays().filter(d => !isEveK(d.k)).map(meiboDay), host = document.createElement('div');
+  host.style.cssText = 'position:absolute;left:-9999px;top:0'; document.body.appendChild(host);
+  host.innerHTML = page(days, 0, 1);
+  const pgEl = host.firstElementChild, ds = [...pgEl.querySelectorAll('.mb-day')], top0 = ds.length ? ds[0].offsetTop : 0;
+  pgEl.style.height = 'auto'; const foot = pgEl.querySelector('.bt-f'); foot.style.marginTop = '0';
+  const room = 1123 - 32 - foot.offsetHeight - 12 - top0, hs = ds.map(x => x.offsetHeight);
+  host.remove();
+  const out = []; let cur = [], used = 0;
+  days.forEach((h, i) => { const need = hs[i] + (cur.length ? 12 : 0); if (cur.length && used + need > room) { out.push(cur); cur = []; used = 0; } used += hs[i] + (cur.length ? 12 : 0); cur.push(h); });
+  if (cur.length) out.push(cur);
+  return out.map((pg, i) => page(pg, i, out.length));
+}
+function meiboDlg() {
+  const pages = meiboPages();
+  document.getElementById('dlg').innerHTML = `<div class="overlay"><div class="dlg btdlg"><h2>お弁当の名簿</h2>
+    <div class="ykprevs">${pages.map(h => `<div class="ss-prev bt-prev">${h}</div>`).join('')}</div>
+    <div class="row"><span class="note" id="mbmsg"></span><span class="sp"></span><button type="button" class="btn" id="cancel">閉じる</button><button type="button" class="btn pri" id="mbgo">PDFで保存</button></div></div></div>`;
+  const pvs = [...document.querySelectorAll('.ykprevs > .ss-prev')], fit = () => pvs.forEach(pv => { const k = pv.clientWidth / 794; pv.firstElementChild.style.transform = `scale(${k})`; pv.style.height = `${1123 * k}px`; });
+  fit(); window.addEventListener('resize', fit, { once: true });
+  document.getElementById('cancel').onclick = close;
+  document.getElementById('mbgo').onclick = e => savePdf(meiboPages().map(h => () => { const t = document.createElement('div'); t.innerHTML = h; return t.firstElementChild; }), `お弁当の名簿_${wareki(Y)}.pdf`, e.currentTarget, document.getElementById('mbmsg'), true);   // A4縦
+}
 function yoyakuDlg() {
   const pages = yoyakuPages();
   document.getElementById('dlg').innerHTML = `<div class="overlay"><div class="dlg btdlg"><h2>予約のチェックシート</h2>
@@ -2133,7 +2182,7 @@ function vMeal() {
   const gtog = (i, m, on) => `<button class="tog ${on ? 'on' : ''}" data-gm="${i},${m}" aria-pressed="${!!on}">${on ? 'あり' : 'なし'}</button>`;
   const gRows = guestsOf(k).map((g, i) => `<tr><td><span class="row" style="gap:6px;flex-wrap:nowrap"><input class="in" data-gname="${i}" value="${esc(g.name || '')}" placeholder="名前（来客・予備など）" style="width:200px"><input class="in" type="number" min="1" inputmode="numeric" data-gnum="${i}" value="${gCnt(g)}" aria-label="個数" style="width:60px;text-align:right"><span>個</span><button class="btn" data-gdel="${i}" aria-label="この行を消す">消す</button></span></td><td>${gtog(i, 'L', g.L)}</td>${hd ? `<td>${gtog(i, 'D', g.D)}</td>` : ''}</tr>`).join('');
   return `<div class="card" style="display:grid;gap:14px">
-    <div class="row"><h2>食事の準備</h2><span class="sp"></span><button class="btn pri" id="yoyaku-pdf">予約のチェックシート</button></div>
+    <div class="row"><h2>食事の準備</h2><span class="sp"></span><button class="btn pri" id="meibo-pdf">お弁当の名簿</button><button class="btn pri" id="yoyaku-pdf">予約のチェックシート</button></div>
     <div class="mstats">${stat('お昼の合計', `${totL}個`)}${stat('夕食の合計', `${totD}個`)}${stat('配達', `${cnt('yoyaku')}件`, 'ok')}${stat('当日', `${cnt('kaini')}件`, 'kaini')}${stat('夕食なし', `${noB}件`, 'nb')}${stat('手配 未定', `${cnt('')}件`, cnt('') ? 'mi' : '')}${stat('お店 未記入', `${noShop}件`, noShop ? 'mi' : '')}</div>
     ${planTable('L')}${KD.some(x => hasDinner(x.k)) ? planTable('D') : ''}
     <p class="kind" style="margin:0">業者を入れると、ほかの日に同じ業者の電話番号・場所があれば自動で入ります。</p>
@@ -2172,6 +2221,7 @@ document.addEventListener('click', e => {
   if (e.target.closest('#temp-add')) { const v = document.getElementById('temp-new').value.trim(); if (v) { S.temps['x' + Date.now()] = { name: v, days: {} }; save(); render(); } return; }
   const oh = e.target.closest('[data-oh]'); if (oh) { const [m, v] = oh.dataset.oh.split(','), o = ordW(mealK, m); o.how = o.how === v ? '' : v; save(); render(); return; }
   if (e.target.closest('#bento-pdf')) { bentoDlg(); return; }
+  if (e.target.closest('#meibo-pdf')) { meiboDlg(); return; }
   if (e.target.closest('#yoyaku-pdf')) { yoyakuDlg(); return; }
   const tr = e.target.closest('[data-trm]'); if (tr) { S.tomari = (S.tomari || []).filter(n => n !== tr.dataset.trm); save(); render(); return; }
   if (e.target.closest('#tomari-add')) { const v = document.getElementById('tomari-new').value.trim(); if (v && !(S.tomari || []).includes(v)) { S.tomari = [...(S.tomari || []), v]; save(); render(); } return; }
