@@ -460,6 +460,21 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px}
 .bunka{font-size:9.5px;font-weight:700;color:var(--gold);line-height:1.25}
 .cell .hol-name{white-space:normal;overflow:visible}
 .cell .top .rokuyo{flex:none;margin-left:auto}
+/* 六曜はいつも1段目の右。入りきらないときは、暦の丸と公休の名前の方を2段目に下げる（2026-12-13 本人） */
+@media (min-width:761px){
+  .cell .top{container-type:inline-size}
+  @container (max-width:135px){
+    .cell .top .rokuyo{order:1}
+    .cell .top .offs:not(:empty){order:2;flex:1 0 50%}
+    .cell .top .offs:not(:empty) + .dots.two{order:3}
+  }
+  @container (max-width:107px){.cell .top .offs:empty + .dots.two{order:3;flex:0 0 100%;justify-content:flex-end}}
+  @container (max-width:73px){.cell .top .wx-mini{display:none}}
+  @container (max-width:89px){.cell .top .dots.in-top{order:3}.cell .top .offs:empty + .dots.in-top{flex:0 0 100%;justify-content:flex-end}}
+}
+@media (min-width:761px) and (max-width:1240px){   /* 天気の絵が出ない幅 */
+  @container (min-width:72px){.cell .top .dots.in-top:not(.two),.cell .top .offs:empty + .dots.in-top:not(.two){order:0;flex:none}}
+}
 .row2{display:flex;align-items:center;gap:4px;margin-top:-1px}
 .offs{display:flex;flex-wrap:wrap;gap:2px;flex:1 1 0}
 .off-b{height:17px;padding:0 4px;border-radius:5px;background:var(--blue);color:#fff;font-size:10px;font-weight:700;display:inline-grid;place-items:center;line-height:1;white-space:nowrap;letter-spacing:0}
@@ -1698,7 +1713,7 @@ function monthView() {
     const cls = ['cell', d.getMonth() !== first.getMonth() ? 'out' : '', d.getDay() === 0 ? 'sun' : '', d.getDay() === 6 ? 'sat' : '', hol ? 'hol' : '', k === TK ? 'today' : '', k === selDay ? 'sel' : '', s ? 'bg-' + MODES[s.mode].cls : ''].join(' ');
     const names = hol || (L.bunka && ky.bunka.length);   // 祝日・季節の行事の名前があるときだけ2段目を使う。暦の丸だけなら日付の行に入れる（予定が下にずれないように）
     cells += `<div class="${cls}" data-act="pick" data-k="${k}">
-      <div class="top"><span class="d-num">${d.getDate()}</span>${w && w.real ? `<span class="wx-mini" title="${WX_LABEL[w.kind]}">${WX_ICON[w.kind]}</span>` : ''}${L.leave ? offBadges(k) : '<span class="offs"></span>'}${dots ? `<span class="dots in-top${names ? ' m-only' : ''}">${dots}</span>` : ''}${L.koyomi ? `<span class="rokuyo${ky.roku === '大安' ? ' taian' : ''}">${ky.roku}</span>` : ''}</div>
+      <div class="top"><span class="d-num">${d.getDate()}</span>${w && w.real ? `<span class="wx-mini" title="${WX_LABEL[w.kind]}">${WX_ICON[w.kind]}</span>` : ''}${L.leave ? offBadges(k) : '<span class="offs"></span>'}${dots ? `<span class="dots in-top${names ? ' m-only' : ''}${+!!ky.inu + +!!ky.ichi + +!!ky.ten > 1 ? ' two' : ''}">${dots}</span>` : ''}${L.koyomi ? `<span class="rokuyo${ky.roku === '大安' ? ' taian' : ''}">${ky.roku}</span>` : ''}</div>
       ${names ? `<div class="row2"><span class="day-names">${hol ? `<span class="hol-name">${hol}</span>` : ''}${L.bunka ? ky.bunka.map(b => `<span class="bunka">${b}</span>`).join('') : ''}</span>${dots ? `<span class="dots">${dots}</span>` : ''}</div>` : ''}
       ${s ? `<span class="season ${MODES[s.mode].cls}">${s.mode === 'off' ? '休（全員）' : s.label.replace('（平日）', '') + '・' + MODES[s.mode].label}</span>` : ''}
       <div class="lines">${cellLines(k)}</div>
@@ -1712,11 +1727,11 @@ function weekStart() { const d = parse(selDay); return addDays(d, -d.getDay()); 
 const kgWho = r => String(r.name || '名前まだ').replace(/\s*様.*$/, '') + '様（' + (r.sub || (r.type === '七五三' ? '七五三' : '内容なし')) + '）';
 function kgGroups(k) {
   const by = {}; resOn(k).filter(kgInd).forEach(r => (by[r.start] = by[r.start] || []).push(r));
-  return Object.entries(by).map(([t, rs]) => ({ kind: 'kigan', grp: true, id: 'grp|' + k + '|' + t, start: t, dur: Math.max(...rs.map(r => r.dur || 30)), title: `個人祈願 ${rs.length}件`, short: `祈願${rs.length}`, sub: rs.map(kgWho).join(' ') }));
+  return Object.entries(by).map(([t, rs]) => ({ kind: 'kigan', grp: true, id: 'grp|' + k + '|' + t, start: t, dur: Math.max(...rs.map(r => r.dur || 30)), title: `祈願 ${rs.length}件`, short: `祈願${rs.length}`, sub: rs.map(kgWho).join(' ') }));
 }
 function kgGroupModal(k, t) {
   const rs = kgOn(k, t), L = kgLeft(k, t);
-  modal(`<div class="modal-h"><h3>${mdw(parse(k))}　${t0(t)}　個人祈願 ${rs.length}件</h3><span class="sp"></span><button class="icon-btn" data-act="closeModal">${ICON.x}</button></div>
+  modal(`<div class="modal-h"><h3>${mdw(parse(k))}　${t0(t)}　祈願 ${rs.length}件</h3><span class="sp"></span><button class="icon-btn" data-act="closeModal">${ICON.x}</button></div>
   <div class="modal-b"><ul class="kg-glist">${rs.map(r => { const u = r.manual ? kgUke(r) : ''; return `<li class="kg-grow${u ? ' uke' : ''}"><div class="kg-gi"><b>${esc(String(r.name || '名前まだ').replace(/\s*様.*$/, ''))} 様</b><span>${esc(r.sub || (r.manual ? '内容なし' : r.type))}</span>${r.people ? `<span class="small muted">${r.people}名</span>` : ''}${u ? `<em>✓ 受付 ${u}</em>` : ''}</div>${r.manual ? `<div class="kg-gb"><button class="btn kg-btn" data-act="evDetail" data-kind="kigan" data-id="${r.id}">${r.date < TK ? '詳細' : '編集'}</button>${r.date === TK ? `<button class="btn kg-btn${u ? '' : ' pri'}" data-act="kgUke" data-grp="1" data-id="${r.id}">${u ? '取消' : '受付'}</button>` : ''}</div>` : ''}</li>`; }).join('')}</ul>
     <div class="small muted" style="margin-top:10px">1つの時間に${kgCap(k)}組まで（残${L}組）</div></div>
   <div class="modal-f">${k >= TK && canKigan() && L && !kgClosed(k) ? `<button class="btn kg-btn" data-act="kgAdd" data-k="${k}" data-t="${t}">＋ この時間に入れる</button>` : ''}<span class="sp"></span><button class="btn kg-btn" data-act="closeModal">閉じる</button></div>`);
@@ -2264,7 +2279,7 @@ function kgListModal(k) {
   const rs = resOn(k).slice().sort((a, b) => tmin(a.start) - tmin(b.start)), n = rs.filter(kgInd).length;
   const rows = rs.map(r => `<tr><td style="white-space:nowrap">${t0(r.start)}</td><td><b>${esc(kgName(r))}</b></td><td>${esc(kgLabel(r))}</td><td>${r.people ? r.people + '名' : ''}${r.memo ? ' ' + esc(r.memo) : ''}</td></tr>`).join('');
   modal(`<div class="modal-h"><h3>この日の一覧</h3><span class="sp"></span><button class="icon-btn" data-act="closeModal">${ICON.x}</button></div>
-  <div class="modal-b"><h3 style="margin:0 0 4px">${ymdw(parse(k))}　祈願・外祭・結婚式</h3><div class="small muted" style="margin-bottom:10px">個人祈願 ${n}件${rs.length - n ? '・ほか ' + (rs.length - n) + '件' : ''}${kgStopText(k) ? '　／　祈願停止 ' + kgStopText(k) + (kgStopMemo(k) ? '（' + esc(kgStopMemo(k)) + '）' : '') : ''}</div>
+  <div class="modal-b"><h3 style="margin:0 0 4px">${ymdw(parse(k))}　祈願・外祭・結婚式</h3><div class="small muted" style="margin-bottom:10px">祈願 ${n}件${rs.length - n ? '・ほか ' + (rs.length - n) + '件' : ''}${kgStopText(k) ? '　／　祈願停止 ' + kgStopText(k) + (kgStopMemo(k) ? '（' + esc(kgStopMemo(k)) + '）' : '') : ''}</div>
     ${rs.length ? `<table class="kg-table"><thead><tr><th>時間</th><th>名前</th><th>内容</th><th>メモ</th></tr></thead><tbody>${rows}</tbody></table>` : '<div class="small muted">この日の予約はありません。</div>'}</div>
   <div class="modal-f">${rs.length ? '<button class="btn kg-btn" data-act="print">印刷する</button>' : ''}<span class="sp"></span><button class="btn kg-btn" data-act="kgCapBack" data-k="${k}">戻る</button></div>`, 'wide');
 }
@@ -4191,7 +4206,7 @@ async function afterLogin(r) {
 }
 
 /* ── 新しい版が出たら自動で読み直す（ホーム画面に追加した神社くんも、開き直したときに新しくなる） ── */
-const BUILD = '20261213115425';
+const BUILD = '20261213123717';
 const REJI_PAGE = false;   // レジ専用の入口（reji.html）のとき true。build.py が書き換える
 const pageStamp = Date.parse(document.lastModified) || Date.now();   // 開いている画面ファイルの日付
 async function checkUpdate() {
@@ -5919,7 +5934,7 @@ if (PROD) {
    - 見られるのは宮司・職員・臨時職員（2026-11-12 本人）。助勤のログインには出さない
    ========================================================= */
 const SG_PAGE = PROD ? 'shogatsu.html' : 'shogatsu-demo.html';
-const SG_VER = '3a60ed05de';   // 正月の画面の版（build.py が中身から作る）。URLに付けて、古い画面がブラウザに残らないようにする（2026-11-15）
+const SG_VER = '26d89fde47';   // 正月の画面の版（build.py が中身から作る）。URLに付けて、古い画面がブラウザに残らないようにする（2026-11-15）
 const sgFrame = () => document.getElementById('sgFrame');
 const SG_BOOK = { tok: undefined, d: null, p: null, cbs: [] };   // 正月の団体予約の読み込み（ログインごと）
 window.SG_HOST = {
