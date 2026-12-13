@@ -1025,13 +1025,13 @@ const KOYOMI = (() => {
     return jde;
   }
 
-  // 2023〜2029年の節気・朔を前計算
+  // 2023〜2045年の節気・朔を前計算（2029年まで→2045年まで。節分祭などが途中で消えないように。2026-12-13）
   const terms = [];   // {day(JDN), lon}
-  for (let y = 2023; y <= 2029; y++) for (let i = 0; i < 24; i++) { const lon = i * 15; terms.push({ day: jstDay(termJDE(y, lon)), lon }); }
+  for (let y = 2023; y <= 2045; y++) for (let i = 0; i < 24; i++) { const lon = i * 15; terms.push({ day: jstDay(termJDE(y, lon)), lon }); }
   terms.sort((a, b) => a.day - b.day);
   const moons = [];
   const k0 = Math.floor((2023 - 2000) * 12.3685) - 2;
-  for (let k = k0; k < k0 + 90; k++) moons.push(jstDay(newMoon(k)));
+  for (let k = k0; k < k0 + 292; k++) moons.push(jstDay(newMoon(k)));
 
   // 旧暦の月番号（閏月は前月と同じ番号）
   const months = [];
@@ -1065,7 +1065,7 @@ const KOYOMI = (() => {
     if (risshu && j >= risshu - 18 && j < risshu && br === 1) out.push('土用の丑の日');
     if (lunar && !lunar.leap && lunar.m === 8 && lunar.d === 15) out.push('十五夜');
     if (lunar && !lunar.leap && lunar.m === 9 && lunar.d === 13) out.push('十三夜');
-    if (d.getMonth() === 1 && br === 6 && d.getDate() <= 12) out.push('初午');   // 2月最初の午の日
+    if (d.getMonth() === 1 && br === 6) out.push(['初午', '二の午', '三の午'][Math.floor((d.getDate() - 1) / 12)]);   // 2月の午の日（三の午はない年もある。2026-12-13 本人）
     const f = FIXED[`${d.getMonth() + 1}-${d.getDate()}`]; if (f) out.push(f);
     return out;
   }
@@ -1473,8 +1473,12 @@ function seasonOf(k) {
 const resOn = k => S.res.filter(r => r.date === k).sort((a, b) => tmin(a.start) - tmin(b.start));
 /* 毎年○月○日にいちばん近い○曜日（例：4/20に近い日曜日）。nth に数を入れると、その日から何日ずらすか（例大祭：6/7に近い日曜日の2日前・1日前・当日） */
 function nearDay(y, r) { const t = new Date(y, r.month - 1, r.day); let diff = (r.wd - t.getDay() + 7) % 7; if (diff > 3) diff -= 7; return key(addDays(t, diff + (r.nth || 0))); }
-function ritualWhen(r) { return r.repeat === 'monthly' ? `毎月${r.day}日${(r.skip || []).length ? `（${r.skip.join('・')}月はなし）` : ''}` : r.repeat === 'nth' ? `毎年${r.month}月の第${r.nth}${WD[r.wd]}曜日` : r.repeat === 'near' ? `毎年${r.month}月${r.day}日に近い${WD[r.wd]}曜日${r.nth ? `の${Math.abs(r.nth)}日${r.nth < 0 ? '前' : '後'}` : ''}` : r.repeat === 'yearly' ? `毎年${r.month}月${r.day}日` : mdw(parse(r.date)); }
-function ritualsOn(k) { const d = parse(k); return S.rituals.filter(r => r.repeat === 'monthly' ? d.getDate() === r.day && !(r.skip || []).includes(d.getMonth() + 1) : r.repeat === 'yearly' ? (d.getMonth() + 1 === r.month && d.getDate() === r.day) : r.repeat === 'nth' ? (d.getMonth() + 1 === r.month && d.getDay() === r.wd && Math.ceil(d.getDate() / 7) === r.nth) : r.repeat === 'near' ? nearDay(d.getFullYear(), r) === k : r.date === k).sort((a, b) => tmin(a.start) - tmin(b.start)); }
+/* 暦で決まる祭典（2026-12-13 本人）：日にちが年で変わる。m・d は一覧の並び順に使うだけ */
+const KOYOMI_REP = { setsubun: { l: '節分の日', m: 2, d: 3 }, hatsuuma: { l: '初午の日', m: 2, d: 6 }, shunbun: { l: '春分の日', m: 3, d: 20 }, shubun: { l: '秋分の日', m: 9, d: 23 } };
+const koyomiHit = (rep, k) => rep === 'setsubun' ? KOYOMI.get(parse(k)).bunka.includes('節分') : rep === 'hatsuuma' ? KOYOMI.get(parse(k)).bunka.includes('初午') : HOLIDAYS[k] === KOYOMI_REP[rep].l;
+const isLastWd = d => addDays(d, 7).getMonth() !== d.getMonth();   // その月の最後の○曜日（nth が -1）
+function ritualWhen(r) { return KOYOMI_REP[r.repeat] ? `毎年 ${KOYOMI_REP[r.repeat].l}` : r.repeat === 'monthly' ? `毎月${r.day}日${(r.skip || []).length ? `（${r.skip.join('・')}月はなし）` : ''}` : r.repeat === 'nth' ? `毎年${r.month}月の${r.nth === -1 ? '最終' : '第' + r.nth}${WD[r.wd]}曜日` : r.repeat === 'near' ? `毎年${r.month}月${r.day}日に近い${WD[r.wd]}曜日${r.nth ? `の${Math.abs(r.nth)}日${r.nth < 0 ? '前' : '後'}` : ''}` : r.repeat === 'yearly' ? `毎年${r.month}月${r.day}日` : mdw(parse(r.date)); }
+function ritualsOn(k) { const d = parse(k); return S.rituals.filter(r => KOYOMI_REP[r.repeat] ? koyomiHit(r.repeat, k) : r.repeat === 'monthly' ? d.getDate() === r.day && !(r.skip || []).includes(d.getMonth() + 1) : r.repeat === 'yearly' ? (d.getMonth() + 1 === r.month && d.getDate() === r.day) : r.repeat === 'nth' ? (d.getMonth() + 1 === r.month && d.getDay() === r.wd && (r.nth === -1 ? isLastWd(d) : Math.ceil(d.getDate() / 7) === r.nth)) : r.repeat === 'near' ? nearDay(d.getFullYear(), r) === k : r.date === k).sort((a, b) => tmin(a.start) - tmin(b.start)); }
 const outingsOn = k => S.outings.filter(o => o.date === k).sort((a, b) => tmin(a.start) - tmin(b.start));
 const isEventDay = k => !!seasonType(k) || ritualsOn(k).length > 0;
 function leaveCapOn(k) { const c = S.rules.leaveCap; return isEventDay(k) ? c.event : isWeekend(parse(k)) ? c.weekend : c.weekday; }
@@ -2920,11 +2924,11 @@ function vSeasons() {
       <div class="card-h"><h3>祭典を追加</h3></div>
       <div class="field"><label>名前</label><input class="input" id="rtName" placeholder="例：○○祭"></div>
       <div class="field"><label>区分</label>${rankSelect('rtRank')}</div>
-      <div class="field"><label>繰り返し</label><select class="input" id="rtRepeat" data-chg="rtRepeat"><option value="monthly">毎月（日付）</option><option value="yearly">毎年（日付）</option><option value="nth">毎年（第○曜日）</option><option value="near">毎年（○月○日に近い○曜日）</option></select></div>
+      <div class="field"><label>繰り返し</label><select class="input" id="rtRepeat" data-chg="rtRepeat"><option value="monthly">毎月（日付）</option><option value="yearly">毎年（日付）</option><option value="nth">毎年（第○曜日）</option><option value="near">毎年（○月○日に近い○曜日）</option>${Object.entries(KOYOMI_REP).map(([v, x]) => `<option value="${v}">毎年（${x.l}）</option>`).join('')}</select></div>
       <div class="row" style="gap:8px;margin-bottom:12px">
         <select class="input rt-y" id="rtMonth" style="width:auto" hidden>${opt(12, i => `<option value="${i + 1}">${i + 1}月</option>`)}</select>
         <select class="input rt-d" id="rtDay" style="width:auto">${opt(31, i => `<option value="${i + 1}">${i + 1}日</option>`)}</select>
-        <select class="input rt-n" id="rtNth" style="width:auto" hidden>${opt(5, i => `<option value="${i + 1}">第${i + 1}</option>`)}</select>
+        <select class="input rt-n" id="rtNth" style="width:auto" hidden>${opt(5, i => `<option value="${i + 1}">第${i + 1}</option>`)}<option value="-1">最終</option></select>
         <select class="input rt-s" id="rtShift" style="width:auto" hidden>${[-3, -2, -1, 0, 1, 2, 3].map(n => `<option value="${n}" ${n === 0 ? 'selected' : ''}>${n === 0 ? 'その日' : n < 0 ? `その${-n}日前` : `その${n}日後`}</option>`).join('')}</select>
         <select class="input rt-w" id="rtWd" style="width:auto" hidden>${WD.map((w, i) => `<option value="${i}">${w}曜日</option>`).join('')}</select>
       </div>
@@ -3375,8 +3379,8 @@ const ACT = {
     const name = val('rtName'), start = val('rtStart').trim().padStart(5, '0'), allDay = document.getElementById('rtAllDay').checked;
     if (!name) return toast('名前を入れてください');
     if (!allDay && !/^\d{1,2}:\d{2}$/.test(start)) return toast('時間は 10:00 の形で入れてください');
-    const repeat = val('rtRepeat');
-    S.rituals.push({ id: 'rt' + Date.now(), name, rank: val('rtRank') || '', repeat, month: repeat !== 'monthly' ? +val('rtMonth') : undefined, day: +val('rtDay'), nth: repeat === 'near' ? +val('rtShift') : +val('rtNth'), wd: +val('rtWd'), start: allDay ? '00:00' : start, dur: allDay ? 0 : +val('rtDur'), allDay });
+    const repeat = val('rtRepeat'), kr = KOYOMI_REP[repeat];
+    S.rituals.push({ id: 'rt' + Date.now(), name, rank: val('rtRank') || '', repeat, month: kr ? kr.m : repeat !== 'monthly' ? +val('rtMonth') : undefined, day: kr ? kr.d : +val('rtDay'), nth: repeat === 'near' ? +val('rtShift') : +val('rtNth'), wd: +val('rtWd'), start: allDay ? '00:00' : start, dur: allDay ? 0 : +val('rtDur'), allDay });
     save(); render(); toast(`${name}を登録しました`);
   },
   /* 登録済みの祭典の名前・時刻を直す（2026-11-12 本人。日付・繰り返しを変えるときは削除して追加し直す） */
@@ -3701,7 +3705,7 @@ const CHG = {
     { const box = document.getElementById('manFiles'); if (box) box.innerHTML = manFilesHtml(); }
     if (tmp) toast('この端末ではブラウザに保存できないため、ページを閉じると消えます（デモの制限）');
   },
-  rtRepeat(el) { const v = el.value; document.getElementById('rtMonth').hidden = v === 'monthly'; document.getElementById('rtDay').hidden = v === 'nth'; document.querySelectorAll('.rt-n').forEach(x => x.hidden = v !== 'nth'); document.getElementById('rtWd').hidden = v !== 'nth' && v !== 'near'; document.getElementById('rtShift').hidden = v !== 'near'; },   // 近い曜日から何日ずらすか（例：例大祭の金曜＝6/7に近い日曜の2日前。2026-11-12 本人）
+  rtRepeat(el) { const v = el.value, kr = !!KOYOMI_REP[v]; document.getElementById('rtMonth').hidden = kr || v === 'monthly'; document.getElementById('rtDay').hidden = kr || v === 'nth'; document.querySelectorAll('.rt-n').forEach(x => x.hidden = v !== 'nth'); document.getElementById('rtWd').hidden = v !== 'nth' && v !== 'near'; document.getElementById('rtShift').hidden = v !== 'near'; },   // 近い曜日から何日ずらすか（例：例大祭の金曜＝6/7に近い日曜の2日前。2026-11-12 本人）
   reAllDay(el) { document.querySelector('.re-time').style.display = el.checked ? 'none' : ''; },
   rtAllDay(el) { document.querySelector('.rt-time').style.display = el.checked ? 'none' : ''; },
   leaveCap(el) { S.rules.leaveCap[el.dataset.f] = Math.max(0, parseInt(el.value, 10) || 0); save(); },
@@ -4042,7 +4046,7 @@ async function afterLogin(r) {
 }
 
 /* ── 新しい版が出たら自動で読み直す（ホーム画面に追加した神社くんも、開き直したときに新しくなる） ── */
-const BUILD = '20261209140803';
+const BUILD = '20261213090747';
 const REJI_PAGE = true;   // レジ専用の入口（reji.html）のとき true。build.py が書き換える
 const pageStamp = Date.parse(document.lastModified) || Date.now();   // 開いている画面ファイルの日付
 async function checkUpdate() {
