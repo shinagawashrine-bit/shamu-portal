@@ -214,6 +214,9 @@ a{color:var(--brand)}
 .wareki-heading.hol{color:var(--red)}.wareki-heading.sat{color:var(--sat)}
 .diary-h .tag{margin-left:4px}
 .dy-evs{display:grid;gap:6px}
+.dy-sum{display:flex;gap:6px 16px;align-items:baseline;padding:11px 14px;border-radius:10px;border-left:4px solid var(--brand);background:var(--brand-soft);font-size:15px}.dy-sum[data-act]{cursor:pointer}
+.dy-sum-h{display:flex;gap:10px;white-space:nowrap;min-width:6.4em}.dy-sum-h .num{margin-left:auto}.dy-sum-b{display:flex;flex-wrap:wrap;gap:4px 18px;min-width:0}.dy-sum-b [data-act]{cursor:pointer}
+.dy-sum.sai{border-color:var(--shu);background:var(--shu-soft)}.dy-sum.visit{border-color:var(--violet);background:var(--violet-soft)}.dy-sum.out{border-color:var(--pink);background:var(--pink-soft)}
 .ev-row{display:flex;gap:10px;align-items:baseline;padding:7px 10px;border-radius:8px;border-left:4px solid var(--line);background:var(--fill);cursor:pointer;font-size:13.5px}
 .ev-row .t{font-variant-numeric:tabular-nums;color:var(--text-2);white-space:nowrap;min-width:3em}
 .ev-row.sai{border-color:var(--shu);background:var(--shu-soft)}.ev-row.visit{border-color:var(--violet);background:var(--violet-soft)}
@@ -4188,7 +4191,7 @@ async function afterLogin(r) {
 }
 
 /* ── 新しい版が出たら自動で読み直す（ホーム画面に追加した神社くんも、開き直したときに新しくなる） ── */
-const BUILD = '20261213114733';
+const BUILD = '20261213115425';
 const REJI_PAGE = true;   // レジ専用の入口（reji.html）のとき true。build.py が書き換える
 const pageStamp = Date.parse(document.lastModified) || Date.now();   // 開いている画面ファイルの日付
 async function checkUpdate() {
@@ -5078,11 +5081,20 @@ function pastCardProd(k, label) {
     <div class="row small muted" style="gap:12px;margin-bottom:6px"><span>祈願 <b class="num" style="color:var(--text)">${kiganReady() ? kiganOn(k) : '—'}</b>件</span></div>
     ${es.map(e => `<div style="margin-top:6px"><b>${esc(staffById(e.by)?.name || '')}</b>${dyView(e.text)}</div>`).join('')}</div>`;
 }
-/* その日の予定（祭典・祈願・外祭・来訪・外出）。2026-11-25 本人：今日の出来事の上に出す */
+/* その日の予定は件数でまとめる（2026-12-13 本人）。2つ以上の祈願を一緒に受けた組は、それぞれに1件ずつ足す。祈願の件数は組の数なので、内訳の合計の方が多くなる日がある */
 function diaryEvents(k) {
-  const allDay = ritualsOn(k).filter(r => r.allDay), evs = eventsOn(k);
-  if (!allDay.length && !evs.length) return '';
-  return `<h4 class="dy-h">予定</h4><div class="dy-evs">${allDay.map(r => `<div class="ev-row sai" data-act="evDetail" data-kind="sai" data-id="${esc(r.id)}"><span class="t">終日</span><span><b>${esc(r.name)}</b></span></div>`).join('')}${evs.map(e => `<div class="ev-row ${e.kind}" data-act="evDetail" data-kind="${e.kind}" data-id="${esc(e.id)}"><span class="t">${t0(e.start)}</span><span><b>${esc(e.title)}</b>${e.sub ? `<span class="small muted">　${esc(e.sub)}</span>` : ''}</span></div>`).join('')}</div>`;
+  const evs = eventsOn(k), rits = ritualsOn(k), ws = [...KG_TYPES.kigan.main, ...KG_TYPES.kigan.more];
+  const at = w => { const i = ws.indexOf(w); return i < 0 ? 99 : i; };
+  const by = {}, kg = resOn(k).filter(r => r.type !== '外祭' && r.type !== '結婚式');
+  kg.forEach(r => { new Set(kgSplit(kgLabel(r))).forEach(w => { by[w] = (by[w] || 0) + 1; }); });
+  const box = (kind, label, n, body, open) => n ? `<div class="dy-sum ${kind}"${open || ''}><div class="dy-sum-h"><b>${label}</b><b class="num">${n}件</b></div><div class="dy-sum-b">${body}</div></div>` : '';
+  const item = (kind, id, text) => `<span data-act="evDetail" data-kind="${kind}" data-id="${esc(id)}">${esc(text)}</span>`;
+  const of = kind => evs.filter(e => e.kind === kind), list = (kind, label, f) => box(kind, label, of(kind).length, of(kind).map(e => item(kind, e.id, f(e))).join(''));
+  const html = box('sai', '祭典', rits.length, rits.map(r => item('sai', r.id, r.name)).join(''))
+    + box('kigan', '祈願', kg.length, Object.keys(by).sort((a, b) => at(a) - at(b)).map(w => `<span>${esc(w)} <b class="num">${by[w]}件</b></span>`).join(''), kgShown(k) ? ` data-act="kgOpen" data-k="${k}"` : '')
+    + list('gaisai', '外祭', e => `${e.short}　${e.sub}`) + list('wedding', '結婚式', e => e.sub)
+    + list('visit', '来訪', e => e.title) + list('out', '外出', e => `${e.names}→${e.place}`);
+  return html ? `<h4 class="dy-h">予定</h4><div class="dy-evs">${html}</div>` : '';
 }
 /* 日報へのスタンプ・コメント（2026-12-08 本人）。付けられるのは（12-09 今井→臨時職員を追加）：勝史→鈴木・今井・臨時職員、鈴木→今井・臨時職員（受け口でも同じ決まりで確かめる） */
 /* 日報を見られる範囲（受け口の DIARY_SEE と同じ。まだ書いていない人を出すためだけに使う） */
