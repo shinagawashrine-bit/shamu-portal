@@ -567,6 +567,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px}
 .kg-tb.mv .kg-p{pointer-events:none}.kg-tb.mv .kg-p:not(.moving){opacity:.5}
 .kg-p.uke{background:var(--green-soft)}.kg-p.uke i{font-style:normal;font-weight:800;color:var(--green);margin-right:3px}
 .kg-p.moving i{color:inherit}
+.ev-note{min-height:64px}.ev-memo{margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--bg)}.ev-memo b{font-size:13px;color:var(--ink2,inherit)}.ev-memo p{margin:0;white-space:pre-wrap;line-height:1.6;overflow-wrap:anywhere}
 .kg-head h3,.kg-cnt span{white-space:nowrap}.kg-cnt{text-align:right}.kg-cnt span{display:inline-block;margin-left:6px}
 .kg-who{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:16px}.kg-who b{font-size:22px}
 .kg-acts{display:grid;gap:10px}.kg-acts .btn{min-height:58px;font-size:18px;font-weight:700;justify-content:center}.kg-acts .kg-cancel{color:var(--red)}
@@ -1723,7 +1724,7 @@ function eventsOn(k) {
       ? { kind: 'gaisai', id: r.id, start: r.start, dur: r.dur, title: `外祭（${r.sub}）出発 ${r.depart}`, short: '外祭', sub: `${r.name}・${r.place}` }
       : { kind: 'kigan', ind: kgInd(r), id: r.id, start: r.start, dur: r.dur, title: `${r.type}${r.sub ? '（' + r.sub + '）' : ''}`, short: r.sub || r.type, sub: `${r.name}${r.people ? '・' + r.people + '名' : ''}` }),
     ...visitsOn(k).map(v => ({ kind: 'visit', who: [v.host], id: v.id, start: v.start, dur: v.dur, title: `${v.who}`, short: v.who, sub: v.purpose + (v.host ? `（対応 ${hostName(v.host)}）` : '') })),
-    ...outingsOn(k).map(o => { const t = outTimes(o); return { kind: 'out', who: outStaff(o), place: o.place, names: outNames(o), purpose: o.purpose || '', id: o.id, start: tstr(t.depart), dur: t.shownEnd - t.depart, travel: t, title: `外出：${outNames(o)}→${o.place}`, short: `${tstr(t.depart)}発 ${outNames(o)}`, sub: t.travel ? `出発 ${tstr(t.depart)} → ${o.start}〜${tstr(t.end)} ${o.place}${o.purpose ? '・' + o.purpose : ''}` : (o.purpose || '') }; })
+    ...outingsOn(k).map(o => { const t = outTimes(o); return { kind: 'out', who: outStaff(o), place: o.place, names: outNames(o), purpose: o.purpose || '', id: o.id, start: tstr(t.depart), dur: t.shownEnd - t.depart, travel: t, title: `外出：${outNames(o)}→${o.place}`, short: `${tstr(t.depart)}発 ${outNames(o)}`, sub: t.travel ? `出発 ${tstr(t.depart)} → ${t0(o.start)}〜${tstr(t.end)} ${o.place}${o.purpose ? '・' + o.purpose : ''}` : (o.purpose || '') }; })
   ].sort((a, b) => tmin(a.start) - tmin(b.start));
 }
 /* 表示する予定（「自分の予定だけ」のときは、自分が対応する来訪者・自分が行く外出だけ） */
@@ -1771,7 +1772,7 @@ function weekView() {
     layoutCols(eventsShown(k)).forEach(x => { const e = x.e;
       const top = (tmin(e.start) - H0) * PX, h = e.dur * PX - 2;
       const one = h <= 30 && !(e.travel && e.travel.travel);
-      evs += `<div class="ev ${e.kind}${e.travel && e.travel.travel ? ' has-travel' : ''}${one ? ' one' : ''}" style="top:${top}px;height:${h}px${one ? `;line-height:${h - 2}px` : ''}${travelBg(e)}${colStyle(x, 3)}" data-act="evDetail" data-kind="${e.kind}" data-id="${e.id}" title="${esc(e.start + ' ' + e.title)}"><span class="ev-ic">${EV_CHAR[e.kind] || esc((e.short || e.title).slice(0, 1))}</span><span class="ev-tx">${e.travel && e.travel.travel ? outInner(e, PX) : `<b>${e.start} ${esc(e.short || e.title)}</b>${h > 30 ? esc(e.sub) : ''}`}</span></div>`;
+      evs += `<div class="ev ${e.kind}${e.travel && e.travel.travel ? ' has-travel' : ''}${one ? ' one' : ''}" style="top:${top}px;height:${h}px${one ? `;line-height:${h - 2}px` : ''}${travelBg(e)}${colStyle(x, 3)}" data-act="evDetail" data-kind="${e.kind}" data-id="${e.id}" title="${esc(e.start + ' ' + e.title)}"><span class="ev-ic">${EV_CHAR[e.kind] || esc((e.short || e.title).slice(0, 1))}</span><span class="ev-tx">${e.travel && e.travel.travel ? outInner(e, PX) : `<b>${t0(e.start)} ${esc(e.short || e.title)}</b>${h > 30 ? esc(e.sub) : ''}`}</span></div>`;
     });
     cols += `<div class="wk-col">${Array.from({ length: (H1 - H0) / 60 }, (_, i) => `<div class="wk-row${isOffHours(H0 + i * 60) ? ' off-hours' : ''}" style="height:52px"></div>`).join('')}${evs}</div>`;
   }
@@ -1797,7 +1798,7 @@ function dayPanel(k) {
     layoutCols(evs).forEach(x => { const e = x.e;
       const top = tmin(e.start) - H0, h = e.dur - 2;
       const one = h <= 40 && !(e.travel && e.travel.travel);   // 30分ほどの短い予定は1行にまとめる（2行だと見切れるため）
-      blocks += `<div class="ev ${e.kind}${e.travel && e.travel.travel ? ' has-travel' : ''}${one ? ' one' : ''}" style="top:${top}px;height:${h}px${one ? `;line-height:${h - 2}px` : ''}${travelBg(e)}${colStyle(x, 4)}" data-act="evDetail" data-kind="${e.kind}" data-id="${e.id}">${e.travel && e.travel.travel ? outInner(e, 1) : `<b>${e.start}–${tstr(tmin(e.start) + e.dur)}　${esc(e.title)}</b>${h > 40 ? esc(e.sub) : `<span style="opacity:.8">${esc(e.sub)}</span>`}`}</div>`;
+      blocks += `<div class="ev ${e.kind}${e.travel && e.travel.travel ? ' has-travel' : ''}${one ? ' one' : ''}" style="top:${top}px;height:${h}px${one ? `;line-height:${h - 2}px` : ''}${travelBg(e)}${colStyle(x, 4)}" data-act="evDetail" data-kind="${e.kind}" data-id="${e.id}">${e.travel && e.travel.travel ? outInner(e, 1) : `<b>${t0(e.start)}–${tstr(tmin(e.start) + e.dur)}　${esc(e.title)}</b>${h > 40 ? esc(e.sub) : `<span style="opacity:.8">${esc(e.sub)}</span>`}`}</div>`;
     });
     let now = '';
     if (k === TK) { const n = new Date(), nm = n.getHours() * 60 + n.getMinutes(); if (nm >= H0 && nm <= H1) now = `<div class="tl-now" style="top:${nm - H0}px"></div>`; }
@@ -1887,13 +1888,13 @@ function vHome() {
 /* 外出の「だれが」1行分（宮司も選べる。＋で複数人） */
 const outStaffRow = (v, removable) => `<div class="row" style="flex-wrap:nowrap;margin-bottom:4px"><select class="input oStaffSel">${HOSTS.map(s => `<option value="${s.id}" ${s.id === v ? 'selected' : ''}>${s.name}</option>`).join('')}</select>${removable ? '<button class="btn sm ghost" data-act="delOutStaff" title="外す">×</button>' : ''}</div>`;
 /* 予定の追加（来訪者・外出・祭典） */
-function addEventModal(k, type = 'visit') {
+function addEventModal(k, type = 'visit', ed = null) {
   const tsel = (id, v) => `<select class="input" id="${id}" data-chg="outCalc">${Array.from({ length: 33 }, (_, i) => hhmm(360 + i * 30)).map(t => `<option value="${t}" ${t === v ? 'selected' : ''}>${t0(t)}</option>`).join('')}</select>`;
   const dsel = (id, v) => `<select class="input" id="${id}" data-chg="outCalc">${[[30, '30分'], [60, '1時間'], [90, '1時間半'], [120, '2時間'], [180, '3時間'], [240, '4時間']].map(([m, l]) => `<option value="${m}" ${m === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
   const visitors = [...new Set(S.visits.map(v => v.who))];
-  modal(`<div class="modal-h"><h3>予定を追加</h3><span class="sp"></span><button class="icon-btn" data-act="closeModal">${ICON.x}</button></div>
+  modal(`<div class="modal-h"><h3>${ed ? '予定の修正' : '予定を追加'}</h3><span class="sp"></span><button class="icon-btn" data-act="closeModal">${ICON.x}</button></div>
   <div class="modal-b">
-    <div class="seg" style="margin-bottom:14px" id="evType" data-sai="${type === 'sai' ? '1' : ''}">${[['visit', '来訪者'], ['out', '外出'], ['sai', '祭典・行事'], ...(canKigan() ? [['kigan', '祈願']] : []), ...(canSetTemp() ? [['temp', '臨時職員']] : [])].map(([v, l]) => `<button class="${v === type ? 'on' : ''}" data-act="evType" data-v="${v}">${l}</button>`).join('')}</div>
+    <div class="seg" style="margin-bottom:14px${ed ? ';display:none' : ''}" id="evType" data-sai="${type === 'sai' ? '1' : ''}">${[['visit', '来訪者'], ['out', '外出'], ['sai', '祭典・行事'], ...(canKigan() ? [['kigan', '祈願']] : []), ...(canSetTemp() ? [['temp', '臨時職員']] : [])].map(([v, l]) => `<button class="${v === type ? 'on' : ''}" data-act="evType" data-v="${v}">${l}</button>`).join('')}</div>
     <div class="grid3" style="grid-template-columns:1.4fr 1fr 1fr"><div class="field"><label>日付</label>${warekiField(k, {id: 'evDate', label: '日付', change: 'kgDate'})}</div><div class="field ev-time" ${['temp', 'kigan'].includes(type) ? 'style="display:none"' : ''}><label>開始（先方での開始）</label>${tsel('evStart', type === 'sai' ? '11:00' : '10:00')}</div><div class="field ev-time" ${['temp', 'kigan'].includes(type) ? 'style="display:none"' : ''}><label>長さ</label>${dsel('evDur', type === 'sai' ? 30 : 60)}</div></div>
     ${canSetTemp() ? `<div class="evsec" data-sec="temp" ${type !== 'temp' ? 'hidden' : ''}>
       <div class="field"><label>だれが</label><select class="input" id="twStaff">${TEMP_STAFF.map(t => `<option value="${t.id}">${t.name}</option>`).join('')}</select></div>
@@ -1904,21 +1905,34 @@ function addEventModal(k, type = 'visit') {
     <div class="evsec" data-sec="visit" ${type !== 'visit' ? 'hidden' : ''}>
       <div class="field"><label>来訪者（だれが来るか）</label><input class="input" id="vWho" list="vWhoList" placeholder="例：京都奉製、さわやか信用金庫"><datalist id="vWhoList">${visitors.map(v => `<option value="${esc(v)}">`).join('')}</datalist></div>
       <div class="grid2"><div class="field"><label>用件（任意）</label><input class="input" id="vPurpose" placeholder="例：授与品の打合せ"></div><div class="field"><label>対応する職員</label><select class="input" id="vHost"><option value="">未定</option>${HOSTS.map(s => `<option value="${s.id}">${s.name}</option>`).join('')}</select></div></div>
+      <div class="field"><label>備考</label><textarea class="input ev-note" id="vNote"></textarea></div>
     </div>
     <div class="evsec" data-sec="out" ${type !== 'out' ? 'hidden' : ''}>
       <div class="grid2"><div class="field"><label>だれが</label><div id="oStaffList">${outStaffRow(S.me, false)}</div><button class="btn sm" style="align-self:flex-start;margin-top:4px" data-act="addOutStaff">＋ 人を追加</button></div><div class="field"><label>行き先</label><input class="input" id="oPlace" placeholder="例：神社庁" list="oPlaceList" data-chg="outPlace"><datalist id="oPlaceList">${Object.keys(S.places).map(p => `<option value="${esc(p)}">`).join('')}</datalist></div></div>
       <div class="grid3" style="grid-template-columns:1fr 1fr 1.4fr"><div class="field"><label>移動時間（片道・分）</label><input class="input num" type="number" min="0" step="5" id="oTravel" placeholder="例：40" data-chg="outCalc"></div><div class="field"><label>余裕（分）</label><input class="input num" type="number" min="0" step="5" id="oBuffer" value="15" data-chg="outCalc"></div><div class="field"><label>出発の目安</label><div id="oCalc" class="small" style="padding:9px 0;font-weight:700">—</div></div></div>
       <div class="small muted" style="margin:-6px 0 10px">一度行った場所は移動時間を覚えるので、次からは行き先を選ぶだけで入ります。</div>
       <div class="field"><label>用件（任意）</label><input class="input" id="oPurpose" placeholder="例：支部の会議"></div>
+      <div class="field"><label>備考</label><textarea class="input ev-note" id="oNote"></textarea></div>
     </div>
     <div class="evsec" data-sec="sai" ${type !== 'sai' ? 'hidden' : ''}>
       <div class="field"><label>祭典・行事の名前</label><input class="input" id="sName" placeholder="例：○○祭"></div>
       <div class="field"><label>区分</label>${rankSelect('sRank')}</div>
       <label class="row small" style="gap:6px;margin:-4px 0 12px"><input type="checkbox" id="sAllDay" style="width:18px;height:18px;accent-color:var(--brand)"> 終日（時間を決めずに一日中）</label>
-      <div class="note">${ICON.info}<span>この日だけの祭典はここで追加します。毎月・毎年決まっている祭典（月次祭など）は「祭典の設定」で登録すると、自動でカレンダーに入ります。</span></div>
+      <div class="field"><label>備考</label><textarea class="input ev-note" id="sNote"></textarea></div>
+      <div class="note" ${ed ? 'hidden style="display:none"' : ''}>${ICON.info}<span>この日だけの祭典はここで追加します。毎月・毎年決まっている祭典（月次祭など）は「祭典の設定」で登録すると、自動でカレンダーに入ります。</span></div>
     </div>
   </div>
-  <div class="modal-f"><button class="btn" data-act="closeModal">やめる</button><button class="btn pri" data-act="saveEvent">追加する</button></div>`);
+  <div class="modal-f"><button class="btn" data-act="closeModal">やめる</button><button class="btn pri" data-act="saveEvent" data-id="${ed ? ed.id : ''}">${ed ? '保存する' : '追加する'}</button></div>`);
+  if (!ed) return;
+  // 修正：いまの内容を入れておく（2026-12-13 本人）。選択肢にない時刻・長さ・人は足してから選ぶ
+  const set = (id, v, label) => { const el = document.getElementById(id); if (!el) return; v = String(v ?? ''); if (el.tagName === 'SELECT' && ![...el.options].some(o => o.value === v)) el.add(new Option(label || v, v)); el.value = v; };
+  if (!ed.allDay) { set('evStart', hhmm(tmin(ed.start)), t0(ed.start)); set('evDur', ed.dur, ed.dur + '分'); }
+  if (type === 'visit') { set('vWho', ed.who); set('vPurpose', ed.purpose); set('vHost', ed.host, ed.host && hostName(ed.host)); set('vNote', ed.note); }
+  if (type === 'out') {
+    document.getElementById('oStaffList').innerHTML = outStaff(ed).map((x, i) => outStaffRow(x, i > 0)).join('');
+    set('oPlace', ed.place); set('oTravel', ed.travel || ''); set('oBuffer', ed.buffer ?? 15); set('oPurpose', ed.purpose); set('oNote', ed.note); CHG.outCalc();
+  }
+  if (type === 'sai') { set('sName', ed.name); set('sRank', ed.rank || ''); document.getElementById('sAllDay').checked = !!ed.allDay; set('sNote', ed.note); }
 }
 
 function leaveModal(k) {
@@ -3439,12 +3453,14 @@ const ACT = {
   kgFindGo() { const b = document.getElementById('kgFound'); if (b) b.innerHTML = kgFindHtml(val('kgQ')); },
   kgList(el) { kgListModal(el.dataset.k); },
   evType(el) { el.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el)); document.querySelectorAll('.evsec').forEach(x => x.hidden = x.dataset.sec !== el.dataset.v); document.querySelectorAll('.ev-time').forEach(x => x.style.display = ['temp', 'kigan'].includes(el.dataset.v) ? 'none' : ''); { const ds = document.getElementById('evStart'), dd = document.getElementById('evDur'), sai = el.dataset.v === 'sai', was = el.parentElement.dataset.sai === '1'; el.parentElement.dataset.sai = sai ? '1' : ''; if (ds && dd && sai !== was) { ds.value = sai ? '11:00' : '10:00'; dd.value = sai ? '30' : '60'; } } },   // 日中の祭典は11:00・30分から（2026-11-12 本人）
-  saveEvent() {
+  saveEvent(el) {
+    const eid = (el && el.dataset.id) || '';   // 修正のときだけ入る
+    const put = (list, id, v) => { if (!eid) return list.push(Object.assign({ id }, v)), true; const x = list.find(y => y.id === eid); if (!x) return toast('この予定は、ほかの端末で削除されています'), false; Object.assign(x, v); return true; };
     const type = document.querySelector('#evType .on').dataset.v, date = val('evDate'), start = val('evStart'), dur = +val('evDur');
     if (!date) return toast('日付を選んでください');
     if (type === 'kigan') return ACT.kgSave();
-    if (type === 'visit') { const who = val('vWho'); if (!who) return toast('来訪者を入れてください'); S.visits.push({ id: 'v' + Date.now(), date, start, dur, who, purpose: val('vPurpose'), host: val('vHost') }); }
-    if (type === 'out') { const place = val('oPlace'); if (!place) return toast('行き先を入れてください'); const staffs = [...new Set([...document.querySelectorAll('.oStaffSel')].map(x => x.value))]; const travel = Math.max(0, +val('oTravel') || 0), buffer = Math.max(0, val('oBuffer') === '' ? 15 : +val('oBuffer')); if (travel) S.places[place] = travel; S.outings.push({ id: 'o' + Date.now(), date, start, dur, staff: staffs[0], staffs, place, purpose: val('oPurpose'), travel, buffer }); }
+    if (type === 'visit') { const who = val('vWho'); if (!who) return toast('来訪者を入れてください'); if (!put(S.visits, 'v' + Date.now(), { date, start, dur, who, purpose: val('vPurpose'), host: val('vHost'), note: val('vNote').trim() })) return; }
+    if (type === 'out') { const place = val('oPlace'); if (!place) return toast('行き先を入れてください'); const staffs = [...new Set([...document.querySelectorAll('.oStaffSel')].map(x => x.value))]; const travel = Math.max(0, +val('oTravel') || 0), buffer = Math.max(0, val('oBuffer') === '' ? 15 : +val('oBuffer')); if (travel) S.places[place] = travel; if (!put(S.outings, 'o' + Date.now(), { date, start, dur, staff: staffs[0], staffs, place, purpose: val('oPurpose'), travel, buffer, note: val('oNote').trim() })) return; }
     if (type === 'temp') {
       const st = val('twStaff'), t = staffById(st);
       if (!t) return toast('臨時職員を選んでください');
@@ -3453,21 +3469,26 @@ const ACT = {
       selDay = date; calCursor = new Date(parse(date).getFullYear(), parse(date).getMonth(), 1);
       save(); closeModal(); render(); return toast(`${t.name}さん ${md(parse(date))}の出勤を登録しました`);
     }
-    if (type === 'sai') { const name = val('sName'); if (!name) return toast('名前を入れてください'); const allDay = document.getElementById('sAllDay')?.checked; S.rituals.push({ id: 'rt' + Date.now(), name, rank: val('sRank') || '', repeat: 'once', date, start: allDay ? '00:00' : start, dur: allDay ? 0 : dur, allDay: !!allDay }); }
+    if (type === 'sai') { const name = val('sName'); if (!name) return toast('名前を入れてください'); const allDay = document.getElementById('sAllDay')?.checked; if (!put(S.rituals, 'rt' + Date.now(), { name, rank: val('sRank') || '', repeat: 'once', date, start: allDay ? '00:00' : start, dur: allDay ? 0 : dur, allDay: !!allDay, note: val('sNote').trim() })) return; }
     selDay = date; calCursor = new Date(parse(date).getFullYear(), parse(date).getMonth(), 1);
-    save(); closeModal(); render(); toast('予定を追加しました');
+    save(); closeModal(); render(); toast(eid ? '予定を直しました' : '予定を追加しました');
+  },
+  editEvent(el) {
+    const { kind, id } = el.dataset, x = { visit: S.visits, out: S.outings, sai: S.rituals }[kind].find(y => y.id === id);
+    if (x) addEventModal(x.date, kind, x);
   },
   evDetail(el, e) {
     e.stopPropagation();
     const kind = el.dataset.kind, id = el.dataset.id;
     let html = '', del = false;
-    if (kind === 'visit') { const v = S.visits.find(x => x.id === id); html = `<p><b style="font-size:18px">${esc(v.who)}</b></p><p class="muted">${mdw(parse(v.date))} ${v.start}〜${tstr(tmin(v.start) + v.dur)}</p><p>用件：${esc(v.purpose || '—')}</p><p>対応：${v.host ? hostName(v.host) : '未定'}</p>`; del = true; }
-    else if (kind === 'out') { const o = S.outings.find(x => x.id === id), t = outTimes(o); html = `<p><b style="font-size:18px">${outStaff(o).map(id => hostName(id) + 'さん').join('・')} → ${esc(o.place)}</b></p><p class="muted">${mdw(parse(o.date))}</p>${t.travel ? `<p>出発 <b>${tstr(t.depart)}</b>（移動${t.travel}分＋余裕${t.buffer}分）</p>` : ''}<p>先方 ${o.start}〜${tstr(t.end)}${t.direct ? '（17:00を過ぎるので直帰）' : ''}</p>${t.travel ? '' : '<p class="small muted">移動時間が入っていないので、出発時刻は出していません。</p>'}<p>用件：${esc(o.purpose || '—')}</p>`; del = true; }
-    else if (kind === 'sai') { const r = S.rituals.find(x => x.id === id); html = `<p><b style="font-size:18px">${esc(r.name)}</b>${r.rank ? ` <span class="tag gray">${esc(r.rank)}</span>` : ''}</p><p class="muted">${ritualWhen(r)} ${r.allDay ? '終日' : r.start + '〜' + tstr(tmin(r.start) + r.dur)}</p>${r.repeat !== 'once' ? '<p class="small muted">繰り返しの祭典は「時期・祭典の設定」で変更します。</p>' : ''}`; del = r.repeat === 'once'; }
+    const noteHtml = x => x.note ? `<div class="ev-memo"><b>備考</b><p>${esc(x.note)}</p></div>` : '';
+    if (kind === 'visit') { const v = S.visits.find(x => x.id === id); html = `<p><b style="font-size:18px">${esc(v.who)}</b></p><p class="muted">${mdw(parse(v.date))} ${t0(v.start)}〜${tstr(tmin(v.start) + v.dur)}</p><p>用件：${esc(v.purpose || '—')}</p><p>対応：${v.host ? hostName(v.host) : '未定'}</p>${noteHtml(v)}`; del = true; }
+    else if (kind === 'out') { const o = S.outings.find(x => x.id === id), t = outTimes(o); html = `<p><b style="font-size:18px">${outStaff(o).map(id => hostName(id) + 'さん').join('・')} → ${esc(o.place)}</b></p><p class="muted">${mdw(parse(o.date))}</p>${t.travel ? `<p>出発 <b>${tstr(t.depart)}</b>（移動${t.travel}分＋余裕${t.buffer}分）</p>` : ''}<p>先方 ${t0(o.start)}〜${tstr(t.end)}${t.direct ? '（17:00を過ぎるので直帰）' : ''}</p>${t.travel ? '' : '<p class="small muted">移動時間が入っていないので、出発時刻は出していません。</p>'}<p>用件：${esc(o.purpose || '—')}</p>${noteHtml(o)}`; del = true; }
+    else if (kind === 'sai') { const r = S.rituals.find(x => x.id === id); html = `<p><b style="font-size:18px">${esc(r.name)}</b>${r.rank ? ` <span class="tag gray">${esc(r.rank)}</span>` : ''}</p><p class="muted">${ritualWhen(r)} ${r.allDay ? '終日' : t0(r.start) + '〜' + tstr(tmin(r.start) + r.dur)}</p>${r.repeat !== 'once' ? '<p class="small muted">繰り返しの祭典は「時期・祭典の設定」で変更します。</p>' : ''}${noteHtml(r)}`; del = r.repeat === 'once'; }
     else if (id.startsWith('grp|')) { const [, gk, gt] = id.split('|'); return kgGroupModal(gk, gt); }   // まとめた個人祈願
     else if ((S.res.find(x => x.id === id) || {}).manual) return kgDetailModal(S.res.find(x => x.id === id));   // 手で入れた祈願・外祭・結婚式
     else { const r = S.res.find(x => x.id === id); if (r.type === '外祭' || r.type === '企業・団体') return applicationForm(r); html = `<p><b style="font-size:18px">${esc(r.type)}${r.sub ? '（' + esc(r.sub) + '）' : ''}</b></p><p class="muted">${mdw(parse(r.date))} ${r.start}〜${tstr(tmin(r.start) + r.dur)}</p><p>${esc(r.name)}${r.people ? '・' + r.people + '名' : ''}${r.place ? '・' + esc(r.place) : ''}</p><p class="small muted">予約の変更は予約台帳（次の段階で作成）で行います。</p>`; }
-    modal(`<div class="modal-h"><h3>予定の詳細</h3><span class="sp"></span><button class="icon-btn" data-act="closeModal">${ICON.x}</button></div><div class="modal-b" style="line-height:1.9">${html}</div><div class="modal-f">${del ? `<button class="btn" style="color:var(--red)" data-act="delEvent" data-kind="${kind}" data-id="${id}">削除</button><span class="sp"></span>` : ''}<button class="btn pri" data-act="closeModal">閉じる</button></div>`);
+    modal(`<div class="modal-h"><h3>予定の詳細</h3><span class="sp"></span><button class="icon-btn" data-act="closeModal">${ICON.x}</button></div><div class="modal-b" style="line-height:1.9">${html}</div><div class="modal-f">${del ? `<button class="btn" style="color:var(--red)" data-act="delEvent" data-kind="${kind}" data-id="${id}">削除</button><span class="sp"></span>${kind === 'sai' && me().role === 'temp' ? '' : `<button class="btn" data-act="editEvent" data-kind="${kind}" data-id="${id}">修正</button>`}` : ''}<button class="btn pri" data-act="closeModal">閉じる</button></div>`);
   },
   delEvent(el) {
     const { kind, id } = el.dataset;
@@ -3921,12 +3942,12 @@ function fromServer(d, me) {
   st.tempWork = (d.tempWork || []).map(r => ({ id: r.id, staff: r.staff, date: r.date }));
   // 時刻は「11:00」の形だけ受け取る（形が違う値は画面に組み込まない。2026-11-12 Codex指摘）
   const tm = v => { const t = String(v ?? ''); return /^\d{2}:\d{2}$/.test(t) ? t : /^\d:\d{2}$/.test(t) ? '0' + t : '00:00'; };
-  st.visits = (d.visits || []).map(r => ({ id: r.id, date: r.date, start: tm(r.start), dur: num(r.dur) || 60, who: r.who, purpose: r.purpose || '', host: r.host || '' }));
-  st.outings = (d.outings || []).map(r => ({ id: r.id, date: r.date, start: tm(r.start), dur: num(r.dur) || 60, staff: r.staff, staffs: r.staffs || [r.staff], place: r.place, purpose: r.purpose || '', travel: num(r.travel) || 0, buffer: num(r.buffer) ?? 15 }));
+  st.visits = (d.visits || []).map(r => ({ id: r.id, date: r.date, start: tm(r.start), dur: num(r.dur) || 60, who: r.who, purpose: r.purpose || '', host: r.host || '', note: r.note || '' }));
+  st.outings = (d.outings || []).map(r => ({ id: r.id, date: r.date, start: tm(r.start), dur: num(r.dur) || 60, staff: r.staff, staffs: r.staffs || [r.staff], place: r.place, purpose: r.purpose || '', travel: num(r.travel) || 0, buffer: num(r.buffer) ?? 15, note: r.note || '' }));
   // 個人祈願の予約（手で入れたもの）。カレンダー・日報の件数は S.res から数えるので、同じ形にして入れる
   const KT = { kigan: '個人祈祷', gaisai: '外祭', wedding: '結婚式' };   // 祈願・外祭・結婚式
   st.res = (d.kigan || []).map(r => { const kind = KT[r.kind] ? r.kind : 'kigan'; return { id: r.id, date: r.date, start: tm(r.start), dur: num(r.dur) || (kind === 'kigan' ? 30 : 60), type: KT[kind], kind, sub: r.wish || '', name: r.name || '', name2: r.name2 || '', memo: r.memo || '', by: r.by || '', at: num(r.at) || 0, manual: true }; });
-  st.rituals = (d.rituals || []).map(r => ({ id: r.id, name: r.name, rank: RITUAL_RANKS.includes(r.rank) ? r.rank : '', repeat: r.repeat, day: num(r.day), month: num(r.month), nth: num(r.nth), wd: num(r.wd), date: r.repeat === 'monthly' ? undefined : r.date || undefined, skip: r.repeat === 'monthly' ? String(r.date || '').split(',').filter(Boolean).map(Number) : undefined, start: tm(r.start) || '00:00', dur: num(r.dur) || 0, allDay: yes(r.allDay) }));
+  st.rituals = (d.rituals || []).map(r => ({ id: r.id, name: r.name, rank: RITUAL_RANKS.includes(r.rank) ? r.rank : '', repeat: r.repeat, day: num(r.day), month: num(r.month), nth: num(r.nth), wd: num(r.wd), date: r.repeat === 'monthly' ? undefined : r.date || undefined, skip: r.repeat === 'monthly' ? String(r.date || '').split(',').filter(Boolean).map(Number) : undefined, start: tm(r.start) || '00:00', dur: num(r.dur) || 0, allDay: yes(r.allDay), note: r.note || '' }));
   st.seasons = {}; (d.seasons || []).forEach(r => st.seasons[r.id] = r.type);
   (d.weather || []).forEach(([t, code, tmax, tmin, prec, cloud]) => { if (!WX[t]) WX[t] = { code, tmax, tmin, prec, cloud, real: true }; });   // 受け口に記録した天気
   const reads = {}; (d.reads || []).forEach(r => { (reads[r.post] = reads[r.post] || {})[r.user] = num(r.at); });
@@ -3976,9 +3997,9 @@ function toRows(st) {
   const R = {};
   R.leaves = st.leaves.map(l => ({ id: l.id, staff: l.staff, date: l.date, memo: l.memo || '' }));
   R.tempWork = st.tempWork.map(w => ({ id: w.id, staff: w.staff, date: w.date }));
-  R.visits = st.visits.map(v => ({ id: v.id, date: v.date, start: v.start, dur: v.dur, who: v.who, purpose: v.purpose || '', host: v.host || '' }));
-  R.outings = st.outings.map(o => ({ id: o.id, date: o.date, start: o.start, dur: o.dur, staff: o.staff, staffs: o.staffs || [o.staff], place: o.place, purpose: o.purpose || '', travel: o.travel || 0, buffer: o.buffer ?? 15 }));
-  R.rituals = st.rituals.map(r => ({ id: r.id, name: r.name, rank: r.rank || '', repeat: r.repeat, day: r.day ?? '', month: r.month ?? '', nth: r.nth ?? '', wd: r.wd ?? '', date: r.repeat === 'monthly' ? (r.skip || []).join(',') : r.date || '', start: r.start, dur: r.dur, allDay: !!r.allDay }));
+  R.visits = st.visits.map(v => ({ id: v.id, date: v.date, start: v.start, dur: v.dur, who: v.who, purpose: v.purpose || '', host: v.host || '', note: v.note || '' }));
+  R.outings = st.outings.map(o => ({ id: o.id, date: o.date, start: o.start, dur: o.dur, staff: o.staff, staffs: o.staffs || [o.staff], place: o.place, purpose: o.purpose || '', travel: o.travel || 0, buffer: o.buffer ?? 15, note: o.note || '' }));
+  R.rituals = st.rituals.map(r => ({ id: r.id, name: r.name, rank: r.rank || '', repeat: r.repeat, day: r.day ?? '', month: r.month ?? '', nth: r.nth ?? '', wd: r.wd ?? '', date: r.repeat === 'monthly' ? (r.skip || []).join(',') : r.date || '', start: r.start, dur: r.dur, allDay: !!r.allDay, note: r.note || '' }));
   R.seasons = Object.entries(st.seasons).map(([id, type]) => ({ id, type }));
   R.board = st.board.map(p => ({ id: p.id, title: p.title, body: p.body, by: p.by, at: p.at, target: Array.isArray(p.target) ? p.target : boardTargets(p) }));
   R.reads = []; st.board.forEach(p => Object.entries(p.reads || {}).forEach(([u, at]) => R.reads.push({ id: p.id + '|' + u, post: p.id, user: u, at })));
@@ -4147,7 +4168,7 @@ async function afterLogin(r) {
 }
 
 /* ── 新しい版が出たら自動で読み直す（ホーム画面に追加した神社くんも、開き直したときに新しくなる） ── */
-const BUILD = '20261213105208';
+const BUILD = '20261213105736';
 const REJI_PAGE = false;   // レジ専用の入口（reji.html）のとき true。build.py が書き換える
 const pageStamp = Date.parse(document.lastModified) || Date.now();   // 開いている画面ファイルの日付
 async function checkUpdate() {
@@ -5041,7 +5062,7 @@ function pastCardProd(k, label) {
 function diaryEvents(k) {
   const allDay = ritualsOn(k).filter(r => r.allDay), evs = eventsOn(k);
   if (!allDay.length && !evs.length) return '';
-  return `<h4 class="dy-h">予定</h4><div class="dy-evs">${allDay.map(r => `<div class="ev-row sai" data-act="evDetail" data-kind="sai" data-id="${esc(r.id)}"><span class="t">終日</span><span><b>${esc(r.name)}</b></span></div>`).join('')}${evs.map(e => `<div class="ev-row ${e.kind}" data-act="evDetail" data-kind="${e.kind}" data-id="${esc(e.id)}"><span class="t">${e.start}</span><span><b>${esc(e.title)}</b>${e.sub ? `<span class="small muted">　${esc(e.sub)}</span>` : ''}</span></div>`).join('')}</div>`;
+  return `<h4 class="dy-h">予定</h4><div class="dy-evs">${allDay.map(r => `<div class="ev-row sai" data-act="evDetail" data-kind="sai" data-id="${esc(r.id)}"><span class="t">終日</span><span><b>${esc(r.name)}</b></span></div>`).join('')}${evs.map(e => `<div class="ev-row ${e.kind}" data-act="evDetail" data-kind="${e.kind}" data-id="${esc(e.id)}"><span class="t">${t0(e.start)}</span><span><b>${esc(e.title)}</b>${e.sub ? `<span class="small muted">　${esc(e.sub)}</span>` : ''}</span></div>`).join('')}</div>`;
 }
 /* 日報へのスタンプ・コメント（2026-12-08 本人）。付けられるのは（12-09 今井→臨時職員を追加）：勝史→鈴木・今井・臨時職員、鈴木→今井・臨時職員（受け口でも同じ決まりで確かめる） */
 /* 日報を見られる範囲（受け口の DIARY_SEE と同じ。まだ書いていない人を出すためだけに使う） */
