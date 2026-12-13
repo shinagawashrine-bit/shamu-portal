@@ -595,6 +595,10 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px}
 .kg-glist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .kg-gitem{display:flex;align-items:baseline;gap:10px;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:inherit;font:inherit;text-align:left}
 button.kg-gitem{cursor:pointer}
+.kg-grow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 10px 10px 14px;border:1px solid var(--line);border-radius:12px}.kg-grow.uke{background:var(--green-soft)}
+.kg-gi{flex:1 1 180px;min-width:0;display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap}.kg-gi b{font-size:18px}.kg-gi span{color:var(--brand);font-weight:700}.kg-gi em{font-style:normal;font-weight:800;color:var(--green)}
+.kg-ask{font-size:17px;line-height:1.9}.kg-ask b{font-size:20px}.kg-ask p{margin:8px 0 0;font-size:20px;font-weight:700}.btn.kg-red{background:var(--red);border-color:var(--red);color:#fff}
+.kg-gb{display:flex;gap:8px;margin-left:auto}.kg-gb .kg-btn{min-width:96px}
 .kg-gitem b{font-size:17px}
 .kg-gitem span{color:var(--brand);font-weight:700}
 .kg-open{border-color:var(--brand);color:var(--brand);font-weight:800}
@@ -1710,7 +1714,7 @@ function kgGroups(k) {
 function kgGroupModal(k, t) {
   const rs = kgOn(k, t), L = kgLeft(k, t);
   modal(`<div class="modal-h"><h3>${mdw(parse(k))}　${t0(t)}　個人祈願 ${rs.length}件</h3><span class="sp"></span><button class="icon-btn" data-act="closeModal">${ICON.x}</button></div>
-  <div class="modal-b"><ul class="kg-glist">${rs.map(r => `<li>${r.manual ? `<button class="kg-gitem" data-act="evDetail" data-kind="kigan" data-id="${r.id}">` : '<div class="kg-gitem">'}<b>${esc(String(r.name || '名前まだ').replace(/\s*様.*$/, ''))} 様</b><span>${esc(r.sub || (r.manual ? '内容なし' : r.type))}</span>${r.people ? `<span class="small muted">${r.people}名</span>` : ''}${r.manual ? '<span class="small muted" style="margin-left:auto">編集 ›</span></button>' : '</div>'}</li>`).join('')}</ul>
+  <div class="modal-b"><ul class="kg-glist">${rs.map(r => { const u = r.manual ? kgUke(r) : ''; return `<li class="kg-grow${u ? ' uke' : ''}"><div class="kg-gi"><b>${esc(String(r.name || '名前まだ').replace(/\s*様.*$/, ''))} 様</b><span>${esc(r.sub || (r.manual ? '内容なし' : r.type))}</span>${r.people ? `<span class="small muted">${r.people}名</span>` : ''}${u ? `<em>✓ 受付 ${u}</em>` : ''}</div>${r.manual ? `<div class="kg-gb"><button class="btn kg-btn" data-act="evDetail" data-kind="kigan" data-id="${r.id}">${r.date < TK ? '詳細' : '編集'}</button>${r.date === TK ? `<button class="btn kg-btn${u ? '' : ' pri'}" data-act="kgUke" data-grp="1" data-id="${r.id}">${u ? '取消' : '受付'}</button>` : ''}</div>` : ''}</li>`; }).join('')}</ul>
     <div class="small muted" style="margin-top:10px">1つの時間に${kgCap(k)}組まで（残${L}組）</div></div>
   <div class="modal-f">${k >= TK && canKigan() && L && !kgClosed(k) ? `<button class="btn kg-btn" data-act="kgAdd" data-k="${k}" data-t="${t}">＋ この時間に入れる</button>` : ''}<span class="sp"></span><button class="btn kg-btn" data-act="closeModal">閉じる</button></div>`);
 }
@@ -1802,9 +1806,9 @@ function dayPanel(k) {
     });
     let now = '';
     if (k === TK) { const n = new Date(), nm = n.getHours() * 60 + n.getMinutes(); if (nm >= H0 && nm <= H1) now = `<div class="tl-now" style="top:${nm - H0}px"></div>`; }
-    const banner = !s ? '' : s.mode === 'hou' ? ['法人のみの日', '個人祈願は受付不可（飛び込みはシステムで管理しない）'] : s.mode === 'uke' ? [`${s.label}：予約なし・受付順`, '予約は取らず、来た順に受付'] : s.mode === 'nok' ? [`${s.label}：祈願なし`, '祈願はお休み'] : ['休み', ''];
+    const banner = !s ? '' : s.mode === 'hou' ? ['法人のみの日', '個人祈願は受付不可（飛び込みはシステムで管理しない）'] : s.mode === 'uke' ? [`${s.label}：予約なし・受付順`, ''] : s.mode === 'nok' ? [`${s.label}：祈願なし`, '祈願はお休み'] : ['休み', ''];
     const allDay = ritualsOn(k).filter(r => r.allDay);
-    tl = (allDay.length ? `<div class="allday">${allDay.map(r => `<div class="ln sai" style="padding:4px 8px;font-size:12.5px;cursor:pointer" data-act="evDetail" data-kind="sai" data-id="${r.id}"><i>終日</i><span>${esc(r.name)}</span></div>`).join('')}</div>` : '') + (s ? `<div class="big-mode ${MODES[s.mode].cls}" style="margin-bottom:12px;padding:10px"><b style="font-size:14px;margin:0">${banner[0]}</b><span class="small">${banner[1]}</span></div>` : '') +
+    tl = (allDay.length ? `<div class="allday">${allDay.map(r => `<div class="ln sai" style="padding:4px 8px;font-size:12.5px;cursor:pointer" data-act="evDetail" data-kind="sai" data-id="${r.id}"><i>終日</i><span>${esc(r.name)}</span></div>`).join('')}</div>` : '') + (s ? `<div class="big-mode ${MODES[s.mode].cls}" style="margin-bottom:12px;padding:10px"><b style="font-size:14px;margin:0">${banner[0]}</b>${banner[1] ? `<span class="small">${banner[1]}</span>` : ''}</div>` : '') +
       `<div class="tl" style="height:${H1 - H0}px">${rows}${blocks}${now}</div>` + (!evs.length ? '<div class="small muted" style="margin-top:6px">予定はありません</div>' : '');
   }
   const unread = unreadFor(S.me);
@@ -2055,7 +2059,7 @@ function kgFormModal(c) {
   modal(`<div class="modal-h">${c.fromDay ? `<button class="btn kg-back" data-act="kgOpen" data-k="${c.date}">← 時間を選び直す</button>` : `<h3>${edit ? '予約を編集' : '予約を入れる'}</h3>`}<span class="sp"></span><button class="icon-btn" data-act="closeModal">${ICON.x}</button></div>
   <div class="modal-b"><div class="kg-when">${mdw(parse(c.date))}${c.fixed ? '　' + t0(c.t) : ''}</div><div id="kgForm">${kgFormHtml(c)}</div>
     ${edit && c.by ? `<div class="small muted">入れた人：${esc(hostName(c.by) || c.by)}</div>` : ''}</div>
-  <div class="modal-f">${edit ? `<button class="btn" style="color:var(--red)" data-act="kgDel" data-id="${c.id}">取り消す</button><span class="sp"></span>` : ''}<button class="btn kg-btn" data-act="closeModal">やめる</button><button class="btn pri kg-btn" data-act="kgSave">${edit ? '保存する' : '登録する'}</button></div>`);
+  <div class="modal-f">${edit ? `<button class="btn" style="color:var(--red)" data-act="kgDel" data-id="${c.id}">キャンセル</button><span class="sp"></span>` : ''}<button class="btn kg-btn" data-act="closeModal">やめる</button><button class="btn pri kg-btn" data-act="kgSave">${edit ? '保存する' : '登録する'}</button></div>`);
 }
 const kgNewCtx = (o = {}) => Object.assign({ kind: 'kigan', date: '', t: '', fixed: false, wish: '', name: '', name2: '', dur: 30 }, o);
 function kiganModal(k, t) { kgFormModal(kgNewCtx({ date: k, t, fixed: true, fromDay: true })); }
@@ -2063,7 +2067,7 @@ function kgDetailModal(r) {
   if (r.date < TK) {   // 過ぎた予約は見るだけ（取り消しはできる）
     return modal(`<div class="modal-h"><h3>予約</h3><span class="sp"></span><button class="icon-btn" data-act="closeModal">${ICON.x}</button></div>
     <div class="modal-b"><div class="kg-when">${mdw(parse(r.date))}　${t0(r.start)}</div><p style="font-size:20px"><b>${esc(kgLabel(r))}</b>　${esc(kgName(r))}</p></div>
-    <div class="modal-f"><button class="btn" style="color:var(--red)" data-act="kgDel" data-id="${r.id}">取り消す</button><span class="sp"></span><button class="btn" data-act="closeModal">閉じる</button></div>`);
+    <div class="modal-f"><button class="btn" style="color:var(--red)" data-act="kgDel" data-id="${r.id}">キャンセル</button><span class="sp"></span><button class="btn" data-act="closeModal">閉じる</button></div>`);
   }
   kgFormModal(kgNewCtx({ id: r.id, kind: kgKindOf(r), date: r.date, t: r.start, dur: r.dur, wish: r.sub || '', name: r.name || '', name2: r.name2 || '', by: r.by, self: r }));
 }
@@ -2148,13 +2152,21 @@ const kgFrom = r => (/(\d{1,2}:\d{2})から変更/.exec(r.memo || '') || [])[1] 
 const kgUke = r => (/受付 (\d{1,2}:\d{2})/.exec(r.memo || '') || [])[1] || '';   // 受付した時刻
 const kgMemo = (uke, from) => [uke && '受付 ' + uke, from && from + 'から変更'].filter(Boolean).join('・');
 /* 表の名前を押すと開く：受付・時間変更・キャンセル・内容を直す（2026-12-13 本人） */
+/* キャンセルの確認（予約の表・編集の画面の両方から。2026-12-13 本人） */
+function kgAskCancel(id, from) {
+  const r = S.res.find(x => x.id === id); if (!r) return;
+  const b = (act, label, cls) => `<button class="btn kg-btn ${cls}" data-act="${act}" data-id="${r.id}" data-from="${from}">${label}</button>`;
+  modal(`<div class="modal-h"><h3>確認</h3></div>
+  <div class="modal-b kg-ask"><div>${mdw(parse(r.date))}　${t0(r.start)}</div><div><b>${esc(kgName(r))}</b>　${esc(kgLabel(r))}</div><p>本当にキャンセルしていいですか？</p></div>
+  <div class="modal-f"><span class="sp"></span>${b('kgNo', 'やめる', '')}${b('kgYes', 'キャンセル', 'kg-red')}</div>`);
+}
 function kgActModal(id) {
   const r = S.res.find(x => x.id === id); if (!r) return;
   if (!r.manual || r.date < TK) return ACT.evDetail({ dataset: { kind: 'kigan', id } }, { stopPropagation() { } });   // 過ぎた予約は、これまでどおり見るだけ
   const u = kgUke(r), b = (act, label, cls = '') => `<button class="btn ${cls}" data-act="${act}" data-k="${r.date}" data-id="${r.id}">${label}</button>`;
   modal(`<div class="modal-h"><h3>${mdw(parse(r.date))}　${t0(r.start)}</h3><span class="sp"></span><button class="icon-btn" data-act="kgOpen" data-k="${r.date}" aria-label="表に戻る">${ICON.x}</button></div>
   <div class="modal-b"><div class="kg-who">${(r.sub ? r.sub.split('・') : [kgLabel(r)]).map(kgTag).join('')}<b>${esc(kgName(r))}</b>${r.memo ? `<span class="small muted">${esc(r.memo)}</span>` : ''}</div>
-    <div class="kg-acts">${r.date === TK ? (u ? b('kgUke', '受付を取り消す') : b('kgUke', '受付', 'pri')) : ''}${b('kgMove', '時間変更')}${b('kgEdit', '内容を直す')}${b('kgCancel', 'キャンセル', 'kg-cancel')}</div></div>
+    <div class="kg-acts">${r.date === TK ? (u ? b('kgUke', '受付の取消') : b('kgUke', '受付', 'pri')) : ''}${b('kgMove', '時間変更')}${b('kgEdit', '内容を直す')}${b('kgCancel', 'キャンセル', 'kg-cancel')}</div></div>
   <div class="modal-f"><span class="sp"></span><button class="btn kg-btn" data-act="kgOpen" data-k="${r.date}">戻る</button></div>`);
 }
 function kgDayModal(k, move) {
@@ -3357,12 +3369,21 @@ const ACT = {
   kgUke(el) {
     const r = S.res.find(x => x.id === el.dataset.id); if (!r) return;
     const on = !kgUke(r), d = new Date(); r.memo = kgMemo(on ? tstr(d.getHours() * 60 + d.getMinutes()) : '', kgFrom(r));
-    save(); render(); kgDayModal(r.date); toast(`${kgName(r)}　${on ? '受付しました' : '受付を取り消しました'}`);
+    save(); render(); if (el.dataset.grp) kgGroupModal(r.date, r.start); else kgDayModal(r.date); toast(`${kgName(r)}　${on ? '受付しました' : '受付を取り消しました'}`);
   },
-  kgCancel(el) {
-    const r = S.res.find(x => x.id === el.dataset.id); if (!r) return;
-    askConfirm(`${t0(r.start)}　${kgName(r)}の予約をキャンセルしますか？`, () => { S.res = S.res.filter(x => x.id !== r.id); save(); closeModal(); render(); kgDayModal(r.date); toast(`${kgName(r)}　キャンセルしました`); }, 'キャンセルする');
-    document.querySelectorAll('#modalBg [data-act=closeModal]').forEach(b => { b.dataset.act = 'kgOpen'; b.dataset.k = r.date; if (b.textContent === 'やめる') b.textContent = '戻る'; });   // 「やめる」と「キャンセルする」が紛らわしいので「戻る」。表へ戻る
+  kgCancel(el) { kgAskCancel(el.dataset.id, 'table'); },
+  kgDel(el) { kgGrab(); kgAskCancel(el.dataset.id, 'form'); },
+  kgNo(el) {   // 確認で「やめる」：来た画面に戻る（書きかけの内容は残る）
+    const r = S.res.find(x => x.id === el.dataset.id); if (!r) return closeModal();
+    if (el.dataset.from === 'table') return kgDayModal(r.date);
+    if (r.date >= TK && KG_CTX && KG_CTX.id === r.id) return kgFormModal(KG_CTX);
+    kgDetailModal(r);
+  },
+  kgYes(el) {
+    const r = S.res.find(x => x.id === el.dataset.id); if (!r) return closeModal();
+    S.res = S.res.filter(x => x.id !== r.id); save(); closeModal(); render();
+    if (el.dataset.from === 'table') kgDayModal(r.date);
+    toast(`${kgName(r)}　キャンセルしました`);
   },
   kgMove(el) { kgDayModal(el.dataset.k, el.dataset.id); },
   kgMoveTo(el) { kgMoveTo(el.dataset.t); },
@@ -3424,7 +3445,6 @@ const ACT = {
   kgOkNoWish() { if (KG_PENDING) { KG_PENDING.okNoWish = true; kgProceed(); } },
   kgOkNear() { if (KG_PENDING) { KG_PENDING.okNear = true; kgProceed(); } },
   kgBackToForm() { kgBackToForm(); },
-  kgDel(el) { const id = el.dataset.id; askConfirm('この予約を取り消しますか？', () => { S.res = S.res.filter(r => r.id !== id); save(); closeModal(); render(); toast('取り消しました'); }, '取り消す'); },
   kgCap(el) { kgCapModal(el.dataset.k); },
   kgCapSet(el) {
     const R = kgRange(); if (!R) return;
@@ -4168,7 +4188,7 @@ async function afterLogin(r) {
 }
 
 /* ── 新しい版が出たら自動で読み直す（ホーム画面に追加した神社くんも、開き直したときに新しくなる） ── */
-const BUILD = '20261213105736';
+const BUILD = '20261213114733';
 const REJI_PAGE = true;   // レジ専用の入口（reji.html）のとき true。build.py が書き換える
 const pageStamp = Date.parse(document.lastModified) || Date.now();   // 開いている画面ファイルの日付
 async function checkUpdate() {
