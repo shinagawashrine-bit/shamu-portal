@@ -858,7 +858,8 @@ function kiganOf(k) {
   // 組は 1組目→2組目→3組目… の順（2026-11-24 本人：1組目の最後と2組目の最初に固定。12:20の交代で祈願はつながる）
   const gs = pairsOf(k), order = gs.map((g, i) => i);
   // 同じ経験なら、1組目は右にいる人・ほかの組は左にいる人（祈願担当を組の境目に並べるため。2026-11-24）
-  const best = order.map(i => gs[i].map(byId).filter(canKigan).sort((a, b) => o(a) - o(b) || (i === 0 ? gs[i].indexOf(b.id) - gs[i].indexOf(a.id) : gs[i].indexOf(a.id) - gs[i].indexOf(b.id)))[0]).filter(Boolean);
+  const seat = i => keepDay === k && byId(i === 0 ? gs[0][gs[0].length - 1] : i === 1 ? gs[1][0] : null);   // 作り直すときは、いま組の境目にいる人を優先
+  const best = order.map(i => canKigan(seat(i) || null) ? seat(i) : gs[i].map(byId).filter(canKigan).sort((a, b) => o(a) - o(b) || (i === 0 ? gs[i].indexOf(b.id) - gs[i].indexOf(a.id) : gs[i].indexOf(a.id) - gs[i].indexOf(b.id)))[0]).filter(Boolean);
   const rest = order.flatMap(i => gs[i].map(byId).filter(canKigan)).filter(m => !best.includes(m)).sort((a, b) => o(a) - o(b));   // 組で足りなければ同じ組から
   return S.kigan[k] = best.concat(rest).slice(0, n).map(m => m.id);
 }
@@ -886,10 +887,11 @@ function layBreaks(k, grid) {
 }
 /* 休憩を置いたあとの「授与所」のマスに、持ち場（祈願受付・七福神）を1人ずつ入れる。もう入っている時間はそのまま。1回60分を目安に、合計が同じくらいになるように。
    入れる人がいない時間は空けておく（配置表に「配置できません」と出る） */
-function fillRole(k, grid, code, C, from, to, pen) {
+function fillRole(k, grid, code, C, from, to, pen, flat) {   // flat：全員の合計をそろえることを優先（七福神）
   const slots = slotsOf(DAYS.find(x => x.k === k)), ids = pairsOf(k).flat().filter(id => Array.isArray(grid[id]));
   const js = slots.map((t, j) => j).filter(j => slots[j] >= from && slots[j] < to);
   const runCost = n => n === 1 ? 30 : n === 2 ? 6 : n <= 3 ? 0 : (n - 3) * 5;
+  const quota = flat && C.length ? Math.floor(js.length / C.length) : 0, load = c => !flat ? 0.8 * (2 * c + 1) : c < quota ? 0 : 60 * (2 * (c - quota) + 1);   // そろえた枠までは減点なし。超えるほど重く
   let beam = [{ c: 0, p: -1, n: 0, cnt: C.map(() => 0), a: [] }];
   js.forEach(j => {
     const had = ids.some(id => grid[id][j] === code), ok = !had && ids.filter(id => grid[id][j] === 'J').length >= 2, next = new Map();   // 授与所に最低1人は残す
@@ -897,10 +899,10 @@ function fillRole(k, grid, code, C, from, to, pen) {
       const go = (p, add) => { const same = p === s.p, cnt = s.cnt.slice(); if (p >= 0) cnt[p]++;
         const c = s.c + add + (same ? 0 : 4 + (s.p >= 0 ? runCost(s.n) : 0)), key = `${p}|${same ? s.n + 1 : 1}|${cnt}`, o = next.get(key);
         if (!o || c < o.c) next.set(key, { c, p, n: same ? s.n + 1 : 1, cnt, a: s.a.concat(p) }); };
-      if (ok) C.forEach((id, p) => { if (grid[id][j] === 'J') go(p, 0.8 * (2 * s.cnt[p] + 1) + pen(id)); });
-      go(-1, had ? 0 : 500);
+      if (ok) C.forEach((id, p) => { if (grid[id][j] === 'J') go(p, load(s.cnt[p]) + pen(id)); });
+      go(-1, had ? 0 : 5000);
     });
-    beam = [...next.values()].sort((a, b) => a.c - b.c).slice(0, 600);
+    beam = [...next.values()].sort((a, b) => a.c - b.c).slice(0, flat ? 2500 : 600);
   });
   const best = beam.map(s => ({ ...s, c: s.c + (s.p >= 0 ? runCost(s.n) : 0) })).sort((a, b) => a.c - b.c)[0];
   if (best) best.a.forEach((p, i) => { if (p >= 0) grid[C[p]][js[i]] = code; });
@@ -910,6 +912,12 @@ function makeTime(k) {
   if (isLocked(k)) return fitLocked(k);
   edgeKigan(k);
   const g = buildTime(k); if (g) (S.time = S.time || {})[k] = g;
+}
+/* 「持ち場を作り直す」：手で直した日は、人の並びはそのままで、休憩・祈願受付・七福神を全部組み直す（2026-12-14 本人「ボタンが2つはややこしい」） */
+let keepDay = null;
+function rebuildDay(k) {
+  if (!isLocked(k)) { delete (S.kigan || {})[k]; return makePairs(k); }
+  keepDay = k; try { edgeKigan(k); const g = buildTime(k); if (g) S.time[k] = g; } finally { keepDay = null; }
 }
 function buildTime(k) {
   const d = DAYS.find(x => x.k === k); if (!d || d.kind === 'eve') return null;
@@ -992,11 +1000,11 @@ function addFuku(k, grid) {
   const d = DAYS.find(x => x.k === k); if (!d || d.kind === 'eve' || !grid) return;
   const H = S.rules.haichi, slots = slotsOf(d), ids = pairsOf(k).flat().filter(id => Array.isArray(grid[id])), f0 = toMin(H.fukuFrom || '9:00'), f1 = toMin(H.fukuTo || '17:00');
   ids.forEach(id => grid[id].forEach((v, j) => { if (v === 'F') grid[id][j] = 'J'; }));
-  const uk = id => grid[id].some(v => v === 'K' || v === 'U');
-  fillRole(k, grid, 'F', ids.filter(id => { const m = byId(id); return m && !isMan(m) && rankOf(m) !== 'rokuji'; }), f0, f1, id => uk(id) ? 6 : 0);
+  // 録事・男性以外の全員に均等（差は20分まで。祈願受付に入る巫女も同じ。2026-12-14 本人「録事以外は均等に」）。1回の長さより、合計をそろえるほうを先にする
+  fillRole(k, grid, 'F', ids.filter(id => { const m = byId(id); return m && !isMan(m) && rankOf(m) !== 'rokuji'; }), f0, f1, () => 0, true);
 }
 /* 手で直した日（2026-11-24 本人「私がいじれるように」）：配置表のマスを手で変えた日は、巫女の登録・ルールの変更・シフトのマスでは作り直さない。
-   人が増えたらその人の行だけ足す（授与所、昼食は組の時刻）。作り直すのは「この日を自動で作り直す」を押したときだけ */
+   人が増えたらその人の行だけ足す（授与所、昼食は組の時刻）。作り直すのは「持ち場を作り直す」を押したときだけ */
 const isLocked = k => !!((S.locked || {})[k]);
 /* 人が増減したら：三が日は休憩を固定の形で置き直し、空いた祈願受付と七福神を埋める（手で入れたほかの持ち場は残す）。4日以降は増えた人だけ、休憩・昼食つきで足す（2026-12-14 本人） */
 function fitLocked(k) {
@@ -1232,7 +1240,7 @@ function vDay() {
   const noUke = isSanga ? noKigan : ukShort, warn = [...(noUke.length ? [`祈願受付を配置できません：${noUke.join('、')}`] : []), ...(noFuku.length ? [`七福神を配置できません：${noFuku.join('、')}`] : [])];
   return `<div class="card noprint" style="display:grid;gap:12px">
     <div class="dchips">${chips}</div>
-    <div class="row"><button class="btn" id="repair">${isLocked(dayK) ? (repairSure ? 'もう一度押すと手直しが消えます' : 'この日を自動で作り直す') : 'この日を自動で作り直す'}</button><button class="btn" id="fuku">${hasF ? '七福神を組み直す' : '七福神を入れる'}</button>${isLocked(dayK) ? '<span class="tag">手で直した日（自動では作り直しません）</span>' : ''}<span class="kind">${pairSel ? `<b>${esc(byId(pairSel).name)}さん</b>と入れ替える人の名前を押してください（もう一度押すと取り消し）` : 'マスを押すと持ち場、名前を2人続けて押すと人を入れ替えられます'}</span><span class="sp"></span>
+    <div class="row"><button class="btn" id="repair">${repairSure ? 'もう一度押すと手直しが消えます' : '持ち場を作り直す'}</button>${isLocked(dayK) ? '<span class="tag">手で直した日（自動では作り直しません）</span>' : ''}<span class="kind">${pairSel ? `<b>${esc(byId(pairSel).name)}さん</b>と入れ替える人の名前を押してください（もう一度押すと取り消し）` : 'マスを押すと持ち場、名前を2人続けて押すと人を入れ替えられます'}</span><span class="sp"></span>
       <button class="btn pri" id="hpdf">PDFにする</button></div>
     ${warn.length ? `<ul class="warnlist">${warn.map(w => `<li>${w}</li>`).join('')}</ul>` : ''}
   </div>
@@ -1918,7 +1926,11 @@ const isNo = h => h === 'nashi';   // 夕食を頼まない日（夕食だけ選
 const howOpts = m => Object.entries(HOW).filter(([v]) => m === 'D' || !isNo(v));
 const MEALS = { L: 'お昼', D: '夕食', B: '朝食' };
 /* 泊まり（2026-12-13 本人）：その日の夜に泊まる人。名前の横のボタンで選び、次の日の朝食をその人の分だけ数える。朝食の業者などは泊まる日の order.B に持つ */
-const stayOn = (k, p) => !p.off && !!(mealOf(k).stay || {})[p.key];
+/* 基本は泊まりの人（2026-12-14 本人）。次の日が休み（次の日の食事の一覧にいない・公休）の日だけ泊まらない。手で押した日はそちらを優先する。
+   同じ人が御朱印と授与所の両方に登録されていることがあるので、次の日は名前で見る */
+const STAY_BASE = ['宮司', '真奈美', 'はんぺん', '藤村匠', '渡邉千尋', '佐原永都', '青山元輝', '矢田圭太'];
+const stayDefault = (k, p) => { if (!STAY_BASE.includes(p.name)) return false; const nk = key(nextD(k)); return DAYS.some(d => d.k === nk) && mealPeople(nk).some(q => q.name === p.name && !q.off); };
+const stayOn = (k, p) => !p.off && !!((mealOf(k).stay || {})[p.key] ?? stayDefault(k, p));
 const stayN = k => mealPeople(k).filter(p => stayOn(k, p)).length + (isEveK(k) ? 0 : guestsOf(k).filter(g => g.S).reduce((a, g) => a + gCnt(g), 0));
 const nextD = k => addD(new Date((isEveK(k) ? `${Y - 1}-12-31` : k) + 'T00:00:00'), 1);
 const nextMD = k => { const t = nextD(k); return `${t.getMonth() + 1}/${t.getDate()}`; };
@@ -2127,7 +2139,7 @@ document.addEventListener('click', e => {
   if (e.target.closest('#guest-add')) { guestsW(mealK).push({ name: '', L: true, D: hasDinner(mealK) }); save(); render(); const ins = document.querySelectorAll('[data-gname]'); if (ins.length) ins[ins.length - 1].focus(); return; }
   const gm = e.target.closest('[data-gm]'); if (gm) { const [i, m] = gm.dataset.gm.split(','), g = guestsW(mealK)[Number(i)]; if (g) g[m] = !g[m]; save(); render(); return; }
   const gd = e.target.closest('[data-gdel]'); if (gd) { const gs = guestsW(mealK), i = Number(gd.dataset.gdel), g = gs[i]; if (g && (!g.name || confirm(`「${g.name}」の行を消しますか？`))) { gs.splice(i, 1); save(); render(); } return; }
-  const st = e.target.closest('[data-mst]'); if (st) { const M = mealW(mealK), id = st.dataset.mst; M.stay = { ...(M.stay || {}) }; if (M.stay[id]) delete M.stay[id]; else M.stay[id] = true; save(); render(); return; }
+  const st = e.target.closest('[data-mst]'); if (st) { const M = mealW(mealK), id = st.dataset.mst; M.stay = { ...(M.stay || {}) }; const p = mealPeople(mealK).find(x => x.key === id); if (p) M.stay[id] = !stayOn(mealK, p); save(); render(); return; }
   const xc = e.target.closest('[data-xcell]'); if (xc) { const t = S.temps[xc.dataset.id]; if (t.days[xc.dataset.xcell]) delete t.days[xc.dataset.xcell]; else t.days[xc.dataset.xcell] = true; save(); render(); return; }
   const xr = e.target.closest('[data-xrm]'); if (xr) { if (!xr.dataset.sure) { xr.dataset.sure = 1; xr.textContent = 'もう一度押すと削除'; return; } delete S.temps[xr.dataset.xrm]; save(); render(); return; }
   if (e.target.closest('#temp-add')) { const v = document.getElementById('temp-new').value.trim(); if (v) { S.temps['x' + Date.now()] = { name: v, days: {} }; save(); render(); } return; }
@@ -2184,8 +2196,7 @@ document.addEventListener('click', e => {
       // 2人の場所（組・並び）と持ち場をそのまま入れ替え、手で直した日にする（2026-11-24 本人「配置表で巫女さんを入れ替えたり」）
       if (a && b) { ps[a[0]][a[1]] = id; ps[b[0]][b[1]] = pairSel; const tt = S.time[dayK]; if (tt && tt[id] && tt[pairSel]) { const x = tt[id]; tt[id] = tt[pairSel]; tt[pairSel] = x; if (Object.keys(tt).some(i => tt[i].includes('F') && byId(i) && (isMan(byId(i)) || rankOf(byId(i)) === 'rokuji'))) addFuku(dayK, tt); (S.locked = S.locked || {})[dayK] = true; repairSure = false; } else makeTime(dayK); } pairSel = null; save(); }
     render(); return; }
-  if (e.target.closest('#fuku')) { addFuku(dayK, S.time[dayK]); if ((DAYS.find(x => x.k === dayK) || {}).kind !== 'sanga') (S.locked = S.locked || {})[dayK] = true; save(); render(); return; }   // 今の配置の授与所のマスだけを置きかえる。4日以降は自動では入れないので、手で直した日として残す
-  if (e.target.closest('#repair')) { if (isLocked(dayK) && !repairSure) { repairSure = true; render(); return; } repairSure = false; (S.locked = S.locked || {})[dayK] = false; delete S.kigan[dayK]; makePairs(dayK); pairSel = null; save(); render(); return; }
+  if (e.target.closest('#repair')) { if (isLocked(dayK) && !repairSure) { repairSure = true; render(); return; } repairSure = false; rebuildDay(dayK); pairSel = null; save(); render(); return; }
   const adj = e.target.closest('[data-adj]'); if (adj) { const k = adj.dataset.k; S.adj[k] = (S.adj[k] || 0) + Number(adj.dataset.adj); if (needOf(DAYS.find(d => d.k === k)).n === 0 && S.adj[k] < 0) S.adj[k] = -Math.max(Number(S.rules.need[DAYS.find(d => d.k === k).kind]) || 0, 0); save(); render(); return; }
   const mk = e.target.closest('#mk'); if (mk) { const has = Object.values(S.assign).some(a => a.length); if (has && !mkSure) { mkSure = true; render(); return; } mkSure = false; draft(); save(); render(); return; }
   if (e.target.closest('#addday')) { addDayDlg(); return; }
