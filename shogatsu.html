@@ -2259,7 +2259,7 @@ function vBento() {
   const t0 = b => b.uses.length ? +b.uses[0].d : Infinity;
   const sec = m => { const r = xs.filter(b => (b.ms[0] || 'L') === m).sort((a, b) => (t0(a) > t0(b)) - (t0(a) < t0(b))); if (rateF && m !== 'L') return '';
     return `<div class="row"><h2>${MEALS[m]}</h2><span class="sp"></span><button type="button" class="btn" data-badd="${m}">リストを追加</button></div>${r.length ? `<div class="scroll"><table class="t plan rt"><thead><tr><th>業者</th><th>お弁当</th><th>単価</th>${m === 'L' ? `<th>評価（${wareki(Y)}）</th>` : ''}<th>感想</th><th>日付</th></tr></thead><tbody>${r.map(b => row(b, m)).join('')}</tbody></table></div>` : ''}`; };
-  return `<div class="card meal1 mlist"><div class="row"><h2>お弁当のリスト</h2><span class="sp"></span><button type="button" class="btn" id="bl-back">戻る</button></div>
+  return `<div class="card meal1 mlist"><div class="row"><h2>お弁当リスト</h2><span class="sp"></span><button type="button" class="btn" id="bl-back">戻る</button></div>
     <div class="row">${[['', '全部', all.length], ...Object.entries(RATE).map(([v, l]) => [v, l, n(v)])].map(([v, l, c]) => `<button type="button" class="tog ${rateF === v ? 'on' : ''}" data-ratef="${v}" aria-pressed="${rateF === v}">${l} ${c}</button>`).join('')}</div>
     ${['L', 'D', 'B'].map(sec).join('')}</div>`;
 }
@@ -2291,9 +2291,9 @@ function vMeal() {
   const grp = (g, xs) => xs.length ? `<h3>${g}</h3><ul>${xs.map(line).join('')}</ul>` : '';
   const guests = ev ? '' : `<h3>追加</h3><ul>${guestsOf(k).map((g, i) => `<li class="mgu"><input class="in" data-gname="${i}" value="${esc(g.name || '')}" aria-label="名前"><input class="in" type="number" min="1" inputmode="numeric" data-gnum="${i}" value="${gCnt(g)}" aria-label="個数">${tg(g.L, `data-gm="${i},L"`, '昼', '追加 昼')}${hd ? tg(g.D, `data-gm="${i},D"`, '夕', '追加 夕') : ''}<button type="button" class="btn" data-gdel="${i}">消す</button></li>`).join('')}</ul><button type="button" class="btn mgadd" id="guest-add">＋ 追加</button>`;
   return `<div class="meal1" id="mealday">
-    <div class="row"><h2>食事</h2><span class="sp"></span>${typeof meiboDlg === 'function' ? '<button type="button" class="btn" id="meibo-pdf">名簿PDF</button>' : ''}<button type="button" class="btn" id="bl-open">お弁当のリスト</button><button type="button" class="btn" id="yoyaku-pdf">チェックシート</button></div>
+    <div class="row"><h2>食事</h2><span class="sp"></span>${typeof meiboDlg === 'function' ? '<button type="button" class="btn" id="meibo-pdf">名簿PDF</button>' : ''}<button type="button" class="btn" id="yoyaku-pdf">チェックシート</button></div>
     <div class="dchips mdays">${chips}</div>
-    <div class="row"><h2>${mLab(d)}</h2><button type="button" class="btn" id="bento-pdf">手配表</button><span class="sp"></span>${left ? `<button type="button" class="mleft" data-mnext>未定 ${left}件</button>` : ''}</div>
+    <div class="row"><h2>${mLab(d)}</h2><button type="button" class="btn" id="bento-pdf">手配表</button><button type="button" class="btn" id="bl-open">お弁当リスト</button><span class="sp"></span>${left ? `<button type="button" class="mleft" data-mnext>未定 ${left}件</button>` : ''}</div>
     ${dayMeals(k).map(card).join('')}
     <section class="mwho"><h2>名簿</h2>${['神職', '臨時神職', '巫女', '授与所（男性）', '御朱印', '台所', '本殿'].map(g => grp(g, ps.filter(p => p.grp === g))).join('')}${grp('朝食だけ', only)}${guests}</section>
   </div>`;
