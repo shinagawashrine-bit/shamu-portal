@@ -451,6 +451,28 @@ tr.cur td { background: var(--brand-soft) }
 .in-sum div { display: flex; flex-wrap: wrap; gap: 6px } .in-sum span { font-size: 13px; padding: 2px 8px; border-radius: 6px; background: var(--card); border: 1px solid var(--line) }
 .in-done .in-btns { width: 100% } .in-done .in-new { width: 100% }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important } }
+/* 食事（2026-12-14 本人「もっとシンプルに」）：1日ずつ */
+.meal1 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; max-width: 900px; margin: 0 auto } .meal1 .btn { min-height: 44px }
+.meal1 h2 { font-family: var(--f-disp); font-size: 22px } .mtg { box-sizing: border-box }
+.mday { flex: none; width: 60px; min-height: 60px; position: relative; font: inherit; font-size: 15px; font-weight: 700; line-height: 1.25; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text); cursor: pointer }
+.mday small { display: block; font-size: 13px; font-weight: 500 } .mday.sun { color: var(--ng) } .mday.sat { color: var(--sat) } .mday.on { background: var(--brand); border-color: var(--brand); color: var(--brand-ink) }
+.mday i { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--ng) } .mday.on i { background: var(--brand-ink) }
+.mleft { font: inherit; font-size: 16px; font-weight: 700; color: var(--ng); background: none; border: 0; min-height: 44px; padding: 0 4px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer }
+.mcard { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; align-items: center; gap: 4px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 18px; min-height: 84px }
+.mc-m { font-size: 17px } .mc-n { font: inherit; color: inherit; text-align: left; border: 0; background: none; padding: 4px 0; min-height: 52px; display: grid; align-content: center; cursor: pointer }
+.mc-n strong { font-size: 21px; line-height: 1.3 } .mc-n span { font-size: 14px; color: var(--text-2) } .mc-n em { font-style: normal; font-weight: 700; color: var(--ng) }
+.meal1 .mc-mi { justify-self: start; color: var(--ng); border-color: var(--ng); font-weight: 700 }
+.mc-c { text-align: right; font-size: 14px; color: var(--text-2); white-space: nowrap } .mc-c b { font: 700 32px/1 var(--f-disp); color: var(--text); margin-right: 2px } .mc-c .in { width: 76px; min-height: 44px; text-align: right; font-size: 20px; font-weight: 700; margin-right: 4px }
+.mc-r { grid-column: 2 / 4; display: flex; gap: 10px; align-items: center } .mc-r button { position: relative; width: 32px; height: 28px; padding: 0; font: inherit; font-size: 14px; font-weight: 700; line-height: 1; border: 1px solid var(--line); border-radius: 7px; background: var(--card); color: var(--text-2); cursor: pointer } .mc-r button::after { content: ''; position: absolute; inset: -8px -5px }
+.o { --rc: #2f7d4f } .t { --rc: #a86a00 } .x { --rc: #b23a3a } .mc-r button.on, .rhy i { background: var(--rc); border-color: var(--rc); color: #fff }
+.rhs { display: flex; flex-wrap: wrap; gap: 4px 10px; justify-content: flex-end; margin-left: auto } .rhy { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--text-2); white-space: nowrap } .rhy i { font-style: normal; font-weight: 700; width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; line-height: 1 }
+.mwho { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px } .mwho h3 { margin: 14px 0 2px; font-size: 14px; color: var(--text-2) }
+.mwho ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); column-gap: 32px } .mwho li { display: flex; align-items: center; gap: 6px; border-top: 1px solid var(--line); padding: 5px 0; min-height: 50px; font-size: 16px } .mwho li > span:first-child { flex: 1; min-width: 0 } .mwho em { font-style: normal; font-size: 13px; color: var(--text-3); margin-left: 8px }
+.mtg { flex: none; width: 48px; height: 40px; padding: 0; font: inherit; font-size: 15px; font-weight: 700; border: 1px solid var(--line); border-radius: 20px; background: none; color: var(--text-3); cursor: pointer } .mtg.on { background: var(--brand); border-color: var(--brand); color: var(--brand-ink) } .mtg.no { visibility: hidden } .mtg:disabled { cursor: default }
+.mwho li.mgu { grid-column: 1 / -1; flex-wrap: wrap } .mgu .in { min-height: 44px; font-size: 16px } .mgu [data-gname] { flex: 1 1 140px; min-width: 0 } .mgu [data-gnum] { width: 64px; text-align: right } .mgadd { margin-top: 8px }
+.mdlg .btn { min-height: 44px } .mpl { display: grid; gap: 8px } .mpr { display: flex; gap: 8px } .mpr .btn { flex: none } .mpk { flex: 1; min-width: 0; min-height: 60px; display: flex; gap: 12px; align-items: center; text-align: left; font: inherit; color: inherit; border: 1px solid var(--line); border-radius: 12px; background: none; padding: 10px 12px; cursor: pointer } .mpk.on { background: var(--brand-soft); border-color: var(--brand) } .mpk b { display: block; font-size: 16px; line-height: 1.35 } .mpk small { font-size: 14px; color: var(--text-2) }
+.mst summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; color: var(--text-2); cursor: pointer } .mst .mpk { opacity: .75 } .mhow .btn { flex: 1 } .mf { display: grid; gap: 4px; font-size: 14px; font-weight: 700; color: var(--text-2) } .mf .in { min-height: 46px; font-size: 16px; width: 100%; box-sizing: border-box }
+@media (max-width: 560px) { .mcard { grid-template-columns: minmax(0, 1fr) auto; padding: 12px 14px } .mc-n, .mc-mi { grid-column: 1 / 3; grid-row: 2 } .mc-r { grid-column: 1 / 3 } .mwho { padding: 14px } }
 </style>
 
 <div class="wrap">
@@ -1944,8 +1966,7 @@ function mealPeople(k) {
 const MEAL0 = () => ({ lunchOff: {}, dinner: {}, extraL: 0, extraD: 0, guests: [], goEat: [], stay: {}, order: {} });
 const HOW = { yoyaku: '配達', kaini: '当日', nashi: 'なし' };   // 手配は「配達」と「当日」の2つ（2026-11-15 本人。中の値は前のまま：yoyaku＝配達、kaini＝当日）
 const isNo = h => h === 'nashi';   // 夕食を頼まない日（夕食だけ選べる。2026-11-11 本人）
-const howOpts = m => Object.entries(HOW).filter(([v]) => m === 'D' || !isNo(v));
-const MEALS = { L: 'お昼', D: '夕食', B: '朝食' };
+const MEALS = { L: '昼食', D: '夕食', B: '朝食' };
 /* 泊まり（2026-12-13 本人）：その日の夜に泊まる人。名前の横のボタンで選び、次の日の朝食をその人の分だけ数える。朝食の業者などは泊まる日の order.B に持つ */
 /* 基本は泊まりの人（2026-12-14 本人）。次の日が休み（次の日の食事の一覧にいない・公休）の日だけ泊まらない。手で押した日はそちらを優先する。
    同じ人が御朱印と授与所の両方に登録されていることがあるので、次の日は名前で見る */
@@ -2149,12 +2170,15 @@ function yoyakuDlg() {
   document.getElementById('cancel').onclick = close;
   document.getElementById('ykgo').onclick = e => savePdf(yoyakuPages().map(h => () => { const t = document.createElement('div'); t.innerHTML = h; return t.firstElementChild; }), `お弁当の予約チェックシート_${wareki(Y)}.pdf`, e.currentTarget, document.getElementById('ykmsg'));   // A4横
 }
-const ovHTML = (v, opt) => opt ? '<span class="kind">—</span>' : v ? esc(v) : '<span class="ov-mi">未記入</span>';
-/* お弁当のリスト（2026-12-14 本人「お弁当をリスト化して丸三角バツの評価を入れる。来年も1日はこれ、2日はこれとしていける」「リストから選ぶ形」）。
-   rules.bento に、年をまたいで1つのリストを持つ（評価 rate・感想 memo）。食事の表に手で入れたお弁当も自動で並ぶ（業者とお弁当の名前が同じなら1つ）。
-   評価や感想を入れたときに bento へ登録し、食べた日の order.bid とつなぐ */
+/* お弁当と評価（2026-12-14 本人）：rules.bento に年をまたいで1つのリストを持つ。食事に入れたお弁当も自動で並ぶ（業者とお弁当の名前が同じなら1つ）。
+   評価は昼食だけ。年ごとに rates[年] に残し、前の年までの×が BSTOP 個たまったら、次の年から選択画面の「やめたお弁当」に下げる（消さない） */
 const RATE = { o: '○', t: '△', x: '×' };
-let mealV = 'plan', rateF = '';
+const BSTOP = 2;
+const ratesOf = b => b.rates || (b.rate ? { 2027: b.rate } : {});
+const ratePast = b => Object.entries(ratesOf(b)).filter(([y, v]) => v && Number(y) < Y);
+const rateN = (b, v) => ratePast(b).filter(x => x[1] === v).length;
+const bStopped = b => rateN(b, 'x') >= BSTOP;
+const rateHist = b => ratePast(b).map(([y, v]) => `<span class="rhy">${Number(y) - 2018}年<i class="${v}">${RATE[v]}</i></span>`).join('');
 const bKey = o => `${(o.vendor || '').trim()}|${(o.menu || '').trim()}`;
 const newBid = () => 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const bMaster = () => (S.rules.bento = S.rules.bento || []);
@@ -2169,94 +2193,85 @@ function bentoList() {
   const L = (S.rules.bento || []).map(b => ({ ...b, ms: [...(b.ms || [])], uses: [], saved: true })), byId = {}, byKey = {};
   L.forEach(b => { byId[b.id] = b; byKey[bKey(b)] = b; });
   bUses().forEach(u => { const kk = bKey(u.o); let b = byId[u.o.bid] || byKey[kk];
-    if (!b) { b = { id: 'k:' + kk, ms: [], uses: [], rate: '', memo: '' }; L.push(b); byKey[kk] = b; }
+    if (!b) { b = { id: 'k:' + kk, ms: [], uses: [], rates: {}, memo: '' }; L.push(b); byKey[kk] = b; }
     ['vendor', 'menu', 'place', 'tel', 'price', 'how'].forEach(f => { if (u.o[f]) b[f] = u.o[f]; else if (b[f] == null) b[f] = ''; });
     b.uses.push(u); if (!b.ms.includes(u.m)) b.ms.push(u.m); });
   return L;
 }
+const bOf = (k, m, L = bentoList()) => L.find(b => b.uses.some(u => u.y === Y && u.k === k && u.m === m));
 function bSave(id) {   // リストへ登録（まだなら）して、その中身を返す
-  const A = bMaster(), hit = A.find(b => b.id === id); if (hit) return hit;
-  const b = bentoList().find(x => x.id === id); if (!b) return null;
-  const n = { id: newBid(), vendor: b.vendor, menu: b.menu, place: b.place, tel: b.tel, price: b.price, how: b.how, ms: b.ms, rate: '', memo: '' };
-  A.push(n); b.uses.forEach(u => { ordWY(u.y, u.k, u.m).bid = n.id; }); return n;
+  const A = bMaster(), b = bentoList().find(x => x.id === id), hit = A.find(x => x.id === id); if (!b) return hit || null;
+  const n = hit || { id: newBid(), rates: {}, memo: '' }; if (!hit) A.push(n);
+  ['vendor', 'menu', 'place', 'tel', 'price', 'how'].forEach(f => { n[f] = b[f] || ''; }); n.ms = b.ms;
+  b.uses.forEach(u => { ordWY(u.y, u.k, u.m).bid = n.id; }); return n;
 }
-function bPut(k, m, b) { const o = ordW(k, m); ['vendor', 'tel', 'place', 'menu', 'price'].forEach(f => { o[f] = b[f] || ''; }); if (b.how && !o.how) o.how = b.how; if (b.saved) o.bid = b.id; else delete o.bid; save(); render(); }
-const RORD = { o: 0, t: 1, '': 2, x: 3 };
-const bDays = b => b.uses.map(u => `${wareki(u.d.getFullYear())} ${u.d.getMonth() + 1}/${u.d.getDate()}`).reverse();
-const rmark = v => v ? `<span class="rmk ${v}">${RATE[v]}</span>` : '<span class="rmk"></span>';
-function vBento() {
-  const all = bentoList(), n = v => all.filter(b => (b.rate || '') === v).length, xs = all.filter(b => !rateF || b.rate === rateF);
-  const row = b => { const free = b.saved && !b.uses.length, f = (nm, w, lab) => free ? `<input class="in" data-bf="${nm}" data-b="${esc(b.id)}" value="${esc(b[nm] || '')}" aria-label="${lab}" style="width:${w}px">` : nm === 'menu' ? `<b>${esc(b[nm] || '')}</b>` : esc(b[nm] || '');
-    return `<tr><td>${f('vendor', 130, '業者')}</td><td>${f('menu', 190, 'お弁当')}</td><td>${f('price', 84, '単価')}</td><td><span class="rts">${Object.entries(RATE).map(([v, l]) => `<button type="button" class="rtb ${v} ${b.rate === v ? 'on' : ''}" data-rate="${v}" data-b="${esc(b.id)}" aria-pressed="${b.rate === v}">${l}</button>`).join('')}</span></td><td><input class="in" data-bf="memo" data-b="${esc(b.id)}" value="${esc(b.memo || '')}" aria-label="感想" style="width:200px"></td><td class="rdays">${free ? `<button type="button" class="linkish del" data-bdel="${esc(b.id)}">消す</button>` : bDays(b).map(esc).join('<br>')}</td></tr>`; };
-  const sec = m => { const r = xs.filter(b => (b.ms[0] || 'L') === m).sort((a, b) => (a.uses.length ? +a.uses[0].d : Infinity) - (b.uses.length ? +b.uses[0].d : Infinity) || 0); return `<div class="row"><h3 class="plan-h">${MEALS[m]}</h3><span class="sp"></span><button type="button" class="btn" data-badd="${m}">＋ 追加</button></div>${r.length ? `<div class="scroll"><table class="t plan rt"><thead><tr><th>業者</th><th>お弁当</th><th>単価</th><th>評価</th><th>感想</th><th>日付</th></tr></thead><tbody>${r.map(row).join('')}</tbody></table></div>` : ''}`; };
-  return `<div class="card" style="display:grid;gap:14px">
-    <div class="row"><h2>お弁当のリスト</h2><span class="sp"></span><button class="btn" id="bl-back">戻る</button></div>
-    <div class="row">${[['', '全部', all.length], ...Object.entries(RATE).map(([v, l]) => [v, l, n(v)])].map(([v, l, c]) => `<button type="button" class="tog ${rateF === v ? 'on' : ''}" data-ratef="${v}" aria-pressed="${rateF === v}">${l} ${c}</button>`).join('')}</div>
-    ${['L', 'D', 'B'].map(sec).join('')}
-  </div>`;
+/* お弁当を入れる。前に入っていたお弁当もリストに残し、その日の備考（注文の締切など）は前のお弁当に付けておく（選び直すと戻る） */
+function bPut(k, m, id) {
+  const nk = `${Y}|${k}|${m}`, was = ordOf(k, m), cur = bOf(k, m); if (cur && cur.id === id) return;
+  if (cur) { const c = bSave(cur.id); if (was.note) c.notes = { ...(c.notes || {}), [nk]: was.note }; }
+  const b = bSave(id); if (!b) return;
+  const o = ordW(k, m); ['vendor', 'tel', 'place', 'menu', 'price', 'how'].forEach(f => { o[f] = b[f] || ''; });
+  if (cur || isNo(was.how)) o.note = (b.notes || {})[nk] || ''; else o.note = was.note; o.bid = b.id; save(); render();
 }
 /* 去年の同じ日（月日で合わせる） */
 const isLast = (u, k, m) => u.y === Y - 1 && u.m === m && (isEveK(k) ? isEveK(u.k) : u.k.slice(4) === k.slice(4));
-function lastBtn(list, k, m) { const o = ordOf(k, m); if (o.menu || o.vendor || isNo(o.how)) return ''; const b = list.find(x => x.uses.some(u => isLast(u, k, m)));
-  return b ? `<button type="button" class="lastb ${b.rate || ''}" data-pick="${esc(b.id)}" data-k="${k}" data-m="${m}">去年 ${b.rate ? RATE[b.rate] + ' ' : ''}${esc(b.menu || b.vendor)}</button>` : ''; }
+const mealLab = (k, m) => `${m === 'B' ? nextLab(k) : mLab(DAYS.find(x => x.k === k))} ${MEALS[m]}`;
+const mealDlg = h => { document.getElementById('dlg').innerHTML = `<div class="overlay"><div class="dlg mdlg">${h}</div></div>`; };
+const mfld = (f, l, v) => `<label class="mf">${l}<input class="in" data-mf="${f}" value="${esc(v || '')}"></label>`;
+const mval = f => document.querySelector(`#dlg [data-mf="${f}"]`).value.trim();
 function pickDlg(k, m) {
-  let cur = m; const d = DAYS.find(x => x.k === k), el = document.getElementById('dlg');
-  const draw = () => { const xs = bentoList().filter(b => (b.menu || b.vendor) && b.ms.includes(cur)).map(b => ({ b, last: b.uses.some(u => isLast(u, k, m)) })).sort((a, b) => b.last - a.last || RORD[a.b.rate || ''] - RORD[b.b.rate || '']);
-    el.innerHTML = `<div class="overlay"><div class="dlg"><h2>${m === 'B' ? nextLab(k) : mLab(d)} ${MEALS[m]}</h2>
-      <div class="row">${['L', 'D', 'B'].map(v => `<button type="button" class="tog ${cur === v ? 'on' : ''}" data-pm="${v}">${MEALS[v]}</button>`).join('')}</div>
-      <div class="picks">${xs.map(({ b, last }) => `<button type="button" class="pick" data-pick="${esc(b.id)}" data-k="${k}" data-m="${m}">${rmark(b.rate)}<span class="pk"><b>${esc(b.menu || b.vendor)}</b><small>${[b.menu ? b.vendor : '', b.price, last ? '去年の同じ日' : '', b.memo].filter(Boolean).map(esc).join('　')}</small></span></button>`).join('') || '<p class="kind">ありません</p>'}</div>
-      <div class="row"><span class="sp"></span><button type="button" class="btn" id="cancel">閉じる</button></div></div></div>`;
-    document.getElementById('cancel').onclick = close; el.querySelectorAll('[data-pm]').forEach(x => { x.onclick = () => { cur = x.dataset.pm; draw(); }; }); };
-  draw();
+  const at = `data-k="${k}" data-m="${m}"`, L = bentoList(), now = (bOf(k, m, L) || {}).id, no = isNo(ordOf(k, m).how), last = b => b.uses.some(u => isLast(u, k, m)), top = b => b.id === now ? 0 : last(b) ? 1 : 2;
+  const xs = L.filter(b => (b.menu || b.vendor) && b.ms.includes(m)).sort((a, b) => top(a) - top(b) || rateN(a, 'x') - rateN(b, 'x') || rateN(b, 'o') - rateN(a, 'o')), bad = b => bStopped(b) && b.id !== now, ng = xs.filter(bad);
+  const row = b => `<div class="mpr"><button type="button" class="mpk ${b.id === now || (!now && !no && last(b) && !bad(b)) ? 'on' : ''}" data-mset="${esc(b.id)}" ${at}><span><b>${esc(b.menu || b.vendor)}</b><small>${[last(b) ? '去年の同じ日' : '', b.menu ? b.vendor : '', b.price, b.memo].filter(Boolean).map(esc).join('　')}</small></span><span class="rhs">${rateHist(b)}</span></button>${b.id === now ? `<button type="button" class="btn" data-medit="${esc(b.id)}" ${at}>直す</button>` : b.saved && !b.uses.length && !Object.values(ratesOf(b)).some(Boolean) ? `<button type="button" class="btn" data-mbdel="${esc(b.id)}" ${at}>消す</button>` : ''}</div>`;
+  mealDlg(`<h2>${mealLab(k, m)}</h2><div class="mpl">${xs.filter(b => !bad(b)).map(row).join('')}</div>${ng.length ? `<details class="mst"><summary>やめたお弁当 ${ng.length}</summary><div class="mpl">${ng.map(row).join('')}</div></details>` : ''}
+    <div class="row"><button type="button" class="btn" data-mnew ${at}>新しいお弁当</button>${m === 'D' ? `<button type="button" class="btn ${no ? 'pri' : ''}" data-mno ${at}>なし</button>` : ''}${now || no ? `<button type="button" class="btn" data-mclear ${at}>未定</button>` : ''}<span class="sp"></span><button type="button" class="btn" data-mclose>閉じる</button></div>`);
 }
+function bentoEditDlg(k, m) {
+  const o = ordOf(k, m), at = `data-k="${k}" data-m="${m}"`;
+  mealDlg(`<h2>${mealLab(k, m)}</h2><div class="row mhow">${[['yoyaku', '配達'], ['kaini', '当日'], ['', '未定']].map(([v, l]) => `<button type="button" class="btn ${o.how === v ? 'pri' : ''}" data-mhow="${v}" aria-pressed="${o.how === v}">${l}</button>`).join('')}</div>
+    ${mfld('menu', 'お弁当', o.menu)}${mfld('vendor', '業者', o.vendor)}${mfld('place', '場所', o.place)}${mfld('price', '単価', o.price)}${mfld('note', '備考', o.note)}
+    <div class="row"><button type="button" class="btn" data-mpick ${at}>戻る</button><span class="sp"></span><button type="button" class="btn pri" data-msave ${at}>登録</button></div>`);
+}
+function bentoSave(k, m) {
+  const v = { menu: mval('menu'), vendor: mval('vendor'), place: mval('place'), price: yenFmt(mval('price')) }, note = mval('note'), how = document.querySelector('#dlg [data-mhow].pri').dataset.mhow;
+  if (!v.menu && !v.vendor) { document.querySelector('#dlg [data-mf="menu"]').focus(); return; }
+  const was = ordOf(k, m), b = bSave((bOf(k, m) || {}).id), uses = b ? bentoList().find(x => x.id === b.id).uses : [];
+  uses.forEach(u => { const o = ordWY(u.y, u.k, u.m); ['menu', 'vendor', 'place'].forEach(f => { if (v[f] !== was[f]) o[f] = v[f]; }); if (v.vendor !== was.vendor) o.tel = ''; });   // 名前・業者・場所の直しは、同じお弁当のほかの日にも
+  const o = ordW(k, m); Object.assign(o, v, { note, how }); if (b) { Object.assign(b, v, { how }); if (v.vendor !== was.vendor) b.tel = ''; }
+  close(); save(); render();
+}
+function bentoAdd(k, m) {
+  const menu = mval('menu'), vendor = mval('vendor'), price = yenFmt(mval('price')); if (!menu && !vendor) { document.querySelector('#dlg [data-mf="menu"]').focus(); return; }
+  const L = bentoList(), same = L.find(b => bKey(b) === bKey({ vendor, menu })), shop = L.find(b => vendor && b.vendor === vendor && b.place) || {}; let id = same && same.id;
+  if (same) { const b = bSave(id); id = b.id; if (price) b.price = price; if (!b.ms.includes(m)) b.ms = [...b.ms, m]; }
+  else { id = newBid(); bMaster().push({ id, vendor, menu, price, place: shop.place || '', tel: shop.tel || '', how: '', ms: [m], rates: {}, memo: '' }); }
+  close(); bPut(k, m, id); save(); render();
+}
+/* 未定：個数があって、お弁当も業者も決まっていない食事 */
+const mealTodo = k => dayMeals(k).filter(x => x.n && !(x.o.menu || x.o.vendor) && !isNo(x.o.how)).length;
+/* 食事の画面（2026-12-14 本人「もっとシンプルに」）：1日ずつ。日付の並び・その日の3食・名簿だけ。泊まりのボタンはなくし、その日の「朝」で数える（中の値は前の日の stay のまま） */
 function vMeal() {
-  if (mealV === 'list') return vBento();
-  const BL = bentoList();
   const KD = mDays(); if (!KD.some(d => d.k === mealK)) mealK = (KD.find(d => d.k === key(new Date())) || KD[1] || KD[0] || {}).k;
   const d = KD.find(x => x.k === mealK); if (!d) return '<div class="card">日程がありません</div>';
-  const k = d.k, M = mealOf(k), ps = mealPeople(k), pk = prevK(k), bs = pk ? mealPeople(pk).filter(p => stayOn(pk, p)) : [];
-  // 準備の状況：手配が要るのは個数が1以上の食事
-  const items = KD.flatMap(x => { const n = mealCount(x.k); return mealsOf(x.k).map(m => ({ x, m, n: n[m], o: ordOf(x.k, m) })).filter(it => it.n > 0); });
-  const cnt = h => items.filter(it => it.o.how === h).length, noShop = items.filter(it => !it.o.vendor && !isNo(it.o.how)).length, noB = items.filter(it => isNo(it.o.how)).length;
-  const totL = KD.reduce((a, x) => a + mealCount(x.k).L, 0), totD = KD.reduce((a, x) => a + mealCount(x.k).D, 0), totB = KD.reduce((a, x) => a + mealCount(x.k).B, 0);
-  const stat = (l, v, cls = '') => `<div class="mstat ${cls}"><span>${l}</span><b>${v}</b></div>`;
-  const inp = (x, m, f, ph, w) => isNo(ordOf(x.k, m).how) ? `<span class="nodash" style="width:${w}px">—</span>` : `<input class="in" data-of="${m},${f}" data-k="${x.k}" value="${esc(ordOf(x.k, m)[f])}" placeholder="${ph}" style="width:${w}px">`;
-  const howSel = (x, m) => { const h = ordOf(x.k, m).how; return `<select class="in hsel ${h || 'mi'}" data-of="${m},how" data-k="${x.k}"><option value="">未定</option>${howOpts(m).map(([v, l]) => `<option value="${v}" ${h === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`; };
-  // 日ごとに並べる（2026-11-15 本人）：1日1〜2行（お昼、三が日は夕食も）。電話番号と備考も入れられる
-  const cntCell = (x, m, n) => isEveK(x.k) && m !== 'B' ? `<td class="n"><input class="in" type="number" min="0" inputmode="numeric" data-mxin="${m === 'L' ? 'extraL' : 'extraD'}" data-k="${x.k}" value="${n || ''}" placeholder="個数" style="width:68px;text-align:right"></td>` : `<td class="n"><b>${n}</b></td>`;   // 12/31は個数を手で入れる
-  const planCells = (x, m, n) => n || isEveK(x.k) ? `${cntCell(x, m, n)}<td>${inp(x, m, 'vendor', '業者', 120)}</td><td>${inp(x, m, 'place', '場所', 120)}</td><td><span class="mcell">${inp(x, m, 'menu', 'お弁当', 120)}${isNo(ordOf(x.k, m).how) ? '' : `<button type="button" class="btn sel" data-popen="${m}" data-k="${x.k}">選ぶ</button>`}</span>${lastBtn(BL, x.k, m)}</td><td>${howSel(x, m)}</td><td>${inp(x, m, 'price', '', 84)}</td><td><input class="in" data-of="${m},note" data-k="${x.k}" value="${esc(ordOf(x.k, m).note)}" placeholder="備考" style="width:200px"></td>` : '<td class="n kind">0</td><td colspan="6" class="kind">なし</td>';
-  // お昼と夕食で表を分ける（2026-11-15 本人：チェックシートと同じ分け方）
-  const planOf = m => KD.filter(x => mealsOf(x.k).includes(m)).map(x => { const n = mealCount(x.k); return `<tr class="${(m === 'B' && !lateB(x.k) ? key(nextD(x.k)) : x.k) === k ? 'cur' : ''}"><td class="pd"><button class="linkish ${dayCls(x)}" data-mday="${m === 'B' && !lateB(x.k) ? key(nextD(x.k)) : x.k}" data-mgo="1">${m === 'B' ? nextLab(x.k) : mLab(x)}</button>${m === 'B' ? ` <span class="kind">${isEveK(x.k) ? '12/31' : x.label}泊</span>` : ''}${isEveK(x.k) && m === 'D' ? ' <span class="kind">年越しそば</span>' : ''}</td>${planCells(x, m, n[m])}</tr>`; }).join('');
-  const planTable = m => `<h3 class="plan-h">${MEALS[m]}${m === 'D' ? '<span class="kind">（12/31の夜・三が日・三連休）</span>' : ''}</h3><div class="scroll"><table class="t plan"><thead><tr><th>日付</th><th class="n">個数</th><th>業者</th><th>お店の場所</th><th>お弁当</th><th>手配</th><th>単価</th><th>備考</th></tr></thead><tbody>${planOf(m)}</tbody></table></div>`;
-  const chips = KD.map(x => { const n = mealCount(x.k); return `<button class="dchip ${dayCls(x)} ${x.k === k ? 'on' : ''}" data-mday="${x.k}">${x.kind === 'eve' ? '12/31' : x.label}<small>${x.kind === 'eve' ? '' : `（${x.sub}）`}${prevK(x.k) && mealCount(prevK(x.k)).B ? `朝${mealCount(prevK(x.k)).B}・` : ''}昼${n.L}${hasDinner(x.k) ? `・${isEveK(x.k) ? 'そば' : '夕'}${n.D}` : ''}${n.B && lateB(x.k) ? `・翌朝${n.B}` : ''}</small></button>`; }).join('');
-  const grps = ['神職', '臨時神職', '巫女', '授与所（男性）', '御朱印', '台所', '本殿'];
-  const hd = hasDinner(k), ev = isEveK(k), cs = ev ? 1 : hd ? 3 : 2;
-  const stayB = (on, at, lab = '泊まり') => ` <button class="tog sm ${on ? 'on' : ''}" ${at} aria-pressed="${!!on}">${lab}</button>`, stayP = p => {   // 朝食の印（前の日に泊まった人）と、今夜の泊まりのボタン。宮司と真奈美は住んでいるので、その日の朝食のボタン
-    const at = sk => `data-mst="${esc(p.key)}" data-k="${sk}"`;
-    if (KOIZUMI.includes(p.name)) { const q = pk && mealPeople(pk).find(x => x.name === p.name); return (q ? stayB(stayOn(pk, q), `data-mst="${esc(q.key)}" data-k="${pk}"`, '朝食') : '') + (lateB(k) ? stayB(stayOn(k, p), at(k), `${nextMD(k)}の朝食`) : ''); }
-    return (bs.some(q => q.name === p.name) ? ' <span class="tag">朝食</span>' : '') + (!p.off && canStay(k, p) ? stayB(stayOn(k, p), at(k)) : ''); };
-  const rows = grps.map(g => { const xs = ps.filter(p => p.grp === g); if (!xs.length) return '';
-    return `<tr class="grp"><td colspan="${cs}">${g}（${xs.filter(p => !p.off).length}人）${g === '神職' ? ' <span class="kind">神社くんの公休申告から</span>' : g === '臨時神職' ? ' <span class="kind">神社くんのホームから</span>' : ''}</td></tr>` + xs.map(p => p.off
-      ? `<tr class="off"><td>${esc(p.name)}${stayP(p)}${ev ? ' <span class="tag">公休</span>' : ''}</td>${ev ? '' : `<td colspan="${cs - 1}"><span class="tag">公休</span></td>`}</tr>`
-      : `<tr><td>${esc(p.name)}${stayP(p)}</td>${ev ? '</tr>' : `<td><button class="tog ${lunchOn(k, p) ? 'on' : ''}" data-ml="${p.key}" aria-pressed="${lunchOn(k, p)}">${lunchOn(k, p) ? 'あり' : 'なし'}</button></td>${hd ? `<td><button class="tog ${dinnerOn(k, p) ? 'on' : ''}" data-md="${p.key}" aria-pressed="${dinnerOn(k, p)}">${dinnerOn(k, p) ? 'あり' : 'なし'}</button></td>` : ''}</tr>`}`).join(''); }).join('');
-  const bOnly = bs.filter(q => !ps.some(p => p.name === q.name)), bRows = bOnly.length ? `<tr class="grp"><td colspan="${cs}">朝食のみ（${bOnly.length}人）</td></tr>${bOnly.map(q => `<tr><td>${esc(q.name)} <span class="tag">朝食</span></td>${ev ? '' : `<td colspan="${cs - 1}"></td>`}</tr>`).join('')}` : '';   // 前の日に泊まって、この日は出ない人
-  const gtog = (i, m, on) => `<button class="tog ${on ? 'on' : ''}" data-gm="${i},${m}" aria-pressed="${!!on}">${on ? 'あり' : 'なし'}</button>`;
-  const gRows = guestsOf(k).map((g, i) => `<tr><td><span class="row" style="gap:6px;flex-wrap:nowrap"><input class="in" data-gname="${i}" value="${esc(g.name || '')}" placeholder="名前（来客・予備など）" style="width:200px"><input class="in" type="number" min="1" inputmode="numeric" data-gnum="${i}" value="${gCnt(g)}" aria-label="個数" style="width:60px;text-align:right"><span>個</span><button class="btn" data-gdel="${i}" aria-label="この行を消す">消す</button></span></td><td>${gtog(i, 'L', g.L)}</td>${hd ? `<td>${gtog(i, 'D', g.D)}</td>` : ''}</tr>`).join('');
-  return `<div class="card" style="display:grid;gap:14px">
-    <div class="row"><h2>食事の準備</h2><span class="sp"></span><button class="btn pri" id="meibo-pdf">お弁当の名簿</button><button class="btn pri" id="bl-open">お弁当のリスト</button><button class="btn pri" id="yoyaku-pdf">予約のチェックシート</button></div>
-    <div class="mstats">${stat('お昼の合計', `${totL}個`)}${stat('夕食の合計', `${totD}個`)}${stat('朝食の合計', `${totB}個`)}${stat('配達', `${cnt('yoyaku')}件`, 'ok')}${stat('当日', `${cnt('kaini')}件`, 'kaini')}${stat('夕食なし', `${noB}件`, 'nb')}${stat('手配 未定', `${cnt('')}件`, cnt('') ? 'mi' : '')}${stat('お店 未記入', `${noShop}件`, noShop ? 'mi' : '')}</div>
-    ${planTable('L')}${KD.some(x => hasDinner(x.k)) ? planTable('D') : ''}${KD.some(x => hasB(x.k)) ? planTable('B') : ''}
-    <p class="kind" style="margin:0">業者を入れると、ほかの日に同じ業者の場所があれば自動で入ります。</p>
-  </div>
-  <div class="card" style="display:grid;gap:12px" id="mealday">
-    <div class="dchips">${chips}</div>
-    <div class="row"><h2>${mDate(d)}</h2><span class="sp"></span><button class="btn pri" id="bento-pdf">お弁当の手配表</button></div>
-    <div class="orders">${dayMeals(k).map(({ sk, m, name, n, o }) => `<section class="order">
-      <div class="order-h"><b>${name}</b><span class="order-n"><b>${n}</b>${isNo(o.how) ? '人' : '個'}</span></div>
-      ${n || (isEveK(sk) && m !== 'B') ? `<dl class="oinfo"><dt>業者</dt><dd data-ov="${m},vendor" data-k="${sk}" ${isNo(o.how) ? 'data-opt="1"' : ''}>${ovHTML(o.vendor, isNo(o.how))}</dd><dt>お店の場所</dt><dd data-ov="${m},place" data-k="${sk}" ${isNo(o.how) ? 'data-opt="1"' : ''}>${ovHTML(o.place, isNo(o.how))}</dd>${o.tel ? `<dt>電話番号</dt><dd data-ov="${m},tel" data-k="${sk}" ${isNo(o.how) ? 'data-opt="1"' : ''}>${ovHTML(o.tel, isNo(o.how))}</dd>` : ''}<dt>お弁当</dt><dd data-ov="${m},menu" data-k="${sk}" ${isNo(o.how) ? 'data-opt="1"' : ''}>${ovHTML(o.menu, isNo(o.how))}</dd><dt>手配</dt><dd>${o.how ? `<span class="hw ${o.how}">${HOW[o.how]}</span>` : '<span class="ov-mi">未定</span>'}</dd><dt>単価</dt><dd data-ov="${m},price" data-k="${sk}" ${isNo(o.how) ? 'data-opt="1"' : ''}>${ovHTML(o.price, isNo(o.how))}</dd>${o.note ? `<dt>備考</dt><dd>${esc(o.note)}</dd>` : ''}</dl>` : '<p class="kind">この日はありません</p>'}
-    </section>`).join('')}</div>
-    ${isEveK(k) ? '<p class="kind" style="margin:0">12/31は決まった人がいないので、お昼と年越しそばの個数を上の表で手入力します。</p>' + `<div class="scroll"><table class="t meal"><thead><tr><th>名前</th></tr></thead><tbody>${rows}${bRows}</tbody></table></div>` : `<div class="scroll"><table class="t meal"><thead><tr><th>名前</th><th>お昼</th>${hd ? '<th>夕食</th>' : ''}</tr></thead><tbody>${rows}${bRows}
-      <tr class="grp"><td colspan="${cs}">追加（来客・予備など）（${guestsOf(k).reduce((a, g) => a + gCnt(g), 0)}個）</td></tr>${gRows}<tr><td colspan="${cs}"><button class="btn" id="guest-add">＋ 追加</button></td></tr></tbody></table></div>`}
+  const k = d.k, ev = isEveK(k), hd = hasDinner(k), pk = prevK(k), late = lateB(k), ps = mealPeople(k), prev = pk ? mealPeople(pk) : [], BL = bentoList(), left = KD.reduce((a, x) => a + mealTodo(x.k), 0);
+  const chips = KD.map(x => { const t = mealTodo(x.k); return `<button type="button" class="mday ${dayCls(x)} ${x.k === k ? 'on' : ''}" data-mday="${x.k}" ${x.k === k ? 'aria-current="date"' : ''} aria-label="${mLab(x)}${t ? ' 未定あり' : ''}">${x.kind === 'eve' ? '12/31' : x.label}<small>${mLab(x).match(/（(.)/)[1]}</small>${t ? '<i></i>' : ''}</button>`; }).join('');
+  const card = ({ sk, m, name, n, o }) => { const no = isNo(o.how), set = no || o.menu || o.vendor, b = bOf(sk, m, BL), at = `data-k="${sk}" data-m="${m}"`;
+    return `<section class="mcard"><b class="mc-m">${name}</b><button type="button" class="${set ? 'mc-n' : 'btn mc-mi'}" data-mpick ${at}>${set ? `<strong>${no ? 'なし' : esc(o.menu || o.vendor)}</strong>${no ? '' : `<span>${[o.menu ? o.vendor : '', o.price].filter(Boolean).map(esc).join('　')}${(o.menu && o.vendor) || o.price ? '　' : ''}${HOW[o.how] || '<em>手配 未定</em>'}</span>${o.note ? `<span>${esc(o.note)}</span>` : ''}`}` : '未定'}</button>
+      <span class="mc-c">${isEveK(sk) && m !== 'B' ? `<input class="in" type="number" min="0" inputmode="numeric" data-mxin="${m === 'L' ? 'extraL' : 'extraD'}" data-k="${sk}" value="${n || ''}" aria-label="${name}の個数">` : `<b>${n}</b>`}${no ? '人' : '個'}</span>
+      ${m === 'L' && b ? `<div class="mc-r">${Object.entries(RATE).map(([v, l]) => `<button type="button" class="${v} ${ratesOf(b)[Y] === v ? 'on' : ''}" data-mrate="${v}" data-b="${esc(b.id)}" aria-pressed="${ratesOf(b)[Y] === v}">${l}</button>`).join('')}<span class="rhs">${rateHist(b)}</span></div>` : ''}</section>`; };
+  const tg = (on, at, l, lab, fix) => `<button type="button" class="mtg ${on ? 'on' : ''}" ${at} aria-pressed="${!!on}" aria-label="${esc(lab)}" ${fix ? 'disabled' : ''}>${l}</button>`, can = (sk, q) => canStay(sk, q) && (!q.off || KOIZUMI.includes(q.name));
+  const asa = (p, sk, list, l) => { const q = list.find(x => x.key === p.key) || list.find(x => x.name === p.name); return q && can(sk, q) ? tg(stayOn(sk, q), `data-mst="${esc(q.key)}" data-k="${sk}"`, l, `${p.name} ${l}`, stayFix(sk, q)) : '<span class="mtg no"></span>'; };
+  const hasA = pk && prev.some(q => can(pk, q)), hasZ = late && ps.some(q => can(k, q)), gap = '<span class="mtg no"></span>';
+  const line = p => `<li><span>${esc(p.name)}${p.off ? '<em>公休</em>' : ''}</span>${hasA ? asa(p, pk, prev, '朝') : ''}${ev ? '' : p.off || p.only ? gap + (hd ? gap : '') : tg(lunchOn(k, p), `data-ml="${esc(p.key)}"`, '昼', p.name + ' 昼') + (hd ? tg(dinnerOn(k, p), `data-md="${esc(p.key)}"`, '夕', p.name + ' 夕') : '')}${hasZ ? (p.only ? gap : asa(p, k, ps, '翌朝')) : ''}</li>`;
+  const only = prev.filter(q => can(pk, q) && !ps.some(p => p.name === q.name)).map(q => ({ ...q, off: false, only: true }));   // 前の日にいて、この日は出ない人（朝食だけ）
+  const grp = (g, xs) => xs.length ? `<h3>${g}</h3><ul>${xs.map(line).join('')}</ul>` : '';
+  const guests = ev ? '' : `<h3>追加</h3><ul>${guestsOf(k).map((g, i) => `<li class="mgu"><input class="in" data-gname="${i}" value="${esc(g.name || '')}" aria-label="名前"><input class="in" type="number" min="1" inputmode="numeric" data-gnum="${i}" value="${gCnt(g)}" aria-label="個数">${tg(g.L, `data-gm="${i},L"`, '昼', '追加 昼')}${hd ? tg(g.D, `data-gm="${i},D"`, '夕', '追加 夕') : ''}<button type="button" class="btn" data-gdel="${i}">消す</button></li>`).join('')}</ul><button type="button" class="btn mgadd" id="guest-add">＋ 追加</button>`;
+  return `<div class="meal1" id="mealday">
+    <div class="row"><h2>食事</h2><span class="sp"></span>${typeof meiboDlg === 'function' ? '<button type="button" class="btn" id="meibo-pdf">名簿PDF</button>' : ''}<button type="button" class="btn" id="yoyaku-pdf">チェックシート</button></div>
+    <div class="dchips mdays">${chips}</div>
+    <div class="row"><h2>${mLab(d)}</h2><button type="button" class="btn" id="bento-pdf">手配表</button><span class="sp"></span>${left ? `<button type="button" class="mleft" data-mnext>未定 ${left}件</button>` : ''}</div>
+    ${dayMeals(k).map(card).join('')}
+    <section class="mwho"><h2>名簿</h2>${['神職', '臨時神職', '巫女', '授与所（男性）', '御朱印', '台所', '本殿'].map(g => grp(g, ps.filter(p => p.grp === g))).join('')}${grp('朝食だけ', only)}${guests}</section>
   </div>`;
 }
 document.addEventListener('click', e => {
@@ -2270,7 +2285,7 @@ document.addEventListener('click', e => {
   if (e.target.closest('#gmk')) { const has = Object.values(S.goAssign).some(a => a.length) || Object.values(S.kitchen).some(v => Array.isArray(v) ? v.length : v); if (has && !gSure) { gSure = true; render(); return; } gSure = false; gDraft(); save(); render(); return; }
   if (gSure && tab === 'goshuin') { gSure = false; render(); }
   const ge = e.target.closest('[data-gedit]'); if (ge) { gEditDlg(ge.dataset.gedit, ge.dataset.team); return; }
-  const md = e.target.closest('[data-mday]'); if (md) { mealK = md.dataset.mday; render(); if (md.dataset.mgo) document.getElementById('mealday').scrollIntoView({ block: 'start' }); return; }
+  const md = e.target.closest('[data-mday]'); if (md) { mealK = md.dataset.mday; render(); return; }
   const ml = e.target.closest('[data-ml]'); if (ml) { const M = mealW(mealK), p = mealPeople(mealK).find(x => x.key === ml.dataset.ml); M.lunchOff[p.key] = lunchOn(mealK, p); if (!M.lunchOff[p.key]) delete M.lunchOff[p.key]; save(); render(); return; }
   const mdn = e.target.closest('[data-md]'); if (mdn) { const M = mealW(mealK), p = mealPeople(mealK).find(x => x.key === mdn.dataset.md); const v = !dinnerOn(mealK, p); if (v === dinnerDefault(mealK, p)) delete M.dinner[p.key]; else M.dinner[p.key] = v; save(); render(); return; }
   if (e.target.closest('#guest-add')) { guestsW(mealK).push({ name: '', L: true, D: hasDinner(mealK) }); save(); render(); const ins = document.querySelectorAll('[data-gname]'); if (ins.length) ins[ins.length - 1].focus(); return; }
@@ -2280,37 +2295,33 @@ document.addEventListener('click', e => {
   const xc = e.target.closest('[data-xcell]'); if (xc) { const t = S.temps[xc.dataset.id]; if (t.days[xc.dataset.xcell]) delete t.days[xc.dataset.xcell]; else t.days[xc.dataset.xcell] = true; save(); render(); return; }
   const xr = e.target.closest('[data-xrm]'); if (xr) { if (!xr.dataset.sure) { xr.dataset.sure = 1; xr.textContent = 'もう一度押すと削除'; return; } delete S.temps[xr.dataset.xrm]; save(); render(); return; }
   if (e.target.closest('#temp-add')) { const v = document.getElementById('temp-new').value.trim(); if (v) { S.temps['x' + Date.now()] = { name: v, days: {} }; save(); render(); } return; }
-  const oh = e.target.closest('[data-oh]'); if (oh) { const [m, v] = oh.dataset.oh.split(','), o = ordW(mealK, m); o.how = o.how === v ? '' : v; save(); render(); return; }
   if (e.target.closest('#bento-pdf')) { bentoDlg(); return; }
   if (e.target.closest('#meibo-pdf')) { meiboDlg(); return; }
   if (e.target.closest('#yoyaku-pdf')) { yoyakuDlg(); return; }
-  if (e.target.closest('#bl-open')) { mealV = 'list'; rateF = ''; render(); scrollTo(0, 0); return; }
-  if (e.target.closest('#bl-back')) { mealV = 'plan'; render(); return; }
-  const rf = e.target.closest('[data-ratef]'); if (rf) { rateF = rf.dataset.ratef; render(); return; }
-  const rt = e.target.closest('[data-rate]'); if (rt) { const b = bSave(rt.dataset.b); if (b) { b.rate = b.rate === rt.dataset.rate ? '' : rt.dataset.rate; save(); render(); } return; }
-  const ba = e.target.closest('[data-badd]'); if (ba) { const id = newBid(); bMaster().push({ id, vendor: '', menu: '', place: '', tel: '', price: '', how: '', ms: [ba.dataset.badd], rate: '', memo: '' }); rateF = ''; save(); render(); const i = document.querySelector(`[data-bf="vendor"][data-b="${id}"]`); if (i) i.focus(); return; }
-  const bd = e.target.closest('[data-bdel]'); if (bd) { const b = bMaster().find(x => x.id === bd.dataset.bdel); if (b && (!(b.vendor || b.menu) || confirm(`「${b.menu || b.vendor}」を消しますか？`))) { S.rules.bento = bMaster().filter(x => x !== b); save(); render(); } return; }
-  const po = e.target.closest('[data-popen]'); if (po) { pickDlg(po.dataset.k, po.dataset.popen); return; }
-  const pi = e.target.closest('[data-pick]'); if (pi) { const b = bentoList().find(x => x.id === pi.dataset.pick); close(); if (b) bPut(pi.dataset.k, pi.dataset.m, b); return; }
+  const mt = e.target.closest('[data-mpick],[data-mset],[data-medit],[data-mbdel],[data-mnew],[data-mno],[data-mclear],[data-mclose],[data-mhow],[data-msave],[data-madd],[data-mrate],[data-mnext]');
+  if (mt) { const q = mt.dataset, { k, m } = q;
+    if ('mpick' in q) pickDlg(k, m);
+    else if ('mset' in q) { close(); bPut(k, m, q.mset); }
+    else if ('medit' in q) bentoEditDlg(k, m);
+    else if ('mbdel' in q) { S.rules.bento = bMaster().filter(x => x.id !== q.mbdel); save(); pickDlg(k, m); }
+    else if ('mnew' in q) mealDlg(`<h2>${mealLab(k, m)}</h2>${mfld('menu', 'お弁当')}${mfld('vendor', '業者')}${mfld('price', '単価')}<div class="row"><button type="button" class="btn" data-mpick data-k="${k}" data-m="${m}">戻る</button><span class="sp"></span><button type="button" class="btn pri" data-madd data-k="${k}" data-m="${m}">登録</button></div>`);
+    else if ('mno' in q || 'mclear' in q) { const c = bOf(k, m), nt = ordOf(k, m).note; if (c) { const b = bSave(c.id); if (nt) b.notes = { ...(b.notes || {}), [`${Y}|${k}|${m}`]: nt }; }   // 夕食を頼まない／未定に戻す。前のお弁当はリストに残る
+      const o = ordW(k, m); ['vendor', 'menu', 'place', 'tel', 'price', 'note', 'how'].forEach(f => { o[f] = ''; }); delete o.bid; if ('mno' in q) o.how = 'nashi'; close(); save(); render(); }
+    else if ('mclose' in q) close();
+    else if ('mhow' in q) document.querySelectorAll('#dlg [data-mhow]').forEach(x => { x.classList.toggle('pri', x === mt); x.setAttribute('aria-pressed', x === mt); });
+    else if ('msave' in q) bentoSave(k, m);
+    else if ('madd' in q) bentoAdd(k, m);
+    else if ('mrate' in q) { const b = bSave(q.b); if (b) { const R = { ...ratesOf(b) }; if (R[Y] === q.mrate) delete R[Y]; else R[Y] = q.mrate; b.rates = R; delete b.rate; save(); render(); } }
+    else if ('mnext' in q) { const ds = mDays(), i = ds.findIndex(x => x.k === mealK); for (let n = 1; n <= ds.length; n++) { const x = ds[(i + n) % ds.length]; if (mealTodo(x.k)) { mealK = x.k; break; } } render(); }
+    return; }
   const tr = e.target.closest('[data-trm]'); if (tr) { S.tomari = (S.tomari || []).filter(n => n !== tr.dataset.trm); save(); render(); return; }
   if (e.target.closest('#tomari-add')) { const v = document.getElementById('tomari-new').value.trim(); if (v && !(S.tomari || []).includes(v)) { S.tomari = [...(S.tomari || []), v]; save(); render(); } return; }
 });
-document.addEventListener('change', e => { const el = e.target, of = el.dataset && el.dataset.of;
-  if (el.dataset && el.dataset.bf) { const b = bSave(el.dataset.b), f = el.dataset.bf, v = el.value.trim(); if (b) { b[f] = f === 'price' ? yenFmt(v) : v; el.value = b[f]; document.querySelectorAll(`[data-b="${CSS.escape(el.dataset.b)}"]`).forEach(x => { x.dataset.b = b.id; }); save(); } return; }   // お弁当のリスト
+document.addEventListener('change', e => { const el = e.target;
   if (el.dataset && el.dataset.gnum != null) { const g = guestsW(mealK)[Number(el.dataset.gnum)]; if (g) { g.n = Math.max(1, Math.floor(Number(el.value) || 1)); save(); render(); } return; }   // 追加の人数
   if (el.dataset && el.dataset.gname != null) { const g = guestsW(mealK)[Number(el.dataset.gname)]; if (g) { g.name = el.value.trim(); save(); } return; }   // 追加の人の名前
   if (el.dataset && el.dataset.mxin) { const M = mealW(el.dataset.k); M[el.dataset.mxin] = Math.max(0, Math.floor(Number(el.value) || 0)); save(); render(); return; }   // 12/31の個数
-  if (!of) return;
-  const [m, f] = of.split(','), k = el.dataset.k || mealK, v = f === 'price' ? yenFmt(el.value.trim()) : el.value.trim(), was = ordOf(k, m), o = ordW(k, m);
-  if (f === 'price' || f === 'note') { o.price = was.price; o.note = was.note; } o[f] = v; if (f === 'price') el.value = v;
-  if (f === 'note') { const nw = ordOf(k, m); o.price = nw.price; o.note = nw.note; el.value = nw.note; document.querySelectorAll(`[data-of="${m},price"][data-k="${k}"]`).forEach(x => { x.value = nw.price; }); document.querySelectorAll(`[data-ov="${m},price"][data-k="${k}"]`).forEach(x => { x.innerHTML = ovHTML(nw.price, !!x.dataset.opt); }); }
-  const sync = (ff, val) => { document.querySelectorAll(`[data-of="${m},${ff}"][data-k="${k}"]`).forEach(x => { if (x !== el) x.value = val; }); document.querySelectorAll(`[data-ov="${m},${ff}"][data-k="${k}"]`).forEach(x => { x.innerHTML = ovHTML(val, !!x.dataset.opt); }); };
-  sync(f, v);
-  if (f === 'vendor' && v !== was.vendor) o.tel = '';
-  if (o.bid) { const b = bMaster().find(x => x.id === o.bid); if (!b || (f === 'menu' && v !== was.menu) || (f === 'vendor' && was.vendor && v !== was.vendor)) delete o.bid; else if (['vendor', 'price', 'place'].includes(f)) b[f] = v; }   // 別のお弁当に変えたら、リストとのつながりを外す
-  if (f === 'vendor' && v) { const all = [...mDays().flatMap(x => ['L', 'D', 'B'].map(mm => ordOf(x.k, mm))), EVE_SOBA].filter(x => x !== o && x.vendor === v);
-    ['place', 'tel'].forEach(ff => { if (o[ff]) return; const hit = all.find(x => x[ff]); if (hit) { o[ff] = hit[ff]; sync(ff, hit[ff]); } }); }
-  save(); if (f === 'how' || !el.closest('.plan')) render(); });
+});
 document.addEventListener('keydown', e => { const c = e.target.closest?.('[data-gcell],[data-kcell]'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); c.click(); }
   if (e.target.id === 'tomari-new' && e.key === 'Enter') { e.preventDefault(); document.getElementById('tomari-add').click(); }
   if (e.target.id === 'temp-new' && e.key === 'Enter') { e.preventDefault(); document.getElementById('temp-add').click(); }
