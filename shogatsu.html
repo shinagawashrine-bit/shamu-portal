@@ -336,13 +336,15 @@ table.plan td.pd { font-weight: 700 } .plan-h { font-size: 15px; margin: 6px 0 -
 .bt.yk .bt-top { padding-bottom: 6px; border-bottom-width: 2px; align-items: baseline } .bt.yk .bt-t { font-size: 18px; letter-spacing: .05em } .bt.yk .bt-d.sm { font-size: 15px; color: #5f5357 } .bt.yk .bt-top > div:first-child { display: flex; align-items: baseline; gap: 14px }   /* チェックシートはA4横（2026-11-15 本人） */
 .bt-d.sm { font-size: 22px }
 /* お弁当の名簿（A4縦。1日ごとに 神職／巫女／御朱印＋台所。2026-12-09 本人：11/30の名簿を正月の画面から出す） */
-.mb-day { border: 1.5px solid #d9cfd1; border-radius: 10px; overflow: hidden }
-.mb-dh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 12px; padding: 7px 14px; background: #f4e9ea }
-.mb-dh b { font-size: 19px } .mb-dh .mb-k { font-size: 13px; color: #5f5357 } .mb-dh .mb-c { margin-left: auto; font-size: 14px; color: #5f5357 } .mb-dh .mb-c b { font-size: 18px; color: #2a2224 }
-.mb-o { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 2px 26px; font-size: 14px; line-height: 1.5; color: #2a2224 } .mb-o small { font-size: 12px; color: #5f5357; margin-right: 8px } .mb-o i { font-style: normal; font-weight: 700; margin-right: 8px }   /* 業者とお弁当（2026-12-13 本人） */
-.mb-r { display: grid; grid-template-columns: 112px 1fr 34px; gap: 10px; padding: 6px 14px; border-top: 1px solid #efe9ea; align-items: start }
-.mb-g { font-size: 13px; font-weight: 700; color: #5f5357; padding-top: 3px } .mb-n { display: flex; flex-wrap: wrap; gap: 4px 6px } .mb-x { text-align: right; font-size: 14px; color: #5f5357; padding-top: 3px }
-.mb-nm { border: 1px solid #cfc3c6; border-radius: 4px; padding: 1px 7px; font-size: 15px; white-space: nowrap } .mb-nm small { font-size: 11px; color: #8e8185; margin-left: 3px } .mb-nm.am { border-style: dashed }
+.mb-day { border: 1.5px solid #d9cfd1; border-radius: calc(10px*var(--s,1)); overflow: hidden }
+.mb-dh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px calc(12px*var(--s,1)); padding: calc(5px*var(--s,1)) calc(14px*var(--s,1)); background: #f4e9ea }
+.mb-dh b { font-size: calc(19px*var(--s,1)) } .mb-dh .mb-k { font-size: calc(13px*var(--s,1)); color: #5f5357 } .mb-dh .mb-c { margin-left: auto; font-size: calc(14px*var(--s,1)); color: #5f5357 } .mb-dh .mb-c b { font-size: calc(18px*var(--s,1)); color: #2a2224 }
+.mb-o { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: calc(2px*var(--s,1)) calc(26px*var(--s,1)); font-size: calc(14px*var(--s,1)); line-height: 1.5; color: #2a2224 } .mb-o small { font-size: calc(12px*var(--s,1)); color: #5f5357; margin-right: calc(8px*var(--s,1)) } .mb-o i { font-style: normal; font-weight: 700; margin-right: calc(8px*var(--s,1)) }   /* 業者とお弁当（2026-12-13 本人） */
+.mb-dh .mb-o span b { font-size: calc(15px*var(--s,1)); font-weight: 700; color: #2a2224 } .mb-dh .mb-o i { font-size: calc(11px*var(--s,1)); font-weight: 400; font-style: normal; color: #5f5357; margin: 0 0 0 calc(6px*var(--s,1)) }
+.mb-r { display: grid; grid-template-columns: calc(96px*var(--s,1)) 1fr calc(26px*var(--s,1)); gap: calc(8px*var(--s,1)); padding: calc(4px*var(--s,1)) calc(14px*var(--s,1)); border-top: 1px solid #efe9ea; align-items: start }
+.mb-g { font-size: calc(13px*var(--s,1)); font-weight: 700; color: #5f5357; padding-top: calc(3px*var(--s,1)) } .mb-n { display: flex; flex-wrap: wrap; gap: calc(4px*var(--s,1)) calc(6px*var(--s,1)) } .mb-x { text-align: right; font-size: calc(14px*var(--s,1)); color: #5f5357; padding-top: calc(3px*var(--s,1)) }
+.mb .mb-nm.sm, .mb .mb-nm.sf { border-width: 1.5px } .mb .mb-nm.sm { border-color: #2f62b0 } .mb .mb-nm.sf { border-color: #d0454a } .mb .mb-lg .mb-nm { font-size: 11px; padding: 0 5px }
+.mb-nm { border: 1px solid #cfc3c6; border-radius: calc(4px*var(--s,1)); padding: 1px calc(5px*var(--s,1)); font-size: calc(14.5px*var(--s,1)); white-space: nowrap } .mb-nm small { font-size: calc(11px*var(--s,1)); color: #8e8185; margin-left: calc(3px*var(--s,1)) } .mb-nm.am { border-style: dashed }
 .mb-lg { display: flex; gap: 18px; font-size: 12px; color: #5f5357 }
 .yk-g { display: grid; gap: 6px }
 .yk-h { display: flex; align-items: baseline; gap: 12px; border-left: 5px solid #9c545b; padding-left: 10px }
@@ -1158,7 +1160,7 @@ function vShift() {
   const lateOf = {}; DAYS.forEach(d => { if (d.kind === 'shigoto') lateOf[d.k] = lateMembersOf(d.k); });   // 配置表の遅番をシフト表にも「遅」で出す（2026-11-24 本人）
   const body = groups.map(([r, ms]) => `<tr class="grp"><td class="name">${RANKS[r][0]}（${ms.length}人）</td><td colspan="${DAYS.length}"></td></tr>` + ms.map(m => `<tr><td class="name">${mbadge(m)} ${esc(m.name)} <span class="kind">${daysOf(m.id).length}日</span></td>${DAYS.map(d => {
     const as = assigned(d.k).includes(m.id), a = S.avail[m.id]?.[d.k];
-    const inner = as ? `<span class="m as ${a !== 'ok' ? 'ngas' : ''}"${markOf(d.k, m.id).length > 1 ? ' style="font-size:10px;white-space:nowrap"' : ''}>${esc(markOf(d.k, m.id) || (lateOf[d.k] || []).includes(m.id) && '遅' || '奉')}</span>` : goSame(d.k, m) ? '<span class="m shu" title="この日は御朱印">朱</span>' : a === 'ok' ? '<span class="m ok">○</span>' : a === 'ng' ? '<span class="m ng">×</span>' : '<span class="m no">・</span>';
+    const inner = as ? `<span class="m as ${a === 'ng' ? 'ngas' : ''}"${markOf(d.k, m.id).length > 1 ? ' style="font-size:10px;white-space:nowrap"' : ''}>${esc(markOf(d.k, m.id) || (lateOf[d.k] || []).includes(m.id) && '遅' || '奉')}</span>` : goSame(d.k, m) ? '<span class="m shu" title="この日は御朱印">朱</span>' : a === 'ok' ? '<span class="m ok">○</span>' : a === 'ng' ? '<span class="m ng">×</span>' : '<span class="m no">・</span>';
     return `<td class="c" tabindex="0" data-cell="${d.k}" data-id="${m.id}" title="${esc(m.name)} ${dayName(d)}">${inner}</td>`; }).join('')}</tr>`).join('')).join('');
   return `${vIssues(DAYS)}
   <div class="card" style="display:grid;gap:12px">
@@ -1811,7 +1813,7 @@ function gDraft() {   // 神社くんの御朱印と同じ：出られる人が�
 }
 let gSure = false;
 function gHead(days) { return days.map(d => `<th class="dh ${dayCls(d)}">${d.label}<br>${d.kind === 'eve' ? '夜' : d.sub}<div class="kind">${kindShort[d.kind]}</div></th>`).join(''); }
-function gMark(id, k, on) { const a = (S.goAvail[id] || {})[k]; return on ? `<span class="m as ${a !== 'ok' ? 'ngas' : ''}">${gById(id).team === 'kitchen' ? '台' : '朱'}</span>` : a === 'ok' ? '<span class="m ok">○</span>' : a === 'ng' ? '<span class="m ng">×</span>' : '<span class="m no">・</span>'; }
+function gMark(id, k, on) { const a = (S.goAvail[id] || {})[k]; return on ? `<span class="m as ${a === 'ng' ? 'ngas' : ''}">${gById(id).team === 'kitchen' ? '台' : '朱'}</span>` : a === 'ok' ? '<span class="m ok">○</span>' : a === 'ng' ? '<span class="m ng">×</span>' : '<span class="m no">・</span>'; }
 function gSub(m) { return S.goSent[m.id] ? `<span class="kind">提出 ${sentLabel(S.goSent[m.id])}</span>` : '<span class="tag ngt">未提出</span>'; }
 function vGoshuin() {
   const G = gTeam('goshuin'), K = gTeam('kitchen'), KD = kitDays();
@@ -2055,36 +2057,46 @@ function yoyakuPages() {
     <div class="bt-f"><span class="sp"></span><span>${wafuToday()} 作成</span></div></div>`; });
 }
 /* お弁当の名簿：1日ごとに、食べる人の名前を3つの区分で（2026-12-09 本人：11/30に作った名簿を、予約のチェックシートの左のボタンからPDFで）。
-   毎回いまのデータから作る。公休の人と、お昼も夕食もない人は出さない。三が日はお昼だけの人を点線、夕食だけの人に「夕食だけ」。12/31は名前がないので出さない */
-const MB_G = [['神職', { '神職': '', '臨時神職': '臨時' }], ['本殿', { '巫女': '', '授与所（男性）': '授与所', '本殿': '' }], ['御朱印＋台所', { '御朱印': '', '台所': '台所' }]];   // 名簿だけ「巫女」を「本殿」にして、はんぺんも入れる（2026-12-13 本人）
+   毎回いまのデータから作る。公休の人と、お昼も夕食もない人は出さない。三が日はお昼だけの人を点線、夕食だけの人に「夕食だけ」。12/31は名前と泊まりだけ。個数は手入力なので、区分ごとの数は出さない（2026-12-14 本人「31日も作って」） */
+const MB_G = [['神職', ['神職', '臨時神職']], ['本殿', ['巫女', '授与所（男性）', '本殿']], ['御朱印＋台所', ['御朱印', '台所']]];   // 名簿だけ「巫女」を「本殿」にして、はんぺんも入れる（2026-12-13 本人）
+/* 名簿の枠の色：男性＝青、女性＝赤（2026-12-14 本人）。巫女の登録＝女性、男性の登録＝男性。どちらにもない人は SEX に書く。分からない人は灰色 */
+const SEX = Object.fromEntries([...['宮司', '勝史', '鈴木', '今井', '川辺', '中島', '渡邉千尋', '佐原永都', '矢田圭太', '佐々木優京', '中村成利'].map(n => [n, 'm']), ...['真奈美', '清子さん', '谷井', '松村雅', '福田愛子', '福井ゆま'].map(n => [n, 'f'])]);   // 2026-12-14 本人「御朱印は西さん以外男性、台所は全て女性」
+const sexOf = n => menAll().some(m => m.name === n) ? 'm' : S.members.some(m => m.name === n) ? 'f' : SEX[n] || '';
+const sexCls = n => { const x = sexOf(n); return x ? ` s${x}` : ''; };   // 名前の枠の色
+/* 朝食・昼食・夕食の順。朝食はその日の朝に食べる分＝前の日の夜に泊まった人（2026-12-14 本人「当日の朝食を表示させて」）。業者などは前の日の order.B */
 function meiboDay(d) {
-  const k = d.k, hd = hasDinner(k), c = mealCount(k), ps = mealPeople(k).filter(p => lunchOn(k, p) || dinnerOn(k, p) || stayOn(k, p));
-  const chip = (n, t, am, dn, st) => `<span class="mb-nm${am ? ' am' : ''}">${esc(n)}${t ? `<small>${esc(t)}</small>` : ''}${am ? '<small>お昼だけ</small>' : ''}${dn ? '<small>夕食だけ</small>' : ''}${st ? `<small>${KOIZUMI.includes(n) ? '朝食' : '泊まり'}</small>` : ''}</span>`;
-  const rows = MB_G.map(([g, sub]) => { const xs = ps.filter(p => p.grp in sub);
-    return { g, n: xs.filter(p => lunchOn(k, p)).length, h: xs.map(p => chip(p.name, HELPERS.includes(p.name) ? '' : sub[p.grp], hd && lunchOn(k, p) && !dinnerOn(k, p), !lunchOn(k, p) && dinnerOn(k, p), stayOn(k, p))) }; });
+  const k = d.k, ev = isEveK(k), hd = hasDinner(k), c = mealCount(k), all = mealPeople(k);
+  const pv = DAYS.find(x => key(nextD(x.k)) === k), pk = pv && pv.k, bs = pk ? mealPeople(pk).filter(p => stayOn(pk, p)) : [], bn = bs.map(p => p.name), isB = p => bn.includes(p.name);
+  const ps = all.filter(p => lunchOn(k, p) || (hd && dinnerOn(k, p)) || isB(p)); bs.filter(p => !ps.some(q => q.name === p.name)).forEach(p => ps.push({ ...p, bOnly: true }));   // 前の日に泊まって、この日は出ない人も朝食には入れる
+  const L = p => !p.bOnly && lunchOn(k, p), D = p => !p.bOnly && hd && dinnerOn(k, p);
+  const chip = (n, t, b, l, dn) => { const noD = hd && !ev && l && !dn, noL = hd && !ev && !l && dn, tag = !l && !dn ? '朝食のみ' : b ? `朝食${noD ? '・昼食' : noL ? '・夕食' : ''}` : noD ? '昼食のみ' : noL ? '夕食のみ' : '';
+    return `<span class="mb-nm${noD ? ' am' : ''}${sexCls(n)}">${esc(n)}${t ? `<small>${esc(t)}</small>` : ''}${tag ? `<small>${tag}</small>` : ''}</span>`; };
+  const rows = MB_G.map(([g, sub]) => { const xs = ps.filter(p => sub.includes(p.grp));
+    return { g, n: xs.filter(L).length, h: xs.map(p => chip(p.name, '', isB(p), L(p), D(p))) }; });
   const gs = guestsOf(k).filter(x => x.L || (hd && x.D));
-  if (gs.length) rows.push({ g: '追加', n: gs.filter(x => x.L).reduce((a, x) => a + gCnt(x), 0), h: gs.map(x => chip(x.name || '（名前なし）', gCnt(x) > 1 ? `${gCnt(x)}個` : '', hd && x.L && !x.D, !x.L && hd && x.D)) });
-  const od = mealsOf(k).map(m => { const o = ordOf(k, m); return isNo(o.how) || !(o.vendor || o.menu) ? '' : `<span><small>${m === 'B' ? mealName(k, m) : MEALS[m]}</small>${o.vendor ? `<i>${esc(o.vendor)}</i>` : ''}${esc(o.menu)}</span>`; }).join('');   // 業者とお弁当。書いてある分だけ（2026-12-13 本人）
-  const html = `<section class="mb-day"><div class="mb-dh"><b>${mLab(d)}</b><span class="mb-k">${(KINDS.find(x => x[0] === d.kind) || [])[1] || ''}</span><span class="mb-c">お昼 <b>${c.L}</b>個${hd ? `　夕食 <b>${c.D}</b>個` : '　夕食なし'}${c.B ? `　${mealName(k, 'B')} <b>${c.B}</b>個` : ''}</span>${od ? `<div class="mb-o">${od}</div>` : ''}</div>
-    ${rows.map(r => `<div class="mb-r"><div class="mb-g">${r.g}</div><div class="mb-n">${r.h.join('') || '<span class="bt-none">なし</span>'}</div><div class="mb-x">${r.n}</div></div>`).join('')}</section>`;
-  return html;
+  if (gs.length) rows.push({ g: '追加', n: gs.filter(x => x.L).reduce((a, x) => a + gCnt(x), 0), h: gs.map(x => chip(x.name || '（名前なし）', gCnt(x) > 1 ? `${gCnt(x)}個` : '', false, x.L, hd && x.D)) });
+  const late = c.B && !DAYS.some(x => x.k === key(nextD(k)));   // 次の日が正月の日程にないときだけ、次の日の朝食をここに出す
+  const ms = [...(bs.length ? [['朝食', bs.length, ordOf(pk, 'B')]] : []), ['昼食', c.L, ordOf(k, 'L')], ...(hd ? [[ev ? '年越しそば' : '夕食', c.D, ordOf(k, 'D')]] : []), ...(late ? [[mealName(k, 'B'), c.B, ordOf(k, 'B')]] : [])];
+  const od = ms.map(([t, , o]) => isNo(o.how) || !(o.vendor || o.menu) ? '' : `<span><small>${t}</small>${o.menu ? `<b>${esc(o.menu)}</b>` : ''}${o.vendor ? `<i>${esc(o.vendor)}</i>` : ''}</span>`).join('');   // お弁当は太字、業者は小さく（2026-12-14 本人）。書いてある分だけ
+  return `<section class="mb-day"><div class="mb-dh"><b>${mLab(d)}</b><span class="mb-k">${(KINDS.find(x => x[0] === d.kind) || [])[1] || ''}</span><span class="mb-c">${ms.map(([t, n]) => `${t} <b>${n}</b>個`).join('　')}${hd ? '' : '　夕食なし'}</span>${od ? `<div class="mb-o">${od}</div>` : ''}</div>
+    ${rows.map(r => `<div class="mb-r"><div class="mb-g">${r.g}</div><div class="mb-n">${r.h.join('') || '<span class="bt-none">なし</span>'}</div><div class="mb-x">${ev ? '' : r.n}</div></div>`).join('')}</section>`;
 }
 function meiboPages() {
-  // 実際に並べて高さを測り、1枚に入るだけ入れる
-  const page = (pg, i, total) => `<div class="bt mb" style="gap:12px;padding:40px 48px 32px"><div class="bt-top"><div><div class="bt-t">お弁当の名簿</div><div class="bt-d sm">${wareki(Y)} 正月</div></div><div class="bt-s">品川神社${total > 1 ? `　${i + 1}/${total}` : ''}</div></div>
-    <div class="mb-lg"><span>右の数字はお昼の個数</span>${mDays().some(d => !isEveK(d.k) && hasDinner(d.k)) ? '<span>点線の枠＝お昼だけ（夕食なし）</span>' : ''}</div>
+  // 12/31〜1/3が1枚目に入る大きさまで、文字を小さくする（2026-12-14 本人「3日までは1ページで」）。あとの日も同じ大きさ。実際に並べて高さを測る
+  const page = (pg, i, total, s) => `<div class="bt mb" style="gap:${GAP}px;padding:28px 36px 22px;--s:${s}"><div class="bt-top" style="padding-bottom:6px;align-items:baseline"><div><span class="bt-t">お弁当の名簿</span><span class="bt-d sm" style="margin-left:14px">${wareki(Y)} 正月</span></div><div class="bt-s">品川神社${total > 1 ? `　${i + 1}/${total}` : ''}</div></div>
+    <div class="mb-lg"><span>右の数字は昼食の個数</span><span><span class="mb-nm sm">男性</span> <span class="mb-nm sf">女性</span></span>${mDays().some(d => !isEveK(d.k) && hasDinner(d.k)) ? '<span>点線の枠＝昼食のみ（夕食なし）</span>' : ''}</div>
     ${pg.join('')}<div class="bt-f"><span class="sp"></span><span>${wafuToday()} 作成</span></div></div>`;
-  const days = mDays().filter(d => !isEveK(d.k)).map(meiboDay), host = document.createElement('div');
+  const GAP = 9, D = mDays(), days = D.map(meiboDay), first = D.filter(d => d.kind === 'eve' || d.kind === 'sanga').length, host = document.createElement('div');
   host.style.cssText = 'position:absolute;left:-9999px;top:0'; document.body.appendChild(host);
-  host.innerHTML = page(days, 0, 1);
-  const pgEl = host.firstElementChild, ds = [...pgEl.querySelectorAll('.mb-day')], top0 = ds.length ? ds[0].offsetTop : 0;
-  pgEl.style.height = 'auto'; const foot = pgEl.querySelector('.bt-f'); foot.style.marginTop = '0';
-  const room = 1123 - 32 - foot.offsetHeight - 12 - top0, hs = ds.map(x => x.offsetHeight);
+  const measure = s => { host.innerHTML = page(days, 0, 2, s); const el = host.firstElementChild, ds = [...el.querySelectorAll('.mb-day')], foot = el.querySelector('.bt-f'); el.style.height = 'auto'; foot.style.marginTop = '0';
+    return { hs: ds.map(x => x.offsetHeight), room: 1123 - 22 - foot.offsetHeight - GAP - (ds.length ? ds[0].offsetTop : 0) }; };
+  const sum = a => a.reduce((x, y) => x + y, 0) + GAP * Math.max(0, a.length - 1);
+  let s = 1, m = measure(s); while (first && s > 0.7 && sum(m.hs.slice(0, first)) > m.room) { s = Math.round((s - 0.02) * 100) / 100; m = measure(s); }
   host.remove();
   const out = []; let cur = [], used = 0;
-  days.forEach((h, i) => { const need = hs[i] + (cur.length ? 12 : 0); if (cur.length && used + need > room) { out.push(cur); cur = []; used = 0; } used += hs[i] + (cur.length ? 12 : 0); cur.push(h); });
+  days.forEach((h, i) => { const need = m.hs[i] + (cur.length ? GAP : 0); if (cur.length && used + need > m.room) { out.push(cur); cur = []; used = 0; } used += m.hs[i] + (cur.length ? GAP : 0); cur.push(h); });
   if (cur.length) out.push(cur);
-  return out.map((pg, i) => page(pg, i, out.length));
+  return out.map((pg, i) => page(pg, i, out.length, s));
 }
 function meiboDlg() {
   const pages = meiboPages();
