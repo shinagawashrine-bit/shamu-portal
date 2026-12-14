@@ -375,6 +375,12 @@ table.meal tr.off td { color: var(--text-3) }
 .tog { font: inherit; font-size: 13px; font-weight: 700; min-width: 56px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--text-3); cursor: pointer }
 .tog.on { background: var(--brand); border-color: var(--brand); color: var(--brand-ink) }
 .tog.sm { min-width: 0; font-size: 11px; padding: 1px 8px; margin-left: 4px }
+.rts { display: inline-flex; gap: 6px } .rtb { font: inherit; font-size: 18px; font-weight: 700; line-height: 1; width: 40px; height: 36px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text-3); cursor: pointer }
+.rtb.on { color: #fff } .rtb.o.on, .rmk.o { background: #2f7d4f; border-color: #2f7d4f } .rtb.t.on, .rmk.t { background: #b0700a; border-color: #b0700a } .rtb.x.on, .rmk.x { background: #b23a3a; border-color: #b23a3a }
+.rt .rdays { font-size: 12px; color: var(--text-2); white-space: nowrap } .mcell { display: inline-flex; gap: 4px; align-items: center } .btn.sel { padding: 4px 8px; font-size: 12px; white-space: nowrap }
+.lastb { font: inherit; font-size: 12px; font-weight: 700; display: block; max-width: 180px; margin-top: 4px; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--card); color: var(--text-2); cursor: pointer; text-align: left; white-space: normal } .lastb.o { color: var(--ok) } .lastb.t { color: var(--warn) } .lastb.x { color: var(--ng) }
+.picks { display: grid; gap: 6px; max-height: 55vh; overflow-y: auto } .pick { font: inherit; display: flex; gap: 10px; align-items: center; text-align: left; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--text); cursor: pointer } .pk { display: grid; gap: 1px } .pk small { font-size: 12px; color: var(--text-2) }
+.rmk { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--line); color: #fff; font-weight: 700 }
 .linkish.del { font-size: 11px; font-weight: 500; color: var(--ng); margin-left: 4px }
 .need.big button { width: 26px; height: 26px; font-size: 15px } .need.big b { min-width: 24px; text-align: center }
 tr.cur td { background: var(--brand-soft) }
@@ -1964,7 +1970,11 @@ const nextD = k => addD(new Date((isEveK(k) ? `${Y - 1}-12-31` : k) + 'T00:00:00
 const nextMD = k => { const t = nextD(k); return `${t.getMonth() + 1}/${t.getDate()}`; };
 const nextLab = k => `${nextMD(k)}（${WD[nextD(k).getDay()]}）`;
 const hasB = k => { const o = (mealOf(k).order || {}).B || {}; return stayN(k) > 0 || !!(o.vendor || o.menu || o.note); };
-const ordOf = (k, m) => { const o = { vendor: '', tel: '', menu: '', place: '', price: '', note: '', how: '', ...(k === 'eve' && m === 'D' ? EVE_SOBA : m === 'B' && Y === 2027 ? ASA_2027[k] || {} : {}), ...((mealOf(k).order || {})[m] || {}) }; if (o.how === 'gaishoku' || o.how === 'jisui') o.how = 'nashi'; if (!o.price) { const t = tankaOf(o.note); if (t.t) { o.price = t.t; o.note = t.note; } } return o; };   // 版62の2択は「なし」へ
+const ordOf = (k, m) => ordY(Y, k, m);
+const mealsY = y => (y === Y ? S.meals : ((S.years || {})[y] || {}).meals) || {};
+const ordRaw = (y, k, m) => (((mealsY(y)[k] || {}).order || {})[m]) || {};   // 保存してある中身（どの年でも）
+const ordY = (y, k, m) => { const o = { vendor: '', tel: '', menu: '', place: '', price: '', note: '', how: '', ...(k === 'eve' && m === 'D' ? EVE_SOBA : m === 'B' && y === 2027 ? ASA_2027[k] || {} : {}), ...ordRaw(y, k, m) }; if (o.how === 'gaishoku' || o.how === 'jisui') o.how = 'nashi'; if (!o.price) { const t = tankaOf(o.note); if (t.t) { o.price = t.t; o.note = t.note; } } return o; };   // 版62の2択は「なし」へ
+const ordWY = (y, k, m) => { if (y === Y) return ordW(k, m); const b = S.years[y], M = (b.meals = b.meals || {}), x = M[k] = { ...MEAL0(), ...(M[k] || {}) }; x.order = x.order || {}; return (x.order[m] = x.order[m] || {}); };
 const ordW = (k, m) => { const M = mealW(k); M.order = M.order || {}; return (M.order[m] = M.order[m] || {}); };
 /* 手配書の内訳（2026-11-11 本人）：お昼は神職・巫女・御朱印・台所。夕食は小泉家（宮司家）と御朱印、三が日などはほかに神職・巫女・台所も */
 const BREAK = { L: ['神職', '臨時神職', '巫女', '授与所（男性）', '御朱印', '台所', ...HELPERS], D: ['小泉家', '御朱印', '神職', '臨時神職', '巫女', '授与所（男性）', '台所', ...HELPERS] };   // 本殿の人は名前で出す（「はんぺん 1」。2026-11-15 本人）
@@ -2140,7 +2150,68 @@ function yoyakuDlg() {
   document.getElementById('ykgo').onclick = e => savePdf(yoyakuPages().map(h => () => { const t = document.createElement('div'); t.innerHTML = h; return t.firstElementChild; }), `お弁当の予約チェックシート_${wareki(Y)}.pdf`, e.currentTarget, document.getElementById('ykmsg'));   // A4横
 }
 const ovHTML = (v, opt) => opt ? '<span class="kind">—</span>' : v ? esc(v) : '<span class="ov-mi">未記入</span>';
+/* お弁当のリスト（2026-12-14 本人「お弁当をリスト化して丸三角バツの評価を入れる。来年も1日はこれ、2日はこれとしていける」「リストから選ぶ形」）。
+   rules.bento に、年をまたいで1つのリストを持つ（評価 rate・感想 memo）。食事の表に手で入れたお弁当も自動で並ぶ（業者とお弁当の名前が同じなら1つ）。
+   評価や感想を入れたときに bento へ登録し、食べた日の order.bid とつなぐ */
+const RATE = { o: '○', t: '△', x: '×' };
+let mealV = 'plan', rateF = '';
+const bKey = o => `${(o.vendor || '').trim()}|${(o.menu || '').trim()}`;
+const newBid = () => 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const bMaster = () => (S.rules.bento = S.rules.bento || []);
+function bUses() {   // どの年のどの日に頼んだか
+  const out = [], ys = [...new Set([Y, ...Object.keys(S.years || {}).map(Number)])];
+  ys.forEach(y => { const M = mealsY(y), ks = new Set([...Object.keys(M), ...(y === Y ? mDays().map(d => d.k) : []), ...(y === 2027 ? Object.keys(ASA_2027) : [])]);
+    ks.forEach(k => ['L', 'D', 'B'].forEach(m => { const o = ordY(y, k, m); if (isNo(o.how) || !(o.vendor || o.menu)) return;
+      const t = new Date((isEveK(k) ? `${y - 1}-12-31` : k) + 'T00:00:00'); out.push({ y, k, m, o, d: m === 'B' ? addD(t, 1) : t }); })); });
+  return out.sort((a, b) => a.d - b.d);
+}
+function bentoList() {
+  const L = (S.rules.bento || []).map(b => ({ ...b, ms: [...(b.ms || [])], uses: [], saved: true })), byId = {}, byKey = {};
+  L.forEach(b => { byId[b.id] = b; byKey[bKey(b)] = b; });
+  bUses().forEach(u => { const kk = bKey(u.o); let b = byId[u.o.bid] || byKey[kk];
+    if (!b) { b = { id: 'k:' + kk, ms: [], uses: [], rate: '', memo: '' }; L.push(b); byKey[kk] = b; }
+    ['vendor', 'menu', 'place', 'tel', 'price', 'how'].forEach(f => { if (u.o[f]) b[f] = u.o[f]; else if (b[f] == null) b[f] = ''; });
+    b.uses.push(u); if (!b.ms.includes(u.m)) b.ms.push(u.m); });
+  return L;
+}
+function bSave(id) {   // リストへ登録（まだなら）して、その中身を返す
+  const A = bMaster(), hit = A.find(b => b.id === id); if (hit) return hit;
+  const b = bentoList().find(x => x.id === id); if (!b) return null;
+  const n = { id: newBid(), vendor: b.vendor, menu: b.menu, place: b.place, tel: b.tel, price: b.price, how: b.how, ms: b.ms, rate: '', memo: '' };
+  A.push(n); b.uses.forEach(u => { ordWY(u.y, u.k, u.m).bid = n.id; }); return n;
+}
+function bPut(k, m, b) { const o = ordW(k, m); ['vendor', 'tel', 'place', 'menu', 'price'].forEach(f => { o[f] = b[f] || ''; }); if (b.how && !o.how) o.how = b.how; if (b.saved) o.bid = b.id; else delete o.bid; save(); render(); }
+const RORD = { o: 0, t: 1, '': 2, x: 3 };
+const bDays = b => b.uses.map(u => `${wareki(u.d.getFullYear())} ${u.d.getMonth() + 1}/${u.d.getDate()}`).reverse();
+const rmark = v => v ? `<span class="rmk ${v}">${RATE[v]}</span>` : '<span class="rmk"></span>';
+function vBento() {
+  const all = bentoList(), n = v => all.filter(b => (b.rate || '') === v).length, xs = all.filter(b => !rateF || b.rate === rateF);
+  const row = b => { const free = b.saved && !b.uses.length, f = (nm, w, lab) => free ? `<input class="in" data-bf="${nm}" data-b="${esc(b.id)}" value="${esc(b[nm] || '')}" aria-label="${lab}" style="width:${w}px">` : nm === 'menu' ? `<b>${esc(b[nm] || '')}</b>` : esc(b[nm] || '');
+    return `<tr><td>${f('vendor', 130, '業者')}</td><td>${f('menu', 190, 'お弁当')}</td><td>${f('price', 84, '単価')}</td><td><span class="rts">${Object.entries(RATE).map(([v, l]) => `<button type="button" class="rtb ${v} ${b.rate === v ? 'on' : ''}" data-rate="${v}" data-b="${esc(b.id)}" aria-pressed="${b.rate === v}">${l}</button>`).join('')}</span></td><td><input class="in" data-bf="memo" data-b="${esc(b.id)}" value="${esc(b.memo || '')}" aria-label="感想" style="width:200px"></td><td class="rdays">${free ? `<button type="button" class="linkish del" data-bdel="${esc(b.id)}">消す</button>` : bDays(b).map(esc).join('<br>')}</td></tr>`; };
+  const sec = m => { const r = xs.filter(b => (b.ms[0] || 'L') === m).sort((a, b) => (a.uses.length ? +a.uses[0].d : Infinity) - (b.uses.length ? +b.uses[0].d : Infinity) || 0); return `<div class="row"><h3 class="plan-h">${MEALS[m]}</h3><span class="sp"></span><button type="button" class="btn" data-badd="${m}">＋ 追加</button></div>${r.length ? `<div class="scroll"><table class="t plan rt"><thead><tr><th>業者</th><th>お弁当</th><th>単価</th><th>評価</th><th>感想</th><th>日付</th></tr></thead><tbody>${r.map(row).join('')}</tbody></table></div>` : ''}`; };
+  return `<div class="card" style="display:grid;gap:14px">
+    <div class="row"><h2>お弁当のリスト</h2><span class="sp"></span><button class="btn" id="bl-back">戻る</button></div>
+    <div class="row">${[['', '全部', all.length], ...Object.entries(RATE).map(([v, l]) => [v, l, n(v)])].map(([v, l, c]) => `<button type="button" class="tog ${rateF === v ? 'on' : ''}" data-ratef="${v}" aria-pressed="${rateF === v}">${l} ${c}</button>`).join('')}</div>
+    ${['L', 'D', 'B'].map(sec).join('')}
+  </div>`;
+}
+/* 去年の同じ日（月日で合わせる） */
+const isLast = (u, k, m) => u.y === Y - 1 && u.m === m && (isEveK(k) ? isEveK(u.k) : u.k.slice(4) === k.slice(4));
+function lastBtn(list, k, m) { const o = ordOf(k, m); if (o.menu || o.vendor || isNo(o.how)) return ''; const b = list.find(x => x.uses.some(u => isLast(u, k, m)));
+  return b ? `<button type="button" class="lastb ${b.rate || ''}" data-pick="${esc(b.id)}" data-k="${k}" data-m="${m}">去年 ${b.rate ? RATE[b.rate] + ' ' : ''}${esc(b.menu || b.vendor)}</button>` : ''; }
+function pickDlg(k, m) {
+  let cur = m; const d = DAYS.find(x => x.k === k), el = document.getElementById('dlg');
+  const draw = () => { const xs = bentoList().filter(b => (b.menu || b.vendor) && b.ms.includes(cur)).map(b => ({ b, last: b.uses.some(u => isLast(u, k, m)) })).sort((a, b) => b.last - a.last || RORD[a.b.rate || ''] - RORD[b.b.rate || '']);
+    el.innerHTML = `<div class="overlay"><div class="dlg"><h2>${m === 'B' ? nextLab(k) : mLab(d)} ${MEALS[m]}</h2>
+      <div class="row">${['L', 'D', 'B'].map(v => `<button type="button" class="tog ${cur === v ? 'on' : ''}" data-pm="${v}">${MEALS[v]}</button>`).join('')}</div>
+      <div class="picks">${xs.map(({ b, last }) => `<button type="button" class="pick" data-pick="${esc(b.id)}" data-k="${k}" data-m="${m}">${rmark(b.rate)}<span class="pk"><b>${esc(b.menu || b.vendor)}</b><small>${[b.menu ? b.vendor : '', b.price, last ? '去年の同じ日' : '', b.memo].filter(Boolean).map(esc).join('　')}</small></span></button>`).join('') || '<p class="kind">ありません</p>'}</div>
+      <div class="row"><span class="sp"></span><button type="button" class="btn" id="cancel">閉じる</button></div></div></div>`;
+    document.getElementById('cancel').onclick = close; el.querySelectorAll('[data-pm]').forEach(x => { x.onclick = () => { cur = x.dataset.pm; draw(); }; }); };
+  draw();
+}
 function vMeal() {
+  if (mealV === 'list') return vBento();
+  const BL = bentoList();
   const KD = mDays(); if (!KD.some(d => d.k === mealK)) mealK = (KD.find(d => d.k === key(new Date())) || KD[1] || KD[0] || {}).k;
   const d = KD.find(x => x.k === mealK); if (!d) return '<div class="card">日程がありません</div>';
   const k = d.k, M = mealOf(k), ps = mealPeople(k), pk = prevK(k), bs = pk ? mealPeople(pk).filter(p => stayOn(pk, p)) : [];
@@ -2153,7 +2224,7 @@ function vMeal() {
   const howSel = (x, m) => { const h = ordOf(x.k, m).how; return `<select class="in hsel ${h || 'mi'}" data-of="${m},how" data-k="${x.k}"><option value="">未定</option>${howOpts(m).map(([v, l]) => `<option value="${v}" ${h === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`; };
   // 日ごとに並べる（2026-11-15 本人）：1日1〜2行（お昼、三が日は夕食も）。電話番号と備考も入れられる
   const cntCell = (x, m, n) => isEveK(x.k) && m !== 'B' ? `<td class="n"><input class="in" type="number" min="0" inputmode="numeric" data-mxin="${m === 'L' ? 'extraL' : 'extraD'}" data-k="${x.k}" value="${n || ''}" placeholder="個数" style="width:68px;text-align:right"></td>` : `<td class="n"><b>${n}</b></td>`;   // 12/31は個数を手で入れる
-  const planCells = (x, m, n) => n || isEveK(x.k) ? `${cntCell(x, m, n)}<td>${inp(x, m, 'vendor', '業者', 120)}</td><td>${inp(x, m, 'place', '場所', 120)}</td><td>${inp(x, m, 'menu', 'お弁当', 120)}</td><td>${howSel(x, m)}</td><td>${inp(x, m, 'price', '', 84)}</td><td><input class="in" data-of="${m},note" data-k="${x.k}" value="${esc(ordOf(x.k, m).note)}" placeholder="備考" style="width:200px"></td>` : '<td class="n kind">0</td><td colspan="6" class="kind">なし</td>';
+  const planCells = (x, m, n) => n || isEveK(x.k) ? `${cntCell(x, m, n)}<td>${inp(x, m, 'vendor', '業者', 120)}</td><td>${inp(x, m, 'place', '場所', 120)}</td><td><span class="mcell">${inp(x, m, 'menu', 'お弁当', 120)}${isNo(ordOf(x.k, m).how) ? '' : `<button type="button" class="btn sel" data-popen="${m}" data-k="${x.k}">選ぶ</button>`}</span>${lastBtn(BL, x.k, m)}</td><td>${howSel(x, m)}</td><td>${inp(x, m, 'price', '', 84)}</td><td><input class="in" data-of="${m},note" data-k="${x.k}" value="${esc(ordOf(x.k, m).note)}" placeholder="備考" style="width:200px"></td>` : '<td class="n kind">0</td><td colspan="6" class="kind">なし</td>';
   // お昼と夕食で表を分ける（2026-11-15 本人：チェックシートと同じ分け方）
   const planOf = m => KD.filter(x => mealsOf(x.k).includes(m)).map(x => { const n = mealCount(x.k); return `<tr class="${(m === 'B' && !lateB(x.k) ? key(nextD(x.k)) : x.k) === k ? 'cur' : ''}"><td class="pd"><button class="linkish ${dayCls(x)}" data-mday="${m === 'B' && !lateB(x.k) ? key(nextD(x.k)) : x.k}" data-mgo="1">${m === 'B' ? nextLab(x.k) : mLab(x)}</button>${m === 'B' ? ` <span class="kind">${isEveK(x.k) ? '12/31' : x.label}泊</span>` : ''}${isEveK(x.k) && m === 'D' ? ' <span class="kind">年越しそば</span>' : ''}</td>${planCells(x, m, n[m])}</tr>`; }).join('');
   const planTable = m => `<h3 class="plan-h">${MEALS[m]}${m === 'D' ? '<span class="kind">（12/31の夜・三が日・三連休）</span>' : ''}</h3><div class="scroll"><table class="t plan"><thead><tr><th>日付</th><th class="n">個数</th><th>業者</th><th>お店の場所</th><th>お弁当</th><th>手配</th><th>単価</th><th>備考</th></tr></thead><tbody>${planOf(m)}</tbody></table></div>`;
@@ -2172,7 +2243,7 @@ function vMeal() {
   const gtog = (i, m, on) => `<button class="tog ${on ? 'on' : ''}" data-gm="${i},${m}" aria-pressed="${!!on}">${on ? 'あり' : 'なし'}</button>`;
   const gRows = guestsOf(k).map((g, i) => `<tr><td><span class="row" style="gap:6px;flex-wrap:nowrap"><input class="in" data-gname="${i}" value="${esc(g.name || '')}" placeholder="名前（来客・予備など）" style="width:200px"><input class="in" type="number" min="1" inputmode="numeric" data-gnum="${i}" value="${gCnt(g)}" aria-label="個数" style="width:60px;text-align:right"><span>個</span><button class="btn" data-gdel="${i}" aria-label="この行を消す">消す</button></span></td><td>${gtog(i, 'L', g.L)}</td>${hd ? `<td>${gtog(i, 'D', g.D)}</td>` : ''}</tr>`).join('');
   return `<div class="card" style="display:grid;gap:14px">
-    <div class="row"><h2>食事の準備</h2><span class="sp"></span><button class="btn pri" id="meibo-pdf">お弁当の名簿</button><button class="btn pri" id="yoyaku-pdf">予約のチェックシート</button></div>
+    <div class="row"><h2>食事の準備</h2><span class="sp"></span><button class="btn pri" id="meibo-pdf">お弁当の名簿</button><button class="btn pri" id="bl-open">お弁当のリスト</button><button class="btn pri" id="yoyaku-pdf">予約のチェックシート</button></div>
     <div class="mstats">${stat('お昼の合計', `${totL}個`)}${stat('夕食の合計', `${totD}個`)}${stat('朝食の合計', `${totB}個`)}${stat('配達', `${cnt('yoyaku')}件`, 'ok')}${stat('当日', `${cnt('kaini')}件`, 'kaini')}${stat('夕食なし', `${noB}件`, 'nb')}${stat('手配 未定', `${cnt('')}件`, cnt('') ? 'mi' : '')}${stat('お店 未記入', `${noShop}件`, noShop ? 'mi' : '')}</div>
     ${planTable('L')}${KD.some(x => hasDinner(x.k)) ? planTable('D') : ''}${KD.some(x => hasB(x.k)) ? planTable('B') : ''}
     <p class="kind" style="margin:0">業者を入れると、ほかの日に同じ業者の場所があれば自動で入ります。</p>
@@ -2213,10 +2284,19 @@ document.addEventListener('click', e => {
   if (e.target.closest('#bento-pdf')) { bentoDlg(); return; }
   if (e.target.closest('#meibo-pdf')) { meiboDlg(); return; }
   if (e.target.closest('#yoyaku-pdf')) { yoyakuDlg(); return; }
+  if (e.target.closest('#bl-open')) { mealV = 'list'; rateF = ''; render(); scrollTo(0, 0); return; }
+  if (e.target.closest('#bl-back')) { mealV = 'plan'; render(); return; }
+  const rf = e.target.closest('[data-ratef]'); if (rf) { rateF = rf.dataset.ratef; render(); return; }
+  const rt = e.target.closest('[data-rate]'); if (rt) { const b = bSave(rt.dataset.b); if (b) { b.rate = b.rate === rt.dataset.rate ? '' : rt.dataset.rate; save(); render(); } return; }
+  const ba = e.target.closest('[data-badd]'); if (ba) { const id = newBid(); bMaster().push({ id, vendor: '', menu: '', place: '', tel: '', price: '', how: '', ms: [ba.dataset.badd], rate: '', memo: '' }); rateF = ''; save(); render(); const i = document.querySelector(`[data-bf="vendor"][data-b="${id}"]`); if (i) i.focus(); return; }
+  const bd = e.target.closest('[data-bdel]'); if (bd) { const b = bMaster().find(x => x.id === bd.dataset.bdel); if (b && (!(b.vendor || b.menu) || confirm(`「${b.menu || b.vendor}」を消しますか？`))) { S.rules.bento = bMaster().filter(x => x !== b); save(); render(); } return; }
+  const po = e.target.closest('[data-popen]'); if (po) { pickDlg(po.dataset.k, po.dataset.popen); return; }
+  const pi = e.target.closest('[data-pick]'); if (pi) { const b = bentoList().find(x => x.id === pi.dataset.pick); close(); if (b) bPut(pi.dataset.k, pi.dataset.m, b); return; }
   const tr = e.target.closest('[data-trm]'); if (tr) { S.tomari = (S.tomari || []).filter(n => n !== tr.dataset.trm); save(); render(); return; }
   if (e.target.closest('#tomari-add')) { const v = document.getElementById('tomari-new').value.trim(); if (v && !(S.tomari || []).includes(v)) { S.tomari = [...(S.tomari || []), v]; save(); render(); } return; }
 });
 document.addEventListener('change', e => { const el = e.target, of = el.dataset && el.dataset.of;
+  if (el.dataset && el.dataset.bf) { const b = bSave(el.dataset.b), f = el.dataset.bf, v = el.value.trim(); if (b) { b[f] = f === 'price' ? yenFmt(v) : v; el.value = b[f]; document.querySelectorAll(`[data-b="${CSS.escape(el.dataset.b)}"]`).forEach(x => { x.dataset.b = b.id; }); save(); } return; }   // お弁当のリスト
   if (el.dataset && el.dataset.gnum != null) { const g = guestsW(mealK)[Number(el.dataset.gnum)]; if (g) { g.n = Math.max(1, Math.floor(Number(el.value) || 1)); save(); render(); } return; }   // 追加の人数
   if (el.dataset && el.dataset.gname != null) { const g = guestsW(mealK)[Number(el.dataset.gname)]; if (g) { g.name = el.value.trim(); save(); } return; }   // 追加の人の名前
   if (el.dataset && el.dataset.mxin) { const M = mealW(el.dataset.k); M[el.dataset.mxin] = Math.max(0, Math.floor(Number(el.value) || 0)); save(); render(); return; }   // 12/31の個数
@@ -2227,6 +2307,7 @@ document.addEventListener('change', e => { const el = e.target, of = el.dataset 
   const sync = (ff, val) => { document.querySelectorAll(`[data-of="${m},${ff}"][data-k="${k}"]`).forEach(x => { if (x !== el) x.value = val; }); document.querySelectorAll(`[data-ov="${m},${ff}"][data-k="${k}"]`).forEach(x => { x.innerHTML = ovHTML(val, !!x.dataset.opt); }); };
   sync(f, v);
   if (f === 'vendor' && v !== was.vendor) o.tel = '';
+  if (o.bid) { const b = bMaster().find(x => x.id === o.bid); if (!b || (f === 'menu' && v !== was.menu) || (f === 'vendor' && was.vendor && v !== was.vendor)) delete o.bid; else if (['vendor', 'price', 'place'].includes(f)) b[f] = v; }   // 別のお弁当に変えたら、リストとのつながりを外す
   if (f === 'vendor' && v) { const all = [...mDays().flatMap(x => ['L', 'D', 'B'].map(mm => ordOf(x.k, mm))), EVE_SOBA].filter(x => x !== o && x.vendor === v);
     ['place', 'tel'].forEach(ff => { if (o[ff]) return; const hit = all.find(x => x[ff]); if (hit) { o[ff] = hit[ff]; sync(ff, hit[ff]); } }); }
   save(); if (f === 'how' || !el.closest('.plan')) render(); });
