@@ -799,7 +799,6 @@ function makePairs(k) {
    祈願は担当2〜3人の交代で常に1人。授与所が最低人数より多い時間が30分以上続けば、1人が掃除・お焚き上げへ */
 const JOBS = { X: ['', 'none'], J: ['授与所', 'p0'], K: ['祈願受付', 'p1'], U: ['祈願受付', 'p1'], F: ['七福神', 'p4'], S: ['掃除', 'p2'], O: ['お焚き上げ', 'p3'], R: ['休憩', 'rest'], L: ['昼食', 'rest'] };
 const JOB_ORDER = ['J', 'K', 'F', 'S', 'O', 'R', 'L'], JOB_ORDER_LATER = ['J', 'U', 'R', 'L'];   // 4日以降は祈願受付と授与所だけ
-const AM_FROM = 9 * 60 + 20;   // 三が日の午前休憩は9:20から入れてよい（全員が1人ずつ取れるように。2026-11-24 本人「案B」）
 const STEP = 20;   // 20分刻み（2026-11-11 本人：時計を見る暇がないので分かりやすく）。祈願の30分は準備・片付けを含めて20分の枠に広げる
 const hm = t => `${Math.floor(t / 60) % 24}:${pad(t % 60)}`;
 const toMin = s => { const [h, m] = String(s).split(':').map(Number); return h * 60 + (m || 0); };
@@ -812,7 +811,6 @@ function juyoFloor(k, t) {
 }
 /* 昼食の時刻：1組目は lunchStart（11:40）から40分ずつ。4日以降で2組の日は12:00・12:40（2026-11-24 本人） */
 function lunchAt(k, i) { const H = S.rules.haichi, d = DAYS.find(x => x.k === k); return toMin(H.lunchStart) + (d && d.kind !== 'sanga' && pairsOf(k).length <= 2 ? 20 : 0) + i * Number(H.lunchMin); }
-const TPL_NOTE = {};   // 型に当てはめられなかったこと（警告に出す）
 function helperWin(k) { const H = S.rules.haichi, ls = toMin(H.lunchStart); return [ls - (Number(H.amMin) || 20), ls + pairsOf(k).length * (Number(H.lunchMin) || 0)]; }   // 助っ人の時間（2026-11-11 本人）
 const dayEnd = d => d && d.kind === 'shigoto' ? toMin(S.rules.haichi.shigotoTo || '19:00') : 18 * 60;   // 仕事始めの平日は会社祈願が19:00まで
 function slotsOf(d) { const a = [], e = dayEnd(d); for (let t = 9 * 60; t < e; t += STEP) a.push(t); return a; }
@@ -871,84 +869,59 @@ function edgeKigan(k) {
   ps[0] = ps[0].filter(id => !kg.includes(id)).concat(ps[0].filter(id => kg.includes(id)));
   ps[1] = ps[1].filter(id => kg.includes(id)).concat(ps[1].filter(id => !kg.includes(id)));
 }
+/* 休憩の形は固定（2026-12-14 本人「基本の休憩の形は固定」）。三が日の昼食・午前・午後の休憩は、並び順だけで決まる。祈願受付・七福神・登録の✓には左右されない
+   午前：10:00から左の人から1人ずつ20分おき。1組目の右端は10:20、2組目の左端は10:00（祈願受付の2人の席）
+   午後：14:20から左の人から1人ずつ20分おき */
+function layBreaks(k, grid) {
+  const H = S.rules.haichi, slots = slotsOf(DAYS.find(x => x.k === k)), ps = pairsOf(k), order = ps.flat(), two = ps.length >= 2;
+  const A = two ? ps[0][ps[0].length - 1] : null, B = two ? ps[1][0] : null, am = Number(H.amMin) || 0, pm = Number(H.pmMin) || 0;
+  const put = (id, from, len, v) => slots.forEach((t, j) => { if (t >= from && t < from + len) grid[id][j] = v; });
+  let t = 600;
+  ps.forEach((g, i) => g.forEach(id => {
+    const L = lunchAt(k, i); put(id, L, Number(H.lunchMin), 'L');
+    if (am) put(id, Math.min(id === A ? 620 : id === B ? 600 : t, L - am), am, 'R');
+    if (id !== A && id !== B) t += 20;
+    if (pm) put(id, Math.min(860 + order.indexOf(id) * 20, 18 * 60 - pm), pm, 'R');
+  }));
+}
+/* 休憩を置いたあとの「授与所」のマスに、持ち場（祈願受付・七福神）を1人ずつ入れる。もう入っている時間はそのまま。1回60分を目安に、合計が同じくらいになるように。
+   入れる人がいない時間は空けておく（配置表に「配置できません」と出る） */
+function fillRole(k, grid, code, C, from, to, pen) {
+  const slots = slotsOf(DAYS.find(x => x.k === k)), ids = pairsOf(k).flat().filter(id => Array.isArray(grid[id]));
+  const js = slots.map((t, j) => j).filter(j => slots[j] >= from && slots[j] < to);
+  const runCost = n => n === 1 ? 30 : n === 2 ? 6 : n <= 3 ? 0 : (n - 3) * 5;
+  let beam = [{ c: 0, p: -1, n: 0, cnt: C.map(() => 0), a: [] }];
+  js.forEach(j => {
+    const had = ids.some(id => grid[id][j] === code), ok = !had && ids.filter(id => grid[id][j] === 'J').length >= 2, next = new Map();   // 授与所に最低1人は残す
+    beam.forEach(s => {
+      const go = (p, add) => { const same = p === s.p, cnt = s.cnt.slice(); if (p >= 0) cnt[p]++;
+        const c = s.c + add + (same ? 0 : 4 + (s.p >= 0 ? runCost(s.n) : 0)), key = `${p}|${same ? s.n + 1 : 1}|${cnt}`, o = next.get(key);
+        if (!o || c < o.c) next.set(key, { c, p, n: same ? s.n + 1 : 1, cnt, a: s.a.concat(p) }); };
+      if (ok) C.forEach((id, p) => { if (grid[id][j] === 'J') go(p, 0.8 * (2 * s.cnt[p] + 1) + pen(id)); });
+      go(-1, had ? 0 : 500);
+    });
+    beam = [...next.values()].sort((a, b) => a.c - b.c).slice(0, 600);
+  });
+  const best = beam.map(s => ({ ...s, c: s.c + (s.p >= 0 ? runCost(s.n) : 0) })).sort((a, b) => a.c - b.c)[0];
+  if (best) best.a.forEach((p, i) => { if (p >= 0) grid[C[p]][js[i]] = code; });
+}
+const fillKigan = (k, grid) => { const H = S.rules.haichi, kg = kiganOf(k); fillRole(k, grid, 'K', pairsOf(k).flat().filter(id => canKigan(byId(id))), toMin(H.kiganFrom), toMin(H.kiganTo), id => (kg.includes(id) ? 0 : 3) + (rankOf(byId(id)) === 'rokuji' ? 3 : 0)); };
 function makeTime(k) {
   if (isLocked(k)) return fitLocked(k);
   edgeKigan(k);
-  const d = DAYS.find(x => x.k === k); if (!d || d.kind === 'eve') return;
-  const note = TPL_NOTE[k] = [];
-  const lateM = lateRuleOf(k), lateG = lateM.length ? lateM : null, lateF = toMin(S.rules.haichi.osobanFrom || '10:00'), isLate = g => g.some(id => lateM.includes(id));
+  const g = buildTime(k); if (g) (S.time = S.time || {})[k] = g;
+}
+function buildTime(k) {
+  const d = DAYS.find(x => x.k === k); if (!d || d.kind === 'eve') return null;
+  const lateM = lateRuleOf(k), lateG = lateM.length ? lateM : null, lateF = toMin(S.rules.haichi.osobanFrom || '10:00');
   const H = S.rules.haichi, slots = slotsOf(d), ps = pairsOf(k), ids = ps.flat(), grid = {};
-  S.time = S.time || {};
   ids.forEach(id => grid[id] = slots.map(() => 'J'));
   // 勤務外（X）：遅番は来るまで、ほかの人は18:00から
   if (lateG) ids.forEach(id => slots.forEach((t, j) => { if (lateG.includes(id) ? t < lateF : t >= 18 * 60) grid[id][j] = 'X'; }));
   const put = (id, from, len, v) => slots.forEach((t, j) => { if (t >= from && t < from + len) grid[id][j] = v; });
   const lunchOf = i => lunchAt(k, i);
-  const off = v => v === 'R' || v === 'L';
   ps.forEach((g, i) => g.forEach(id => put(id, lunchOf(i), H.lunchMin, 'L')));
-  // 祈願：毎時0分・30分に始まる30分ごと（2026-11-11 本人）。表では20分の枠に広げる：
-  //   :00〜:30 の祈願 → :00〜:40（:30〜:40 は片付け）、:30〜:00 の祈願 → :20〜:00（:20〜:30 は着替え・準備）
-  // :00に始まる祈願の直前には休憩・昼食を置けない（着替え・準備5分）。:30始まりなら :20〜:30 が準備になる
-  // 朝は昼食の遅い組の担当から始める（先に昼食の組の担当が朝いちばんだと、もう1人が10時から昼食まで祈願続きで休憩が取れないため）
-  const gIdx = id => ps.findIndex(g => g.includes(id)), juyoOnly = id => (rankOf(byId(id)) === 'rokuji' || isMan(byId(id))) && !canKigan(byId(id));   // 録事・神職・男性は、祈願受付の✓がなければ授与所だけ
-  const kg = [...kiganOf(k)].filter(id => !juyoOnly(id)).sort((a, b) => gIdx(b) - gIdx(a)), turn = Math.max(30, Math.round((Number(H.kiganTurn) || 60) / 30) * 30), kf = toMin(H.kiganFrom), kt = toMin(H.kiganTo);
-  const unitSlots = t0 => slots.map((t, j) => j).filter(j => slots[j] + STEP > t0 && slots[j] < t0 + 30);
-  // 担当2人のときは、祈願と2人の休憩をまとめて決める（2026-11-11 本人：午前の祈願と休憩のバランス）。
-  // 30分ごとの祈願をどちらが受け持つかを全部ためし、2人の休憩もいちばん良い時刻に置いて、
-  // 「休憩なしで続けて働く長さ（の2乗の合計）」が小さく、交代と引き継ぎの重なりが少ない形を選ぶ
-  const units = []; for (let t0 = kf; t0 + 30 <= kt; t0 += 30) { const js = unitSlots(t0); if (js.length) units.push(js); }
-  const planKigan = () => {
-    const P = kg, [A, B] = P, n = slots.length, NS = Math.ceil((Number(H.amMin) || 0) / STEP), NP = Math.ceil((Number(H.pmMin) || 0) / STEP);
-    const can = (id, js) => js.every(j => grid[id][j] === 'J');
-    const sq = row => { let c = 0, x = 0; row.forEach(v => { if (off(v)) { c += x * x; x = 0; } else x++; }); return c + x * x; };
-    const bestBreak = (row, len, lo, hi, target) => {   // 同じ良さなら、働く時間のまん中に近い時刻
-      if (!len) return { c: sq(row), j: -1 };
-      let best = { c: sq(row) + 40, j: -1 };   // 置けないときは減点
-      for (let j = 0; j + len <= n; j++) {
-        if (slots[j] < lo || slots[j] + len * STEP > hi) continue;
-        let ok = true; for (let x = j; x < j + len; x++) if (row[x] !== 'J') ok = false;
-        const a = j + len; if (a < n && row[a] === 'K' && slots[a] % 60 === 0) ok = false;   // :00の祈願の直前は準備
-        if (!ok) continue;
-        const r = row.slice(); for (let x = j; x < j + len; x++) r[x] = 'R';
-        const c = sq(r) + Math.abs(slots[j] - target) / 1000; if (c < best.c) best = { c, j };
-      }
-      return best;
-    };
-    const asg = new Array(units.length).fill(null); let best = null;
-    const evalPlan = () => {
-      const rows = {}; let cost = 0, over = 0, hand = 0;
-      P.forEach(id => rows[id] = grid[id].slice());
-      units.forEach((js, i) => { if (asg[i]) js.forEach((j, x) => rows[Array.isArray(asg[i]) ? asg[i][x] : asg[i]][j] = 'K'); if (i && asg[i] && asg[i - 1] && asg[i] !== asg[i - 1]) hand++; });
-      for (let j = 0; j < n; j++) if (rows[A][j] === 'K' && rows[B][j] === 'K') over++;
-      for (const id of P) {
-        const row = rows[id], ls = lunchOf(gIdx(id)), le = ls + Number(H.lunchMin);
-        for (let j = 1; j < n; j++) if (row[j] === 'K' && row[j - 1] === 'L' && slots[j] % 60 === 0) return;   // 昼食の直後に :00 の祈願は不可
-        const am = bestBreak(row, NS, AM_FROM, ls - 20, (9 * 60 + ls) / 2); if (am.j >= 0) for (let x = am.j; x < am.j + NS; x++) row[x] = 'R';
-        const pm = bestBreak(row, NP, le + 40, 17 * 60 + 40, (le + 18 * 60) / 2); if (pm.j >= 0) for (let x = pm.j; x < pm.j + NP; x++) row[x] = 'R';
-        cost += pm.c + (NS && am.j < 0 ? 40 : 0);
-      }
-      const ka = asg.filter(x => x === A).length, kb = asg.filter(x => x === B).length;
-      cost += 3 * hand + 100 * over + 0.3 * (ka - kb) ** 2;
-      if (!best || cost < best.cost) best = { cost, rows, asg: asg.slice() };
-    };
-    const dfs = (i, hand) => {
-      if (hand > 6) return;
-      if (i === units.length) return evalPlan();
-      const opts = P.filter(id => can(id, units[i]));
-      if (!opts.length) {   // 1人では通せない30分は、20分の枠ごとに2人で分ける（例：12:00の祈願を2組目の担当が12:20まで、1組目の担当が昼食明けの12:20から。2026-11-24 本人）
-        const sp = units[i].map(j => P.find(id => grid[id][j] === 'J'));
-        asg[i] = sp.every(Boolean) ? sp : null; return dfs(i + 1, hand + (asg[i] ? 1 : 0)); }
-      for (const id of opts) { asg[i] = id; dfs(i + 1, hand + (i && asg[i - 1] && asg[i - 1] !== id ? 1 : 0)); }
-    };
-    dfs(0, 0);
-    if (!best) return false;
-    P.forEach(id => grid[id] = best.rows[id]);
-    // 2人とも入れない時間は、授与所の人（録事以外）が代わりに
-    units.forEach((js, i) => { if (best.asg[i]) return;
-      const c = ids.find(id => !P.includes(id) && !juyoOnly(id) && js.every(j => grid[id][j] === 'J') && (slots[js[0]] % 60 !== 0 || js[0] === 0 || !off(grid[id][js[0] - 1])));
-      if (c) js.forEach(j => grid[c][j] = 'K'); });
-    return true;
-  };
+  const gIdx = id => ps.findIndex(g => g.includes(id)), kf = toMin(H.kiganFrom), kt = toMin(H.kiganTo);
   // 4日以降の型（2026-11-24 本人が1/4〜1/11を手で組んで「この配置を基本に」）。人は組と並び順で当てはめる
   //  並び：左端＝受付のメイン（録事など）、2組目の左端＝受付のフォロー
   //  午前休憩：10:00から左の人から1人ずつ。1組目の昼食までに入りきらない人数の日は、2番目の人から10:00に重ねる（フォローはメインと重ねない）
@@ -956,17 +929,16 @@ function makeTime(k) {
   //  受付：メインが休憩・昼食・勤務外の時間はフォロー→遅番の人→受付のできる人の順で代わる
   //  掃除：平日で5人以上の日は、いちばん右の人が午後の休憩のあと18:00まで
   if (d.kind !== 'sanga') {
-    const at = t => slots.indexOf(t), n = ids.length, nm = id => byId(id).name;
+    const at = t => slots.indexOf(t), n = ids.length;
     const uk = d.kind === 'shigoto' ? uketsukeOf(k) : [], main = uk.length ? uk[0] : null;
     const fol = main && ps.length >= 2 ? ps[1].find(id => id !== main) || null : null;
-    if (d.kind === 'shigoto' && !main) note.push('祈願受付のできる人（録事・ベテラン）がいません');
     const rest1 = (id, t, hi) => { for (; t + 20 <= hi; t += 20) if (at(t) >= 0 && grid[id][at(t)] === 'J') { put(id, t, 20, 'R'); return true; } return false; };
     const fit = Math.max(1, (lunchOf(0) - 600) / 20), m = Math.max(0, n - fit), amT = {};
     ids.forEach((id, i) => amT[id] = 600 + Math.max(0, i - m) * 20);
     if (main && fol && amT[fol] === amT[main]) { const sw = ids.find(id => amT[id] > amT[main] && id !== fol); if (sw) [amT[fol], amT[sw]] = [amT[sw], amT[fol]]; }
-    ids.forEach(id => { if (!rest1(id, amT[id], lunchOf(gIdx(id)))) note.push(`${nm(id)}さんの午前の休憩が昼食までに入りません`); });
+    ids.forEach(id => { rest1(id, amT[id], lunchOf(gIdx(id))); });
     const ord = [main, fol].filter(Boolean).concat(ids.filter(id => id !== main && id !== fol)), P0 = Math.min(15 * 60, 16 * 60 + 20 - (n - 1) * 20);
-    ord.forEach((id, i) => { if (!rest1(id, P0 + i * 20, dayEnd(d))) note.push(`${nm(id)}さんの午後の休憩が入りません`); });
+    ord.forEach((id, i) => { rest1(id, P0 + i * 20, dayEnd(d)); });
     if (main) {
       const late = ids.filter(id => lateM.includes(id)), cover = [fol, ...late, ...ids.filter(id => canUketsuke(byId(id))), ...ids];
       slots.forEach((t, j) => {
@@ -980,126 +952,18 @@ function makeTime(k) {
       const r = ids[n - 1], pr = grid[r].findIndex((v, j) => slots[j] >= 13 * 60 && v === 'R');
       if (pr >= 0) for (let j = pr + 1; j < slots.length && slots[j] < 18 * 60; j++) if (grid[r][j] === 'J') grid[r][j] = 'S';
     }
-    S.time[k] = grid; return;
+    return grid;
   }
-  // 三が日の型（2026-11-24 本人が1/1で組んで「とても効率的で美しい」。三が日で共通に）
-  //  祈願：1組目の担当（右端）9:00〜10:20 → 2組目の担当（左端）10:20〜12:20 → 1組目 12:20〜14:20 → 2組目 14:20〜（2組目の午後休憩まで）→ 1組目 〜17:00、そのあと掃除
-  //  午前休憩：2組目の担当10:00・1組目の担当10:20、ほかの人は左から1人ずつ10:00・10:20・10:40…
-  //  午後休憩：全員を左から1人ずつ14:20・14:40・15:00…
-  const tpl = (() => {
-    if (d.kind !== 'sanga' || kg.length > 2 || Number(H.kiganN) !== 2 || ps.length < 2) return false;
-    // ✓のある人が1組目・2組目にいないときは、境目の人を仮に入れて同じ形で組む（休憩を崩さない。2026-12-14 本人「休憩がめちゃずれてる」）
-    const K1 = kg.find(id => ps[0].includes(id)) || ps[0][ps[0].length - 1], K2 = kg.find(id => ps[1].includes(id)) || ps[1][0];
-    const LM = Number(H.lunchMin), L1 = lunchOf(0), L1e = L1 + LM, L2e = lunchOf(1) + LM;
-    if (kf !== 540 || kt !== 1020 || L1 !== 700 || LM !== 40 || Number(H.amMin) !== 20 || Number(H.pmMin) !== 20) return false;   // 時刻のルールを変えたときは型を使わない
-    const at = t => slots.indexOf(t), freeAt = (id, t) => at(t) >= 0 && grid[id][at(t)] === 'J';
-    const order = ps.flat(), pm = {}; order.forEach((id, i) => pm[id] = 14 * 60 + 20 + i * 20);
-    if (pm[K2] !== pm[K1] + 20) return false;   // 1組目の担当のすぐ右に2組目の担当がいる並びのときだけ
-    put(K1, 540, 80, 'K'); put(K1, 620, 20, 'R');
-    put(K2, 600, 20, 'R'); put(K2, 620, L1e - 620, 'K');
-    put(K1, L1e, 14 * 60 + 20 - L1e, 'K');
-    put(K2, 14 * 60 + 20, pm[K2] - (14 * 60 + 20), 'K'); put(K2, pm[K2], 20, 'R');
-    put(K1, pm[K1], 20, 'R'); put(K1, pm[K2], kt - pm[K2], 'K'); put(K1, kt, dayEnd(d) - kt, 'S');
-    const firstFree = (id, t, hi) => { for (; t + 20 <= hi; t += 20) if (freeAt(id, t)) return t; return -1; };
-    let am = 600; order.filter(id => id !== K1 && id !== K2).forEach(id => { const t = firstFree(id, am, lunchOf(gIdx(id))); if (t >= 0) put(id, t, 20, 'R'); am += 20; });
-    order.filter(id => id !== K1 && id !== K2).forEach(id => { const t = firstFree(id, pm[id], 18 * 60); if (t >= 0) put(id, t, 20, 'R'); });
-    return true;
-  })();
-  if (!tpl) note.push(kg.length < 2 ? '祈願受付のできる人が足りません（1組目と2組目に1人ずつ必要）' : '並び・時刻のルールが三が日の型と合わないため、別の作り方で組みました');
-  const planned = tpl || (kg.length === 2 && planKigan());
-  let prev = null;
-  for (let t0 = kf; !planned && d.kind === 'sanga' && t0 + 30 <= kt; t0 += 30) {
-    const js = unitSlots(t0);
-    if (!js.length) continue;
-    const free = id => js.every(j => grid[id][j] === 'J' || (id === prev && grid[id][j] === 'K'));
-    const prepOK = id => id === prev || t0 % 60 !== 0 || js[0] === 0 || !off(grid[id][js[0] - 1]);
-    const base = kg.length ? Math.floor((t0 - kf) / turn) % kg.length : 0, boundary = (t0 - kf) % turn === 0;
-    let pick = !boundary && prev && kg.includes(prev) && free(prev) ? prev : null;
-    // 交代の時刻には、その回（例：60分）を最後まで通せる担当を優先。途中の :30 で交代すると、引き継ぎの20分に2人が祈願へ取られるため
-    if (boundary) {
-      const units = []; for (let u = t0; u < Math.min(t0 + turn, kt); u += 30) units.push(u);
-      const whole = id => units.every(u => unitSlots(u).every(j => grid[id][j] === 'J' || (id === prev && grid[id][j] === 'K')));
-      for (let x = 0; !pick && x < kg.length; x++) { const id = kg[(base + x) % kg.length]; if (whole(id) && prepOK(id)) pick = id; }
-    }
-    for (let x = 0; !pick && x < kg.length; x++) { const id = kg[(base + x) % kg.length]; if (free(id) && prepOK(id)) pick = id; }
-    if (!pick) pick = ids.find(id => !juyoOnly(id) && free(id) && prepOK(id)) || null;   // 担当が入れないときは授与所の人
-    if (pick) js.forEach(j => grid[pick][j] = 'K');
-    prev = pick;
+  // 三が日（2026-11-24 本人が1/1で組んで「とても効率的で美しい」。三が日で共通に）：まず休憩を固定の形で置き、空いている時間に祈願受付、次に七福神を入れる
+  layBreaks(k, grid);
+  //  祈願受付：1組目の担当（右端）9:00〜10:20 → 2組目の担当（左端）10:20〜12:20 → 1組目 12:20〜14:20 → 2組目 14:20〜（2組目の午後休憩まで）→ 1組目 〜17:00、そのあと掃除
+  const kg = kiganOf(k), K1 = ps.length >= 2 && ps[0][ps[0].length - 1], K2 = ps.length >= 2 && ps[1][0], pK2 = 860 + ids.indexOf(K2) * 20;
+  if (kg.includes(K1) && kg.includes(K2) && kf === 540 && kt === 1020 && lunchOf(0) === 700 && Number(H.lunchMin) === 40 && Number(H.amMin) === 20 && Number(H.pmMin) === 20) {
+    const job = (id, a, b, v) => slots.forEach((t, j) => { if (t >= a && t < b && grid[id][j] === 'J') grid[id][j] = v; });
+    job(K1, 540, 620, 'K'); job(K2, 620, 740, 'K'); job(K1, 740, 860, 'K'); job(K2, 860, pK2, 'K'); job(K1, pK2, kt, 'K'); job(K1, kt, dayEnd(d), 'S');
   }
-  // 20分休憩は組ではなく1人ずつ。同時に休める人数＝授与所が最低人数を割らない人数（三が日以外は3分の1まで）
-  // 祈願の時間とは重ねず、祈願の直前にも置かない（準備の時間）
-  const minJ = d.kind === 'sanga' ? Number(H.juyoMin) || 0 : 0;
-  const cap = d.kind === 'sanga' ? Math.max(1, ids.length - 1 - minJ) : Math.max(1, Math.floor(ids.length / 3));
-  const brk = j => ids.filter(id => off(grid[id][j])).length;
-  const [hw0, hw1] = helperWin(k), inHelp = j => H.lunchShortOK !== false && slots[j] >= hw0 && slots[j] < hw1;
-  const capAt = j => d.kind === 'sanga' ? Math.max(0, ids.length - ids.filter(id => grid[id][j] === 'K').length - juyoFloor(k, slots[j])) : cap;   // 時刻ごとの最低人数を割らない範囲で休憩
-  const place0 = (id, len, lo, hi, target) => {
-    if (!len) return true;
-    const jAt = t => Math.min(...slots.map((x, j) => j).filter(j => slots[j] >= t && slots[j] < t + len).map(j => ids.filter(x => grid[x][j] === 'J').length));
-    const all = slots.filter(t => t >= lo && t + len <= hi).sort((a, b) => earliest ? a - b : (d.kind === 'sanga' ? jAt(b) - jAt(a) : 0) || Math.abs(a - target) - Math.abs(b - target));   // 三が日は授与所の人数が多い時間から
-    for (const starts of [all.filter(t => t % 20 === 0), all.filter(t => t % 20 !== 0)]) {   // まず :00 :20 :40 始まり
-      for (const st of starts) {
-        const js = slots.map((t, j) => j).filter(j => slots[j] >= st && slots[j] < st + len), after = js[js.length - 1] + 1;
-        if (js.every(j => grid[id][j] === 'J' && brk(j) < capAt(j) + extra) && !(after < slots.length && grid[id][after] === 'K' && slots[after] % 60 === 0)) { js.forEach(j => grid[id][j] = 'R'); return true; }
-      }
-    }
-    return false;
-  };
-  let extra = 0, earliest = false;
-  const place = (id, len, lo, hi, target) => { extra = 0; if (place0(id, len, lo, hi, target)) return; extra = 1; place0(id, len, lo, hi, target); extra = 0; };   // 入らないときだけ、同時に休む人を1人増やす（休憩なしで4時間続けて働かないように。2026-11-24）
-  const r10 = t => Math.round(t / 10) * 10;
-  const jobs = [], amJobs = [];
-  ps.forEach((g, i) => g.forEach(id => {
-    if (d.kind !== 'sanga' || tpl) return;   // 4日以降はペアで（下）。三が日の型のときは型で決めた休憩のまま
-    if (planned && kg.includes(id)) return;
-    const ls = lunchOf(i), le = ls + Number(H.lunchMin);
-    amJobs.push({ id, len: Number(H.amMin), lo: AM_FROM, hi: ls - 20 });
-    jobs.push({ id, len: Number(H.pmMin), lo: le + 40, hi: 17 * 60 + 40, target: r10((le + 18 * 60) / 2) });
-  }));
-  // 午前の休憩は2人1組で（2026-11-24 本人）。1組の左の人から順に2人ずつ組み、空いているいちばん早い時刻へ（9:20・9:40・10:00…の階段）。
-  // 同じ時間に休むのはその2人だけ。2人そろって入れる時間がなければ、1人ずつ置く
-  for (let q = 0; q < amJobs.length; q += 2) {
-    const two = amJobs.slice(q, q + 2), len = Math.max(...two.map(x => x.len)), lo = Math.max(...two.map(x => x.lo)), hi = Math.min(...two.map(x => x.hi));
-    let done = false;
-    for (let st = lo; !done && st + len <= hi; st += STEP) {
-      const js = slots.map((t, j) => j).filter(j => slots[j] >= st && slots[j] < st + len), after = js[js.length - 1] + 1;
-      const ok = js.length && js.every(j => brk(j) === 0 && two.every(x => grid[x.id][j] === 'J')) && two.every(x => !(after < slots.length && grid[x.id][after] === 'K' && slots[after] % 60 === 0));
-      if (ok) { two.forEach(x => js.forEach(j => grid[x.id][j] = 'R')); done = true; }
-    }
-    if (!done) two.forEach(x => { earliest = true; place(x.id, x.len, x.lo, x.hi, x.lo); earliest = false; });
-  }
-  jobs.sort((a, b) => a.hi - b.hi || a.target - b.target).forEach(x => place(x.id, x.len, x.lo, x.hi, x.target));
-  if (d.kind !== 'sanga') {   // 4日以降：休憩もペアで一緒に。休むペアは同時に1組だけ（2026-11-11 本人：2人1組）
-    const pairOff = (g, j) => g.some(id => off(grid[id][j]));
-    ps.forEach((g, i) => {
-      const ls = lunchOf(i), le = ls + Number(H.lunchMin);
-      const st = isLate(g) ? lateF : 9 * 60, en = isLate(g) ? dayEnd(d) : 18 * 60;   // 遅番は来てから帰るまでの間で
-      [[Number(H.amMin), st + 30, ls - 20, r10((st + ls) / 2)], [Number(H.pmMin), le + 40, en - 20, r10((le + en) / 2)]].forEach(([len, lo, hi, target]) => {
-        if (!len) return;
-        const starts = slots.map((t, j) => j).filter(j => slots[j] >= lo && slots[j] + len <= hi).sort((a, b) => Math.abs(slots[a] - target) - Math.abs(slots[b] - target));
-        for (const j0 of starts) {
-          const js = slots.map((t, j) => j).filter(j => slots[j] >= slots[j0] && slots[j] < slots[j0] + len);
-          if (js.every(j => g.every(id => grid[id][j] === 'J') && !ps.some((h, q) => q !== i && pairOff(h, j)))) { js.forEach(j => g.forEach(id => grid[id][j] = 'R')); break; }
-        }
-      });
-    });
-  }
-  // 4日以降：祈願受付は常に1人（9:00〜17:00）。録事がメインで受け持ち、休憩・昼食で抜けるときは2人目（一番長いベテラン）が入る（2026-11-11 本人）。
-  // 祈願担当のような準備・区切りの決まりはない。2人とも入れないときだけ、ほかのベテラン→ほかの人が代わりに
-  if (d.kind === 'shigoto') {   // 受付は仕事始めの平日だけ。三連休・土日は授与所と休憩だけ（2026-11-11 本人）
-    const team = uketsukeOf(k), need = Number(H.uketsukeN) || 1, cnt = {};
-    ids.forEach(id => cnt[id] = 0);
-    const freeAt = (id, j) => grid[id][j] === 'J';
-    slots.forEach((t, j) => {
-      if (t < kf || t >= (d.kind === 'shigoto' ? dayEnd(d) : kt)) return;   // 仕事始めの平日は会社祈願の19:00まで
-      const needJ = Math.max(0, Math.min(need, ids.filter(id => grid[id][j] === 'J').length - 1));   // 授与所に最低1人は残す
-      const hold = team.filter(id => freeAt(id, j)).slice(0, needJ);
-      const rest = ids.filter(id => freeAt(id, j) && !hold.includes(id)).sort((a, b) => (canUketsuke(byId(b)) - canUketsuke(byId(a))) || cnt[a] - cnt[b]);
-      rest.forEach(id => { if (hold.length < needJ) hold.push(id); });
-      hold.forEach(id => { grid[id][j] = 'U'; cnt[id]++; });
-    });
-  }
-  if (d.kind === 'sanga') addFuku(k, grid);
+  fillKigan(k, grid);   // 担当が2人そろわない日・空いた時間
+  addFuku(k, grid);
   // 掃除・お焚き上げ（三が日だけ）：授与所は7人まで。8人以上になる時間が30分以上続くときだけ1人ずつ出す（2026-11-11 本人）
   // 午前（12:00まで）は掃除だけ（朝のお焚き上げは不要）。午後はお焚き上げ・掃除を交互に。録事・祈願担当は出さない
   if (d.kind === 'sanga') {
@@ -1112,7 +976,7 @@ function makeTime(k) {
         if (juyo(j) <= max) { j++; continue; }
         let e = j; while (e < slots.length && juyo(e) > max && (slots[j] < noon) === (slots[e] < noon)) e++;
         if (e - j >= nslot) {
-          const c = ids.filter(id => !kg.includes(id) && rankOf(byId(id)) !== 'rokuji' && !isMan(byId(id)) && grid[id].slice(j, e).every(v => v === 'J')).sort((a, b) => used[a] - used[b])[0];
+          const c = ids.filter(id => !grid[id].includes('K') && rankOf(byId(id)) !== 'rokuji' && !isMan(byId(id)) && grid[id].slice(j, e).every(v => v === 'J')).sort((a, b) => used[a] - used[b])[0];
           const job = slots[j] < noon ? 'S' : pmJob;
           if (c) { for (let x = j; x < e; x++) grid[c][x] = job; used[c] += e - j; if (slots[j] >= noon) pmJob = pmJob === 'S' ? 'O' : 'S'; }
         }
@@ -1120,7 +984,7 @@ function makeTime(k) {
       }
     }
   }
-  S.time[k] = grid;
+  return grid;
 }
 /* 七福神（2026-12-14 本人）：9:00〜17:00に常に1人。録事（と男性）以外の巫女が交代で入る。祈願巫女の配置はなくなり、三が日は祈願受付（前の祈願と同じ時刻）と七福神。
    できあがった配置の「授与所」のマスだけを七福神に置きかえるので、休憩・昼食・祈願受付の時刻は変わらない。1回は60分を目安に、合計が同じくらいになるように。祈願受付の担当は、ほかの人で足りないときに入る */
@@ -1128,32 +992,24 @@ function addFuku(k, grid) {
   const d = DAYS.find(x => x.k === k); if (!d || d.kind === 'eve' || !grid) return;
   const H = S.rules.haichi, slots = slotsOf(d), ids = pairsOf(k).flat().filter(id => Array.isArray(grid[id])), f0 = toMin(H.fukuFrom || '9:00'), f1 = toMin(H.fukuTo || '17:00');
   ids.forEach(id => grid[id].forEach((v, j) => { if (v === 'F') grid[id][j] = 'J'; }));
-  const C = ids.filter(id => { const m = byId(id); return m && !isMan(m) && rankOf(m) !== 'rokuji'; }), uk = C.map(id => grid[id].some(v => v === 'K' || v === 'U'));
-  const js = slots.map((t, j) => j).filter(j => slots[j] >= f0 && slots[j] < f1);
-  const runCost = n => n === 1 ? 30 : n === 2 ? 6 : n <= 3 ? 0 : (n - 3) * 5;
-  let beam = [{ c: 0, p: -1, n: 0, cnt: C.map(() => 0), a: [] }];
-  js.forEach(j => {
-    const ok = ids.filter(id => grid[id][j] === 'J').length >= 2, next = new Map();   // 授与所に最低1人は残す
-    beam.forEach(s => {
-      const go = (p, add) => { const same = p === s.p, cnt = s.cnt.slice(); if (p >= 0) cnt[p]++;
-        const c = s.c + add + (same ? 0 : 4 + (s.p >= 0 ? runCost(s.n) : 0)), key = `${p}|${same ? s.n + 1 : 1}|${cnt}`, o = next.get(key);
-        if (!o || c < o.c) next.set(key, { c, p, n: same ? s.n + 1 : 1, cnt, a: s.a.concat(p) }); };
-      if (ok) C.forEach((id, p) => { if (grid[id][j] === 'J') go(p, 0.8 * (2 * s.cnt[p] + 1) + (uk[p] ? 6 : 0)); });
-      go(-1, 500);
-    });
-    beam = [...next.values()].sort((a, b) => a.c - b.c).slice(0, 600);
-  });
-  const best = beam.map(s => ({ ...s, c: s.c + (s.p >= 0 ? runCost(s.n) : 0) })).sort((a, b) => a.c - b.c)[0];
-  if (best) best.a.forEach((p, i) => { if (p >= 0) grid[C[p]][js[i]] = 'F'; });
+  const uk = id => grid[id].some(v => v === 'K' || v === 'U');
+  fillRole(k, grid, 'F', ids.filter(id => { const m = byId(id); return m && !isMan(m) && rankOf(m) !== 'rokuji'; }), f0, f1, id => uk(id) ? 6 : 0);
 }
 /* 手で直した日（2026-11-24 本人「私がいじれるように」）：配置表のマスを手で変えた日は、巫女の登録・ルールの変更・シフトのマスでは作り直さない。
    人が増えたらその人の行だけ足す（授与所、昼食は組の時刻）。作り直すのは「この日を自動で作り直す」を押したときだけ */
 const isLocked = k => !!((S.locked || {})[k]);
+/* 人が増減したら：三が日は休憩を固定の形で置き直し、空いた祈願受付と七福神を埋める（手で入れたほかの持ち場は残す）。4日以降は増えた人だけ、休憩・昼食つきで足す（2026-12-14 本人） */
 function fitLocked(k) {
   const d = DAYS.find(x => x.k === k); if (!d || d.kind === 'eve') return;
-  const H = S.rules.haichi, slots = slotsOf(d), t = S.time[k] = S.time[k] || {};
-  pairsOf(k).forEach((g, i) => g.forEach(id => { if (t[id] && t[id].length === slots.length) return;
-    const ls = lunchAt(k, i); t[id] = slots.map(x => x >= ls && x < ls + Number(H.lunchMin) ? 'L' : 'J'); }));
+  const n = slotsOf(d).length, t = (S.time = S.time || {})[k] = S.time[k] || {}, ids = pairsOf(k).flat(), add = ids.filter(id => !t[id] || t[id].length !== n), gone = Object.keys(t).filter(id => !ids.includes(id));
+  if (!add.length && !gone.length) return;
+  gone.forEach(id => delete t[id]);
+  const base = buildTime(k), off = v => v === 'R' || v === 'L';
+  add.forEach(id => { t[id] = base[id].map(v => off(v) || v === 'X' ? v : 'J'); });
+  if (d.kind === 'sanga') {
+    ids.forEach(id => { t[id] = t[id].map((v, j) => off(base[id][j]) ? base[id][j] : off(v) || v === 'F' ? 'J' : v); });
+    fillKigan(k, t); addFuku(k, t);
+  } else if (d.kind === 'shigoto') fillRole(k, t, 'U', ids, toMin(S.rules.haichi.kiganFrom), dayEnd(d), id => canUketsuke(byId(id)) ? 0 : 5);
 }
 const pairsOf = k => {
   const all = onDuty(k), src = S.pairs[k] || [], has = new Set(src.flat());
@@ -1345,7 +1201,6 @@ function vDay() {
   const noKigan = !isSanga ? [] : ranges(slots, j => slots[j] >= toMin(H.kiganFrom) && slots[j] < toMin(H.kiganTo) && !ids.some(id => tm[id][j] === 'K'));
   // 七福神：いる日だけ、空いている時間と、録事・男性が入っていないかを見る（人の入れ替えのあとなど）
   const hasF = ids.some(id => tm[id].includes('F')), noFuku = !hasF && !isSanga ? [] : ranges(slots, j => slots[j] >= toMin(H.fukuFrom || '9:00') && slots[j] < toMin(H.fukuTo || '17:00') && !ids.some(id => tm[id][j] === 'F'));
-  const badFuku = ids.filter(id => tm[id].includes('F') && (isMan(byId(id)) || rankOf(byId(id)) === 'rokuji')).map(id => `${byId(id).name}さん`);
   const chips = days.map(x => `<button class="dchip ${dayCls(x)} ${x.k === dayK ? 'on' : ''}" data-day="${x.k}">${x.label}<small>${x.sub}・${onDuty(x.k).length}人</small></button>`).join('');
   const rok = onFloor(d.k).map(byId).filter(m => m && rankOf(m) === 'rokuji').map(m => esc(m.name));
   // 列：時刻｜組ごとに1人1列（組の間に少し隙間）｜授与所の人数｜時刻（右側にも：2026-11-11 本人）
@@ -1373,15 +1228,13 @@ function vDay() {
     body += `<div class="sh-time rt ${hr ? 'hr' : q ? 'q' : ''}">${hr ? hm(t) : q ? ':' + pad(mm) : ''}</div>`;
   });
   const keys = (isSanga ? ['J', 'K', 'F', 'S', 'O'] : (d.kind !== 'shigoto' ? ['J'] : ['J', 'U']).concat(hasF ? ['F'] : [])).map(c => `<span class="key"><i class="sh-c ${JOBS[c][1]}"></i>${JOBS[c][0]}</span>`).join('') + '<span class="key"><i class="sh-c rest"></i>休憩・昼食</span>';
-  const noJuyo = ranges(slots, j => juyo(j) === 0 && ids.some(id => tm[id][j] !== 'X'));
-  const notKigan = ids.filter(id => tm[id].includes('K') && !canKigan(byId(id))).map(id => `${byId(id).name}さん`);   // 入れ替えたあとなど
-  const warn = [...(TPL_NOTE[dayK] || []), ...(notKigan.length ? [`祈願受付の✓がない人が祈願受付に入っています：${notKigan.join('、')}`] : []), ...(noJuyo.length ? [`授与所が0人の時間：${noJuyo.join('、')}`] : []), ...(ukShort.length ? [`祈願受付が${ukN}人より少ない時間：${ukShort.join('、')}`] : []), ...(noKigan.length ? [`祈願受付がいない時間：${noKigan.join('、')}`] : []), ...(noFuku.length ? [`七福神がいない時間：${noFuku.join('、')}`] : []), ...(badFuku.length ? [`録事・男性が七福神に入っています：${badFuku.join('、')}`] : [])];
-  return `${vIssues([d])}
-  <div class="card noprint" style="display:grid;gap:12px">
+  // 注意は、祈願受付・七福神を配置できない時間があるときだけ（2026-12-14 本人）
+  const noUke = isSanga ? noKigan : ukShort, warn = [...(noUke.length ? [`祈願受付を配置できません：${noUke.join('、')}`] : []), ...(noFuku.length ? [`七福神を配置できません：${noFuku.join('、')}`] : [])];
+  return `<div class="card noprint" style="display:grid;gap:12px">
     <div class="dchips">${chips}</div>
     <div class="row"><button class="btn" id="repair">${isLocked(dayK) ? (repairSure ? 'もう一度押すと手直しが消えます' : 'この日を自動で作り直す') : 'この日を自動で作り直す'}</button><button class="btn" id="fuku">${hasF ? '七福神を組み直す' : '七福神を入れる'}</button>${isLocked(dayK) ? '<span class="tag">手で直した日（自動では作り直しません）</span>' : ''}<span class="kind">${pairSel ? `<b>${esc(byId(pairSel).name)}さん</b>と入れ替える人の名前を押してください（もう一度押すと取り消し）` : 'マスを押すと持ち場、名前を2人続けて押すと人を入れ替えられます'}</span><span class="sp"></span>
       <button class="btn pri" id="hpdf">PDFにする</button></div>
-    ${warn.length && madeMiko() ? `<ul class="warnlist">${warn.map(w => `<li>${w}</li>`).join('')}</ul>` : ''}
+    ${warn.length ? `<ul class="warnlist">${warn.map(w => `<li>${w}</li>`).join('')}</ul>` : ''}
   </div>
   <div class="sheetwrap"><div class="sheet" style="--ns:${slots.length}">
     <div class="sh-top">
@@ -2329,7 +2182,7 @@ document.addEventListener('click', e => {
     if (!pairSel || pairSel === id) pairSel = pairSel === id ? null : id;
     else { const ps = S.pairs[dayK] || []; let a, b; ps.forEach((g, gi) => g.forEach((x, xi) => { if (x === pairSel) a = [gi, xi]; if (x === id) b = [gi, xi]; }));
       // 2人の場所（組・並び）と持ち場をそのまま入れ替え、手で直した日にする（2026-11-24 本人「配置表で巫女さんを入れ替えたり」）
-      if (a && b) { ps[a[0]][a[1]] = id; ps[b[0]][b[1]] = pairSel; const tt = S.time[dayK]; if (tt && tt[id] && tt[pairSel]) { const x = tt[id]; tt[id] = tt[pairSel]; tt[pairSel] = x; (S.locked = S.locked || {})[dayK] = true; repairSure = false; } else makeTime(dayK); } pairSel = null; save(); }
+      if (a && b) { ps[a[0]][a[1]] = id; ps[b[0]][b[1]] = pairSel; const tt = S.time[dayK]; if (tt && tt[id] && tt[pairSel]) { const x = tt[id]; tt[id] = tt[pairSel]; tt[pairSel] = x; if (Object.keys(tt).some(i => tt[i].includes('F') && byId(i) && (isMan(byId(i)) || rankOf(byId(i)) === 'rokuji'))) addFuku(dayK, tt); (S.locked = S.locked || {})[dayK] = true; repairSure = false; } else makeTime(dayK); } pairSel = null; save(); }
     render(); return; }
   if (e.target.closest('#fuku')) { addFuku(dayK, S.time[dayK]); if ((DAYS.find(x => x.k === dayK) || {}).kind !== 'sanga') (S.locked = S.locked || {})[dayK] = true; save(); render(); return; }   // 今の配置の授与所のマスだけを置きかえる。4日以降は自動では入れないので、手で直した日として残す
   if (e.target.closest('#repair')) { if (isLocked(dayK) && !repairSure) { repairSure = true; render(); return; } repairSure = false; (S.locked = S.locked || {})[dayK] = false; delete S.kigan[dayK]; makePairs(dayK); pairSel = null; save(); render(); return; }
