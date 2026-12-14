@@ -774,12 +774,7 @@ function makeGroups(k, size) {
   }); });
   g[0] = g[0].slice(0, 1).concat(g[0].slice(1).filter(id => isMan(byId(id))), g[0].slice(1).filter(id => !isMan(byId(id))));   // 1組目は 左端 → 男性 → ほかの人
   S.pairs[k] = g.filter(x => x.length);
-  // 祈願担当は組の境目に並べる：1組目では最後、2組目では最初（2026-11-24 本人：見栄え）
-  if ((DAYS.find(x => x.k === k) || {}).kind === 'sanga' && S.pairs[k].length >= 2) {
-    const kg = kiganOf(k), ps = S.pairs[k], L = 1;
-    ps[0] = ps[0].filter(id => !kg.includes(id)).concat(ps[0].filter(id => kg.includes(id)));
-    ps[L] = ps[L].filter(id => kg.includes(id)).concat(ps[L].filter(id => !kg.includes(id)));
-  }
+  edgeKigan(k);
   // 4日以降の平日：受付のメインを1組目の左端へ。フォローは2組目の左端（遅番でない人→経験の長い人→巫女の順。2026-11-24 本人の1/4〜1/8）
   if ((DAYS.find(x => x.k === k) || {}).kind === 'shigoto' && S.pairs[k].length >= 2) {
     const ps = S.pairs[k], main = uketsukeOf(k)[0];
@@ -843,8 +838,8 @@ function lateRuleOf(k) {
   for (let i = ps.length - 2; i >= 0; i--) ps[i].slice().reverse().forEach(id => { if (!cand.includes(id) && id !== main) cand.push(id); });
   return cand.slice(0, Math.max(0, n));
 }
-const canKigan = m => !!m && (isMan(m) ? m.kigan !== false : !!m.kigan && rankOf(m) !== 'rokuji');   // 三が日の祈願受付に入れる人。巫女は登録の✓がある人、男性は✓を外した人だけ除く（男性も入れる。2026-12-14 本人）。録事は授与所だけ
-const kgMiko = id => { const m = byId(id); return canKigan(m) && !isMan(m); };   // 組を作るときは、今までどおり✓のある巫女を1組目・2組目に分ける
+const canKigan = m => !!m && (isMan(m) ? m.kigan !== false : !!m.kigan);   // 三が日の祈願受付に入れる人。巫女は登録の✓がある人（録事・神職も✓があれば入れる）、男性は✓を外した人だけ除く（2026-12-14 本人）
+const kgMiko = id => { const m = byId(id); return canKigan(m) && !isMan(m) && rankOf(m) !== 'rokuji'; };   // 組を作るときは、今までどおり✓のある巫女を1組目・2組目に分ける
 /* 祈願受付の担当（4日以降。2026-11-11 本人）：受付はベテランなら全員できる。録事がメイン、2人目はその次に長いベテラン。
    2人目は録事と別の組から選ぶ（同じ組だと昼食・休憩が重なり受付が空くため）。録事がいない日は長いベテランから2人 */
 const canUketsuke = m => !!m && (rankOf(m) === 'rokuji' || rankOf(m) === 'vet');
@@ -861,7 +856,7 @@ function kiganOf(k) {
   // 祈願担当は自動（2026-11-11 本人）。「祈願巫女」人から、別々の組で1人ずつ（ベテラン→中堅→新人の順）。
   // 1組目と2組目から1人ずつ（2026-11-24 本人）。12:00の祈願は2組目の担当が12:20まで、昼食明けの1組目の担当が12:20から受け持つ
   S.kigan = S.kigan || {};
-  const n = Number(S.rules.haichi.kiganN) || 2, pref = ['vet', 'mid', 'new'], o = m => pref.indexOf(rankOf(m));
+  const n = Number(S.rules.haichi.kiganN) || 2, pref = ['vet', 'mid', 'new', 'rokuji'], o = m => pref.indexOf(rankOf(m));
   // 組は 1組目→2組目→3組目… の順（2026-11-24 本人：1組目の最後と2組目の最初に固定。12:20の交代で祈願はつながる）
   const gs = pairsOf(k), order = gs.map((g, i) => i);
   // 同じ経験なら、1組目は右にいる人・ほかの組は左にいる人（祈願担当を組の境目に並べるため。2026-11-24）
@@ -869,8 +864,16 @@ function kiganOf(k) {
   const rest = order.flatMap(i => gs[i].map(byId).filter(canKigan)).filter(m => !best.includes(m)).sort((a, b) => o(a) - o(b));   // 組で足りなければ同じ組から
   return S.kigan[k] = best.concat(rest).slice(0, n).map(m => m.id);
 }
+/* 祈願受付の担当は組の境目に並べる：1組目では最後、2組目では最初（2026-11-24 本人：見栄え）。登録の✓を変えて担当が変わったときも並べ直す（休憩の階段が崩れないように。2026-12-14） */
+function edgeKigan(k) {
+  const ps = S.pairs[k]; if ((DAYS.find(x => x.k === k) || {}).kind !== 'sanga' || !ps || ps.length < 2) return;
+  const kg = kiganOf(k);
+  ps[0] = ps[0].filter(id => !kg.includes(id)).concat(ps[0].filter(id => kg.includes(id)));
+  ps[1] = ps[1].filter(id => kg.includes(id)).concat(ps[1].filter(id => !kg.includes(id)));
+}
 function makeTime(k) {
   if (isLocked(k)) return fitLocked(k);
+  edgeKigan(k);
   const d = DAYS.find(x => x.k === k); if (!d || d.kind === 'eve') return;
   const note = TPL_NOTE[k] = [];
   const lateM = lateRuleOf(k), lateG = lateM.length ? lateM : null, lateF = toMin(S.rules.haichi.osobanFrom || '10:00'), isLate = g => g.some(id => lateM.includes(id));
@@ -887,7 +890,7 @@ function makeTime(k) {
   //   :00〜:30 の祈願 → :00〜:40（:30〜:40 は片付け）、:30〜:00 の祈願 → :20〜:00（:20〜:30 は着替え・準備）
   // :00に始まる祈願の直前には休憩・昼食を置けない（着替え・準備5分）。:30始まりなら :20〜:30 が準備になる
   // 朝は昼食の遅い組の担当から始める（先に昼食の組の担当が朝いちばんだと、もう1人が10時から昼食まで祈願続きで休憩が取れないため）
-  const gIdx = id => ps.findIndex(g => g.includes(id)), juyoOnly = id => rankOf(byId(id)) === 'rokuji' || (isMan(byId(id)) && !canKigan(byId(id)));   // 録事は授与所だけ
+  const gIdx = id => ps.findIndex(g => g.includes(id)), juyoOnly = id => (rankOf(byId(id)) === 'rokuji' || isMan(byId(id))) && !canKigan(byId(id));   // 録事・神職・男性は、祈願受付の✓がなければ授与所だけ
   const kg = [...kiganOf(k)].filter(id => !juyoOnly(id)).sort((a, b) => gIdx(b) - gIdx(a)), turn = Math.max(30, Math.round((Number(H.kiganTurn) || 60) / 30) * 30), kf = toMin(H.kiganFrom), kt = toMin(H.kiganTo);
   const unitSlots = t0 => slots.map((t, j) => j).filter(j => slots[j] + STEP > t0 && slots[j] < t0 + 30);
   // 担当2人のときは、祈願と2人の休憩をまとめて決める（2026-11-11 本人：午前の祈願と休憩のバランス）。
@@ -984,8 +987,9 @@ function makeTime(k) {
   //  午前休憩：2組目の担当10:00・1組目の担当10:20、ほかの人は左から1人ずつ10:00・10:20・10:40…
   //  午後休憩：全員を左から1人ずつ14:20・14:40・15:00…
   const tpl = (() => {
-    if (d.kind !== 'sanga' || kg.length !== 2 || ps.length < 2) return false;
-    const K1 = kg.find(id => ps[0].includes(id)), K2 = kg.find(id => ps[1].includes(id)); if (!K1 || !K2) return false;
+    if (d.kind !== 'sanga' || kg.length > 2 || Number(H.kiganN) !== 2 || ps.length < 2) return false;
+    // ✓のある人が1組目・2組目にいないときは、境目の人を仮に入れて同じ形で組む（休憩を崩さない。2026-12-14 本人「休憩がめちゃずれてる」）
+    const K1 = kg.find(id => ps[0].includes(id)) || ps[0][ps[0].length - 1], K2 = kg.find(id => ps[1].includes(id)) || ps[1][0];
     const LM = Number(H.lunchMin), L1 = lunchOf(0), L1e = L1 + LM, L2e = lunchOf(1) + LM;
     if (kf !== 540 || kt !== 1020 || L1 !== 700 || LM !== 40 || Number(H.amMin) !== 20 || Number(H.pmMin) !== 20) return false;   // 時刻のルールを変えたときは型を使わない
     const at = t => slots.indexOf(t), freeAt = (id, t) => at(t) >= 0 && grid[id][at(t)] === 'J';
@@ -1001,7 +1005,7 @@ function makeTime(k) {
     order.filter(id => id !== K1 && id !== K2).forEach(id => { const t = firstFree(id, pm[id], 18 * 60); if (t >= 0) put(id, t, 20, 'R'); });
     return true;
   })();
-  if (!tpl) note.push(kg.length < 2 ? '祈願受付のできる人が足りないため、三が日の型で組めません（1組目と2組目に1人ずつ必要）' : '並び・時刻のルールが三が日の型と合わないため、別の作り方で組みました');
+  if (!tpl) note.push(kg.length < 2 ? '祈願受付のできる人が足りません（1組目と2組目に1人ずつ必要）' : '並び・時刻のルールが三が日の型と合わないため、別の作り方で組みました');
   const planned = tpl || (kg.length === 2 && planKigan());
   let prev = null;
   for (let t0 = kf; !planned && d.kind === 'sanga' && t0 + 30 <= kt; t0 += 30) {
@@ -1108,7 +1112,7 @@ function makeTime(k) {
         if (juyo(j) <= max) { j++; continue; }
         let e = j; while (e < slots.length && juyo(e) > max && (slots[j] < noon) === (slots[e] < noon)) e++;
         if (e - j >= nslot) {
-          const c = ids.filter(id => !kg.includes(id) && !juyoOnly(id) && !isMan(byId(id)) && grid[id].slice(j, e).every(v => v === 'J')).sort((a, b) => used[a] - used[b])[0];
+          const c = ids.filter(id => !kg.includes(id) && rankOf(byId(id)) !== 'rokuji' && !isMan(byId(id)) && grid[id].slice(j, e).every(v => v === 'J')).sort((a, b) => used[a] - used[b])[0];
           const job = slots[j] < noon ? 'S' : pmJob;
           if (c) { for (let x = j; x < e; x++) grid[c][x] = job; used[c] += e - j; if (slots[j] >= noon) pmJob = pmJob === 'S' ? 'O' : 'S'; }
         }
@@ -1450,7 +1454,7 @@ function prepPdfHTML() { return `<div class="kj"><div class="kj-h"><span class="
 const PAGE_URL = MODE === 'host' ? location.href.split('#')[0] : 'https://claude.ai/artifact/Hh8PVyaZbNjfWQq2GG2iFQ';   // 神社くんの中ではこのページ（shogatsu.html）
 const IN_URL = PAGE_URL + '#nyuryoku';
 function vMembers() {
-  const rows = shinFirst(ORDER.flatMap(r => S.members.filter(m => rankOf(m) === r))).map(m => { const a = age(m); return `<tr><td>${mbadge(m)}</td><td><b>${esc(m.name)}</b>${m.rank !== 'auto' ? ' <span class="tag">手で変更</span>' : ''}</td><td class="n">${years(m)}年目</td><td class="n">${a == null ? '—' : a + '歳'}</td><td>${schoolLabel(m)}</td><td class="n">${m.height || '—'} cm</td><td class="n">${m.tabi ? Number(m.tabi).toFixed(1) : '—'}</td><td>${m.kigan ? (rankOf(m) === 'rokuji' ? '<span class="note">録事は授与所</span>' : '<span class="tag">祈願受付</span>') : '—'}</td><td>${(m.friends || []).map(byId).filter(Boolean).map(f => esc(f.name)).join('、') || '—'}</td><td>${S.members.filter(x => x.id !== m.id && ngEither(m.id, x.id)).map(f => esc(f.name)).join('、') || '—'}</td><td>${S.sent && S.sent[m.id] ? `<span class="note">送信 ${sentLabel(S.sent[m.id])}</span>` : '<span class="tag ngt">未提出</span>'}</td><td><button class="btn" data-edit="${m.id}">編集</button></td></tr>`; }).join('');
+  const rows = shinFirst(ORDER.flatMap(r => S.members.filter(m => rankOf(m) === r))).map(m => { const a = age(m); return `<tr><td>${mbadge(m)}</td><td><b>${esc(m.name)}</b>${m.rank !== 'auto' ? ' <span class="tag">手で変更</span>' : ''}</td><td class="n">${years(m)}年目</td><td class="n">${a == null ? '—' : a + '歳'}</td><td>${schoolLabel(m)}</td><td class="n">${m.height || '—'} cm</td><td class="n">${m.tabi ? Number(m.tabi).toFixed(1) : '—'}</td><td>${m.kigan ? '<span class="tag">祈願受付</span>' : '—'}</td><td>${(m.friends || []).map(byId).filter(Boolean).map(f => esc(f.name)).join('、') || '—'}</td><td>${S.members.filter(x => x.id !== m.id && ngEither(m.id, x.id)).map(f => esc(f.name)).join('、') || '—'}</td><td>${S.sent && S.sent[m.id] ? `<span class="note">送信 ${sentLabel(S.sent[m.id])}</span>` : '<span class="tag ngt">未提出</span>'}</td><td><button class="btn" data-edit="${m.id}">編集</button></td></tr>`; }).join('');
   return `
   <div class="card" style="display:grid;gap:12px">
     <div class="row"><h2>巫女（${S.members.length}人）</h2><span class="sp"></span><button class="btn pri" data-edit="">＋ 登録</button></div>
@@ -1848,6 +1852,13 @@ const psJob = (k, m) => m.team === 'men' ? (MEN_JOBS[menJob(k, m.id)] || [''])[0
 const psDays = m => DAYS.filter(d => psJob(d.k, m)).length;
 const gAll = k => gAs(k);   // その日の御朱印
 const goSame = (k, m) => gAll(k).some(id => (gById(id) || {}).name === m.name);   // 巫女と御朱印の両方に登録している人
+/* 御朱印の表に出す授与所の日（巫女のシフト・男性のシフトから。名前が同じ人。2026-12-14 本人）。御朱印の日数・人数には足さない */
+const juyoMark = (k, m) => {
+  const a = S.members.find(x => x.name === m.name && assigned(k).includes(x.id)); if (a) return markOf(k, a.id) || (lateMembersOf(k).includes(a.id) ? '遅' : '奉');
+  const b = menAll().find(x => x.name === m.name && menJob(k, x.id)); return b ? (MEN_JOBS[menJob(k, b.id)] || ['奉'])[0] : '';
+};
+const juyoSpan = (k, m) => { const t = juyoMark(k, m); return t ? `<span class="m shu" title="この日は授与所"${t.length > 1 ? ' style="font-size:10px;white-space:nowrap"' : ''}>${esc(t)}</span>` : ''; };
+const juyoDays = m => DAYS.filter(d => juyoMark(d.k, m)).length;
 const shuDays = m => DAYS.filter(d => goSame(d.k, m)).length;   // 男性の表に出す御朱印の日数（授与所の日数・人数には足さない。2026-12-13 本人）
 function menTap(k, id, d) {
   const j = menJob(k, id); if (!j && goSame(k, gById(id))) return;   // 御朱印の日は授与所に入れない（当番は御朱印タブで直す。2026-12-13）
@@ -1935,13 +1946,13 @@ function vGoshuin() {
   const G = gTeam('goshuin'), K = gTeam('kitchen'), KD = kitDays();
   const needRow = DAYS.map(d => `<td><span class="need"><button data-gadj="-1" data-k="${d.k}" aria-label="${d.label}の人数を減らす">−</button><b>${gNeed(d.k)}</b><button data-gadj="1" data-k="${d.k}" aria-label="${d.label}の人数を増やす">＋</button></span></td>`).join('');
   const gotRow = DAYS.map(d => { const n = gNeed(d.k), a = gAll(d.k).length; return `<td><span class="chk ${!n && !a || !madeG() ? '' : a < n ? 'bad' : 'good'}">${n || a ? `${a}/${n}${!madeG() ? '' : a < n ? ' !' : ' ✓'}` : '—'}</span></td>`; }).join('');
-  const gRows = G.map(m => `<tr><td class="name"><b>${esc(m.name)}</b> <span class="kind">${gDaysOf(m.id)}日</span><br>${gSub(m)}</td>${DAYS.map(d => `<td class="c" tabindex="0" data-gcell="${d.k}" data-id="${m.id}" title="${esc(m.name)} ${dayName(d)}">${gMark(m.id, d.k, gAll(d.k).includes(m.id))}</td>`).join('')}</tr>`).join('');
+  const gRows = G.map(m => `<tr><td class="name"><b>${esc(m.name)}</b> <span class="kind">${gDaysOf(m.id)}日${juyoDays(m) ? `・授与所${juyoDays(m)}日` : ''}</span><br>${gSub(m)}</td>${DAYS.map(d => `<td class="c" tabindex="0" data-gcell="${d.k}" data-id="${m.id}" title="${esc(m.name)} ${dayName(d)}">${(j => { const on = gAll(d.k).includes(m.id); return (on || !j ? gMark(m.id, d.k, on) : '') + j; })(juyoSpan(d.k, m))}</td>`).join('')}</tr>`).join('');
   const kWho = KD.map(d => { const n = kOf(d.k).filter(gById).length; return `<td><span class="chk ${n ? 'good' : madeG() ? 'bad' : ''}">${n ? n + '人' : madeG() ? '未定 !' : '—'}</span></td>`; }).join('');
   const kRows = K.map(m => `<tr><td class="name"><b>${esc(m.name)}</b> <span class="kind">${gDaysOf(m.id)}日</span><br>${gSub(m)}</td>${KD.map(d => `<td class="c" tabindex="0" data-kcell="${d.k}" data-id="${m.id}" title="${esc(m.name)} ${dayName(d)}">${gMark(m.id, d.k, kOf(d.k).includes(m.id))}</td>`).join('')}</tr>`).join('');
   const list = t => gTeam(t).map(m => `<li><button class="linkish" data-gedit="${m.id}">${esc(m.name)}</button>${m.note ? `<span class="kind">${esc(m.note)}</span>` : ''}<span class="sp"></span><button class="btn" style="white-space:nowrap" data-gedit="${m.id}">編集</button></li>`).join('') || '<li class="kind">まだいません</li>';
   return `<div class="card" style="display:grid;gap:12px">
     <div class="row"><h2>御朱印のシフト</h2><span class="sp"></span><button class="btn" data-tpdf="goshuin">PDFにする</button><button class="btn pri" id="gmk">${gSure ? 'もう一度押すと作り直します（手で直した分は消えます）' : 'シフトを作る'}</button></div>
-    <div class="legend"><span><span class="m as" style="width:22px;height:18px;display:inline-flex;align-items:center;justify-content:center;border-radius:4px">朱</span>御朱印</span><span><span class="m ok">○</span>可</span><span><span class="m ng">×</span>不可</span><span><span class="m no">・</span>未</span></div>
+    <div class="legend"><span><span class="m as" style="width:22px;height:18px;display:inline-flex;align-items:center;justify-content:center;border-radius:4px">朱</span>御朱印</span>${G.some(juyoDays) ? '<span><span class="m shu" style="width:22px;height:18px;display:inline-flex;align-items:center;justify-content:center;border-radius:4px">奉</span>授与所</span>' : ''}<span><span class="m ok">○</span>可</span><span><span class="m ng">×</span>不可</span><span><span class="m no">・</span>未</span></div>
     <div class="scroll"><table class="g"><thead><tr><th class="name">名前</th>${gHead(DAYS)}</tr></thead><tbody>
       <tr><td class="name"><b>必要人数</b></td>${needRow}</tr>
       <tr><td class="name"><b>割り当て</b></td>${gotRow}</tr>${gRows || `<tr><td class="name kind" colspan="${DAYS.length + 1}">御朱印の人を登録してください</td></tr>`}</tbody></table></div>
