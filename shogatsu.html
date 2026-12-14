@@ -1928,10 +1928,20 @@ const MEALS = { L: 'お昼', D: '夕食', B: '朝食' };
 /* 泊まり（2026-12-13 本人）：その日の夜に泊まる人。名前の横のボタンで選び、次の日の朝食をその人の分だけ数える。朝食の業者などは泊まる日の order.B に持つ */
 /* 基本は泊まりの人（2026-12-14 本人）。次の日が休み（次の日の食事の一覧にいない・公休）の日だけ泊まらない。手で押した日はそちらを優先する。
    同じ人が御朱印と授与所の両方に登録されていることがあるので、次の日は名前で見る */
-const STAY_BASE = ['宮司', '真奈美', 'はんぺん', '藤村匠', '渡邉千尋', '佐原永都', '青山元輝', '矢田圭太'];
-const stayDefault = (k, p) => { if (!STAY_BASE.includes(p.name)) return false; const nk = key(nextD(k)); return DAYS.some(d => d.k === nk) && mealPeople(nk).some(q => q.name === p.name && !q.off); };
-const stayOn = (k, p) => !p.off && !!((mealOf(k).stay || {})[p.key] ?? stayDefault(k, p));
-const stayN = k => mealPeople(k).filter(p => stayOn(k, p)).length + (isEveK(k) ? 0 : guestsOf(k).filter(g => g.S).reduce((a, g) => a + gCnt(g), 0));
+const STAY_BASE = ['はんぺん', '藤村匠', '渡邉千尋', '佐原永都', '青山元輝', '矢田圭太'];
+/* 休みの日も泊まらない（2026-12-14 本人）。仕事がなく食事だけの日も休みとみなす */
+const stayRest = p => !!p.off || !!p.eatOnly;
+const stayDefault = (k, p) => {
+  if (KOIZUMI.includes(p.name)) return othersStay(k);
+  if (!STAY_BASE.includes(p.name) || stayRest(p)) return false;
+  const nk = key(nextD(k)); return DAYS.some(d => d.k === nk) && mealPeople(nk).some(q => q.name === p.name && !q.off);
+};
+/* 宮司と真奈美は神社に住んでいる。2人だけの朝は家で食べるので朝食は買わない。ほかに泊まる人がいる日は、2人の分も一緒に買う（2026-12-14 本人）。公休でも同じ */
+const othersStay = k => mealPeople(k).some(q => !KOIZUMI.includes(q.name) && stayOn(k, q));
+/* 泊まりがありえる人だけボタンを出す：巫女と台所は12/31だけ、来客はなし（2026-12-14 本人） */
+const canStay = (k, p) => KOIZUMI.includes(p.name) || isEveK(k) || !['巫女', '台所'].includes(p.grp);
+const stayOn = (k, p) => canStay(k, p) && (!p.off || KOIZUMI.includes(p.name)) && !!((mealOf(k).stay || {})[p.key] ?? stayDefault(k, p));
+const stayN = k => mealPeople(k).filter(p => stayOn(k, p)).length;
 const nextD = k => addD(new Date((isEveK(k) ? `${Y - 1}-12-31` : k) + 'T00:00:00'), 1);
 const nextMD = k => { const t = nextD(k); return `${t.getMonth() + 1}/${t.getDate()}`; };
 const nextLab = k => `${nextMD(k)}（${WD[nextD(k).getDay()]}）`;
@@ -1944,7 +1954,7 @@ function mealBreak(k, m) {   // 内訳（担当ごとの数）
   const ps = mealPeople(k).filter(p => m === 'B' ? stayOn(k, p) : m === 'L' ? lunchOn(k, p) : dinnerOn(k, p)), out = [], cat = p => m === 'D' && p.family ? '小泉家' : p.grp === '本殿' ? p.name : p.grp;
   (BREAK[m] || BREAK.L).forEach(g => { const n = ps.filter(p => cat(p) === g).length; if (n) out.push(`${g} ${n}`); });
   const x = gN(k, m); if (x) out.push(`追加 ${x}`);
-  return { list: out, names: [...ps.map(p => p.name), ...(isEveK(k) ? [] : guestsOf(k).filter(g => g[m === 'B' ? 'S' : m] && g.name).map(g => gCnt(g) > 1 ? `${g.name} ${gCnt(g)}個` : g.name))] };
+  return { list: out, names: [...ps.map(p => p.name), ...(isEveK(k) ? [] : guestsOf(k).filter(g => g[m] && g.name).map(g => gCnt(g) > 1 ? `${g.name} ${gCnt(g)}個` : g.name))] };
 }
 const mealOf = k => ({ ...MEAL0(), ...(S.meals[k] || {}) });
 const mealW = k => (S.meals[k] = { ...MEAL0(), ...(S.meals[k] || {}) });
@@ -1953,7 +1963,7 @@ const guestsOf = k => { const M = mealOf(k), g = Array.isArray(M.guests) ? M.gue
   return isEveK(k) || !(xl || xd) ? g : [...g, ...Array.from({ length: Math.max(xl, xd) }, (_, i) => ({ name: '', L: i < xl, D: i < xd }))]; };
 const guestsW = k => { const M = mealW(k); M.guests = guestsOf(k).map(g => ({ ...g })); if (!isEveK(k)) { M.extraL = 0; M.extraD = 0; } return M.guests; };
 const gCnt = g => Math.max(1, Math.floor(Number(g.n) || 1));   // 1行に何個か（例：長距離ママ 5個。2026-11-24 本人「人ではなく個」）
-const gN = (k, m) => m === 'B' ? (isEveK(k) ? 0 : guestsOf(k).filter(g => g.S).reduce((a, g) => a + gCnt(g), 0)) : isEveK(k) ? Number(mealOf(k)[m === 'L' ? 'extraL' : 'extraD']) || 0 : guestsOf(k).filter(g => m === 'L' ? g.L : g.D && hasDinner(k)).reduce((a, g) => a + gCnt(g), 0);
+const gN = (k, m) => m === 'B' ? 0 : isEveK(k) ? Number(mealOf(k)[m === 'L' ? 'extraL' : 'extraD']) || 0 : guestsOf(k).filter(g => m === 'L' ? g.L : g.D && hasDinner(k)).reduce((a, g) => a + gCnt(g), 0);
 const lunchOn = (k, p) => !p.off && !mealOf(k).lunchOff[p.key];
 /* 三連休（成人の日）も夕食あり（2026-12-13 本人）。お昼を「なし」にした人は、三連休の夕食も「なし」から始める */
 /* 夕食は三が日だけ（2026-11-15 本人：4日以降は夕食なし。11-11の「4日以降も宮司一家と御朱印の泊まりはあり」をやめた）。三が日は全員あり、あとは手で直す */
@@ -2030,13 +2040,13 @@ function yoyakuPages() {
 const MB_G = [['神職', { '神職': '', '臨時神職': '臨時' }], ['本殿', { '巫女': '', '授与所（男性）': '授与所', '本殿': '' }], ['御朱印＋台所', { '御朱印': '', '台所': '台所' }]];   // 名簿だけ「巫女」を「本殿」にして、はんぺんも入れる（2026-12-13 本人）
 function meiboDay(d) {
   const k = d.k, hd = hasDinner(k), c = mealCount(k), ps = mealPeople(k).filter(p => lunchOn(k, p) || dinnerOn(k, p) || stayOn(k, p));
-  const chip = (n, t, am, dn, st) => `<span class="mb-nm${am ? ' am' : ''}">${esc(n)}${t ? `<small>${esc(t)}</small>` : ''}${am ? '<small>お昼だけ</small>' : ''}${dn ? '<small>夕食だけ</small>' : ''}${st ? '<small>泊まり</small>' : ''}</span>`;
+  const chip = (n, t, am, dn, st) => `<span class="mb-nm${am ? ' am' : ''}">${esc(n)}${t ? `<small>${esc(t)}</small>` : ''}${am ? '<small>お昼だけ</small>' : ''}${dn ? '<small>夕食だけ</small>' : ''}${st ? `<small>${KOIZUMI.includes(n) ? '朝食' : '泊まり'}</small>` : ''}</span>`;
   const rows = MB_G.map(([g, sub]) => { const xs = ps.filter(p => p.grp in sub);
     return { g, n: xs.filter(p => lunchOn(k, p)).length, h: xs.map(p => chip(p.name, sub[p.grp], hd && lunchOn(k, p) && !dinnerOn(k, p), !lunchOn(k, p) && dinnerOn(k, p), stayOn(k, p))) }; });
-  const gs = guestsOf(k).filter(x => x.L || (hd && x.D) || x.S);
-  if (gs.length) rows.push({ g: '追加', n: gs.filter(x => x.L).reduce((a, x) => a + gCnt(x), 0), h: gs.map(x => chip(x.name || '（名前なし）', gCnt(x) > 1 ? `${gCnt(x)}個` : '', hd && x.L && !x.D, !x.L && hd && x.D, x.S)) });
+  const gs = guestsOf(k).filter(x => x.L || (hd && x.D));
+  if (gs.length) rows.push({ g: '追加', n: gs.filter(x => x.L).reduce((a, x) => a + gCnt(x), 0), h: gs.map(x => chip(x.name || '（名前なし）', gCnt(x) > 1 ? `${gCnt(x)}個` : '', hd && x.L && !x.D, !x.L && hd && x.D)) });
   const od = mealsOf(k).map(m => { const o = ordOf(k, m); return isNo(o.how) || !(o.vendor || o.menu) ? '' : `<span><small>${m === 'B' ? mealName(k, m) : MEALS[m]}</small>${o.vendor ? `<i>${esc(o.vendor)}</i>` : ''}${esc(o.menu)}</span>`; }).join('');   // 業者とお弁当。書いてある分だけ（2026-12-13 本人）
-  const html = `<section class="mb-day"><div class="mb-dh"><b>${mLab(d)}</b><span class="mb-k">${(KINDS.find(x => x[0] === d.kind) || [])[1] || ''}</span><span class="mb-c">お昼 <b>${c.L}</b>個${hd ? `　夕食 <b>${c.D}</b>個` : '　夕食なし'}${c.B ? `　泊まり <b>${c.B}</b>人` : ''}</span>${od ? `<div class="mb-o">${od}</div>` : ''}</div>
+  const html = `<section class="mb-day"><div class="mb-dh"><b>${mLab(d)}</b><span class="mb-k">${(KINDS.find(x => x[0] === d.kind) || [])[1] || ''}</span><span class="mb-c">お昼 <b>${c.L}</b>個${hd ? `　夕食 <b>${c.D}</b>個` : '　夕食なし'}${c.B ? `　${mealName(k, 'B')} <b>${c.B}</b>個` : ''}</span>${od ? `<div class="mb-o">${od}</div>` : ''}</div>
     ${rows.map(r => `<div class="mb-r"><div class="mb-g">${r.g}</div><div class="mb-n">${r.h.join('') || '<span class="bt-none">なし</span>'}</div><div class="mb-x">${r.n}</div></div>`).join('')}</section>`;
   return html;
 }
@@ -2095,16 +2105,16 @@ function vMeal() {
   // お昼と夕食で表を分ける（2026-11-15 本人：チェックシートと同じ分け方）
   const planOf = m => KD.filter(x => mealsOf(x.k).includes(m)).map(x => { const n = mealCount(x.k); return `<tr class="${x.k === k ? 'cur' : ''}"><td class="pd"><button class="linkish ${dayCls(x)}" data-mday="${x.k}" data-mgo="1">${m === 'B' ? nextLab(x.k) : mLab(x)}</button>${m === 'B' ? ` <span class="kind">${isEveK(x.k) ? '12/31' : x.label}泊</span>` : ''}${isEveK(x.k) && m === 'D' ? ' <span class="kind">年越しそば</span>' : ''}</td>${planCells(x, m, n[m])}</tr>`; }).join('');
   const planTable = m => `<h3 class="plan-h">${MEALS[m]}${m === 'D' ? '<span class="kind">（12/31の夜・三が日・三連休）</span>' : ''}</h3><div class="scroll"><table class="t plan"><thead><tr><th>日付</th><th class="n">個数</th><th>業者</th><th>電話番号</th><th>お店の場所</th><th>お弁当</th><th>手配</th><th>備考</th></tr></thead><tbody>${planOf(m)}</tbody></table></div>`;
-  const chips = KD.map(x => { const n = mealCount(x.k); return `<button class="dchip ${dayCls(x)} ${x.k === k ? 'on' : ''}" data-mday="${x.k}">${x.kind === 'eve' ? '12/31' : x.label}<small>${x.kind === 'eve' ? '' : `（${x.sub}）`}昼${n.L}${hasDinner(x.k) ? `・${isEveK(x.k) ? 'そば' : '夕'}${n.D}` : ''}${n.B ? `・泊${n.B}` : ''}</small></button>`; }).join('');
+  const chips = KD.map(x => { const n = mealCount(x.k); return `<button class="dchip ${dayCls(x)} ${x.k === k ? 'on' : ''}" data-mday="${x.k}">${x.kind === 'eve' ? '12/31' : x.label}<small>${x.kind === 'eve' ? '' : `（${x.sub}）`}昼${n.L}${hasDinner(x.k) ? `・${isEveK(x.k) ? 'そば' : '夕'}${n.D}` : ''}${n.B ? `・朝${n.B}` : ''}</small></button>`; }).join('');
   const grps = ['神職', '臨時神職', '巫女', '授与所（男性）', '御朱印', '台所', '本殿'];
   const hd = hasDinner(k), ev = isEveK(k), cs = ev ? 1 : hd ? 3 : 2;
-  const stayB = (on, at) => ` <button class="tog sm ${on ? 'on' : ''}" ${at} aria-pressed="${!!on}">泊まり</button>`;
+  const stayB = (on, at, lab = '泊まり') => ` <button class="tog sm ${on ? 'on' : ''}" ${at} aria-pressed="${!!on}">${lab}</button>`, stayP = p => !canStay(k, p) ? '' : stayB(stayOn(k, p), `data-mst="${esc(p.key)}"`, KOIZUMI.includes(p.name) ? '朝食' : '泊まり');   // 宮司と真奈美は住んでいるので「朝食」
   const rows = grps.map(g => { const xs = ps.filter(p => p.grp === g); if (!xs.length) return '';
     return `<tr class="grp"><td colspan="${cs}">${g}（${xs.filter(p => !p.off).length}人）${g === '神職' ? ' <span class="kind">神社くんの公休申告から</span>' : g === '臨時神職' ? ' <span class="kind">神社くんのホームから</span>' : ''}</td></tr>` + xs.map(p => p.off
-      ? `<tr class="off"><td>${esc(p.name)}${ev ? ' <span class="tag">公休</span>' : ''}</td>${ev ? '' : `<td colspan="${cs - 1}"><span class="tag">公休</span></td>`}</tr>`
-      : `<tr><td>${esc(p.name)}${stayB(stayOn(k, p), `data-mst="${esc(p.key)}"`)}</td>${ev ? '</tr>' : `<td><button class="tog ${lunchOn(k, p) ? 'on' : ''}" data-ml="${p.key}" aria-pressed="${lunchOn(k, p)}">${lunchOn(k, p) ? 'あり' : 'なし'}</button></td>${hd ? `<td><button class="tog ${dinnerOn(k, p) ? 'on' : ''}" data-md="${p.key}" aria-pressed="${dinnerOn(k, p)}">${dinnerOn(k, p) ? 'あり' : 'なし'}</button></td>` : ''}</tr>`}`).join(''); }).join('');
+      ? `<tr class="off"><td>${esc(p.name)}${KOIZUMI.includes(p.name) ? stayP(p) : ''}${ev ? ' <span class="tag">公休</span>' : ''}</td>${ev ? '' : `<td colspan="${cs - 1}"><span class="tag">公休</span></td>`}</tr>`
+      : `<tr><td>${esc(p.name)}${stayP(p)}</td>${ev ? '</tr>' : `<td><button class="tog ${lunchOn(k, p) ? 'on' : ''}" data-ml="${p.key}" aria-pressed="${lunchOn(k, p)}">${lunchOn(k, p) ? 'あり' : 'なし'}</button></td>${hd ? `<td><button class="tog ${dinnerOn(k, p) ? 'on' : ''}" data-md="${p.key}" aria-pressed="${dinnerOn(k, p)}">${dinnerOn(k, p) ? 'あり' : 'なし'}</button></td>` : ''}</tr>`}`).join(''); }).join('');
   const gtog = (i, m, on) => `<button class="tog ${on ? 'on' : ''}" data-gm="${i},${m}" aria-pressed="${!!on}">${on ? 'あり' : 'なし'}</button>`;
-  const gRows = guestsOf(k).map((g, i) => `<tr><td><span class="row" style="gap:6px;flex-wrap:nowrap"><input class="in" data-gname="${i}" value="${esc(g.name || '')}" placeholder="名前（来客・予備など）" style="width:200px"><input class="in" type="number" min="1" inputmode="numeric" data-gnum="${i}" value="${gCnt(g)}" aria-label="個数" style="width:60px;text-align:right"><span>個</span><button class="btn" data-gdel="${i}" aria-label="この行を消す">消す</button>${stayB(g.S, `data-gm="${i},S"`)}</span></td><td>${gtog(i, 'L', g.L)}</td>${hd ? `<td>${gtog(i, 'D', g.D)}</td>` : ''}</tr>`).join('');
+  const gRows = guestsOf(k).map((g, i) => `<tr><td><span class="row" style="gap:6px;flex-wrap:nowrap"><input class="in" data-gname="${i}" value="${esc(g.name || '')}" placeholder="名前（来客・予備など）" style="width:200px"><input class="in" type="number" min="1" inputmode="numeric" data-gnum="${i}" value="${gCnt(g)}" aria-label="個数" style="width:60px;text-align:right"><span>個</span><button class="btn" data-gdel="${i}" aria-label="この行を消す">消す</button></span></td><td>${gtog(i, 'L', g.L)}</td>${hd ? `<td>${gtog(i, 'D', g.D)}</td>` : ''}</tr>`).join('');
   return `<div class="card" style="display:grid;gap:14px">
     <div class="row"><h2>食事の準備</h2><span class="sp"></span><button class="btn pri" id="meibo-pdf">お弁当の名簿</button><button class="btn pri" id="yoyaku-pdf">予約のチェックシート</button></div>
     <div class="mstats">${stat('お昼の合計', `${totL}個`)}${stat('夕食の合計', `${totD}個`)}${stat('朝食の合計', `${totB}個`)}${stat('配達', `${cnt('yoyaku')}件`, 'ok')}${stat('当日', `${cnt('kaini')}件`, 'kaini')}${stat('夕食なし', `${noB}件`, 'nb')}${stat('手配 未定', `${cnt('')}件`, cnt('') ? 'mi' : '')}${stat('お店 未記入', `${noShop}件`, noShop ? 'mi' : '')}</div>
