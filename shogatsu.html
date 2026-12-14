@@ -1956,13 +1956,15 @@ const othersStay = k => mealPeople(k).some(q => !KOIZUMI.includes(q.name) && sta
 /* 泊まりがありえる人だけボタンを出す：巫女と台所は12/31だけ、来客・臨時神職・鈴木・今井はなし（2026-12-14 本人） */
 const NO_STAY = ['鈴木', '今井'];
 const canStay = (k, p) => KOIZUMI.includes(p.name) || (p.grp !== '臨時神職' && !(p.grp === '神職' && NO_STAY.includes(p.name)) && (isEveK(k) || !['巫女', '台所'].includes(p.grp)));
-const stayOn = (k, p) => canStay(k, p) && (!p.off || KOIZUMI.includes(p.name)) && !!((mealOf(k).stay || {})[p.key] ?? stayDefault(k, p));
+const STAY_FIX = { '2027-01-01': ['青山元輝'] };   // 必ず泊まる人。押しても変わらない（2026-12-14 本人「1/1の晩も泊まる（固定）」）
+const stayFix = (k, p) => (STAY_FIX[k] || []).includes(p.name);
+const stayOn = (k, p) => stayFix(k, p) || canStay(k, p) && (!p.off || KOIZUMI.includes(p.name)) && !!((mealOf(k).stay || {})[p.key] ?? stayDefault(k, p));
 const stayN = k => mealPeople(k).filter(p => stayOn(k, p)).length;
 const nextD = k => addD(new Date((isEveK(k) ? `${Y - 1}-12-31` : k) + 'T00:00:00'), 1);
 const nextMD = k => { const t = nextD(k); return `${t.getMonth() + 1}/${t.getDate()}`; };
 const nextLab = k => `${nextMD(k)}（${WD[nextD(k).getDay()]}）`;
 const hasB = k => { const o = (mealOf(k).order || {}).B || {}; return stayN(k) > 0 || !!(o.vendor || o.menu || o.note); };
-const ordOf = (k, m) => { const o = { vendor: '', tel: '', menu: '', place: '', note: '', how: '', ...(k === 'eve' && m === 'D' ? EVE_SOBA : m === 'B' && Y === 2027 ? ASA_2027[k] || {} : {}), ...((mealOf(k).order || {})[m] || {}) }; if (o.how === 'gaishoku' || o.how === 'jisui') o.how = 'nashi'; return o; };   // 版62の2択は「なし」へ
+const ordOf = (k, m) => { const o = { vendor: '', tel: '', menu: '', place: '', price: '', note: '', how: '', ...(k === 'eve' && m === 'D' ? EVE_SOBA : m === 'B' && Y === 2027 ? ASA_2027[k] || {} : {}), ...((mealOf(k).order || {})[m] || {}) }; if (o.how === 'gaishoku' || o.how === 'jisui') o.how = 'nashi'; if (!o.price) { const t = tankaOf(o.note); if (t.t) { o.price = t.t; o.note = t.note; } } return o; };   // 版62の2択は「なし」へ
 const ordW = (k, m) => { const M = mealW(k); M.order = M.order || {}; return (M.order[m] = M.order[m] || {}); };
 /* 手配書の内訳（2026-11-11 本人）：お昼は神職・巫女・御朱印・台所。夕食は小泉家（宮司家）と御朱印、三が日などはほかに神職・巫女・台所も */
 const BREAK = { L: ['神職', '臨時神職', '巫女', '授与所（男性）', '御朱印', '台所', ...HELPERS], D: ['小泉家', '御朱印', '神職', '臨時神職', '巫女', '授与所（男性）', '台所', ...HELPERS] };   // 本殿の人は名前で出す（「はんぺん 1」。2026-11-15 本人）
@@ -2025,7 +2027,7 @@ function bentoHTML(k) {
   const d = DAYS.find(x => x.k === k), ms = dayMeals(k), dash = '<span class="bt-none">（未記入）</span>';
   const block = ({ sk, m, name, n, o }) => { const b = mealBreak(sk, m), man = isEveK(sk) && m !== 'B';
     if (!n && !man) return `<section class="bt-b none"><div class="bt-h"><span class="bt-m">${name}</span><span class="bt-n">なし</span></div></section>`;
-    const no = isNo(o.how), kv = [['お店', o.vendor], ['電話番号', o.tel], ['場所', o.place], ['お弁当', o.menu], ['備考', o.note]];
+    const no = isNo(o.how), kv = [['お店', o.vendor], ...(o.tel ? [['電話番号', o.tel]] : []), ['場所', o.place], ['お弁当', o.menu], ['単価', o.price], ['備考', o.note]];
     return `<section class="bt-b"><div class="bt-h"><span class="bt-m">${name}</span><span class="bt-n"><b>${n || '　　'}</b>${no ? '人' : '個'}</span><span class="bt-how ${o.how || 'mi'}">${HOW[o.how] || '手配 未定'}</span></div>
       <table class="bt-kv">${kv.map(([l, v]) => `<tr><th>${l}</th><td>${no ? '—' : esc(v) || dash}</td></tr>`).join('')}</table>
       ${man ? '<div class="bt-sub">人数は手入力</div>' : `<div class="bt-sub"><b>内訳</b>　${b.list.join('・')}</div>`}
@@ -2059,6 +2061,7 @@ function tankaOf(note) {
   const n = Number(m[2].replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[,，]/g, ''));
   return { t: `${n.toLocaleString('ja-JP')}円`, note: (s.slice(0, m.index) + s.slice(m.index + m[0].length)).trim() };
 }
+const yenFmt = v => { const s = v.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[,，\s円¥￥]/g, ''); return /^\d+$/.test(s) ? `${Number(s).toLocaleString('ja-JP')}円` : v; };   // 単価の欄：1500 → 1,500円
 function yoyakuPages() {
   const BUDGET = 640, dash = '<span class="bt-none">（未記入）</span>', out = [];
   // 1ページに収める：行の数に合わせて1行の高さを決める（広いときは手書きの余白に。最低29px≒7.7mm、収まらないときだけ次のページへ）
@@ -2071,7 +2074,7 @@ function yoyakuPages() {
   if (!total) return [`<div class="bt yk"><div class="bt-top"><div><div class="bt-t">お弁当の予約チェックシート</div><div class="bt-d sm">${wareki(Y)} 正月</div></div><div class="bt-s">品川神社</div></div><p class="bt-sub">予約する分はありません（個数が0、または夕食なし）。</p><div class="bt-f"><span class="sp"></span><span>${wafuToday()} 作成</span></div></div>`];
   return out.map((pg, pi) => { const ds = pg.rows.map(r => r.d);
     return `<div class="bt yk"><div class="bt-top"><div><div class="bt-t">お弁当の予約チェックシート　<span class="yk-m">${MEALS[pg.m]}</span>${pg.cont ? '<span class="yk-c">（つづき）</span>' : ''}</div><div class="bt-d sm">${wareki(Y)} 正月（${pg.m === 'B' ? nextMD(ds[0].k) : ds[0].kind === 'eve' ? '12/31' : ds[0].label}〜${pg.m === 'B' ? nextMD(ds[ds.length - 1].k) : ds[ds.length - 1].label}）</div></div><div class="bt-s">${MEALS[pg.m]}の合計 <b>${pg.sum}</b>個　品川神社${total > 1 ? `　${pi + 1}/${total}` : ''}</div></div>
-    <section class="yk-g"><table class="yk-tb" style="--rh:${pg.ROW - 9}px"><thead><tr><th class="ck">予約</th><th>日付</th><th>食事</th><th>業者</th><th>お弁当</th><th class="r">単価</th><th class="r">個数</th><th>手配</th><th>備考</th></tr></thead><tbody>${pg.rows.map(r => `<tr><td class="ck"><span class="box"></span></td><td class="dd ${r.m === 'B' ? '' : dayCls(r.d)}">${r.m === 'B' ? nextLab(r.d.k) : mLab(r.d)}</td><td>${r.m === 'B' ? MEALS.B : mealName(r.d.k, r.m)}</td><td>${esc(r.o.vendor) || dash}</td><td>${esc(r.o.menu) || dash}</td><td class="r">${tankaOf(r.o.note).t}</td><td class="r"><b>${r.n || ''}</b></td><td>${HOW[r.o.how] || ''}</td><td class="note">${esc(tankaOf(r.o.note).note)}</td></tr>`).join('')}</tbody></table></section>
+    <section class="yk-g"><table class="yk-tb" style="--rh:${pg.ROW - 9}px"><thead><tr><th class="ck">予約</th><th>日付</th><th>食事</th><th>業者</th><th>お弁当</th><th class="r">単価</th><th class="r">個数</th><th>手配</th><th>備考</th></tr></thead><tbody>${pg.rows.map(r => `<tr><td class="ck"><span class="box"></span></td><td class="dd ${r.m === 'B' ? '' : dayCls(r.d)}">${r.m === 'B' ? nextLab(r.d.k) : mLab(r.d)}</td><td>${r.m === 'B' ? MEALS.B : mealName(r.d.k, r.m)}</td><td>${esc(r.o.vendor) || dash}</td><td>${esc(r.o.menu) || dash}</td><td class="r">${esc(r.o.price)}</td><td class="r"><b>${r.n || ''}</b></td><td>${HOW[r.o.how] || ''}</td><td class="note">${esc(r.o.note)}</td></tr>`).join('')}</tbody></table></section>
     <div class="bt-f"><span class="sp"></span><span>${wafuToday()} 作成</span></div></div>`; });
 }
 /* お弁当の名簿：1日ごとに、食べる人の名前を3つの区分で（2026-12-09 本人：11/30に作った名簿を、予約のチェックシートの左のボタンからPDFで）。
@@ -2150,10 +2153,10 @@ function vMeal() {
   const howSel = (x, m) => { const h = ordOf(x.k, m).how; return `<select class="in hsel ${h || 'mi'}" data-of="${m},how" data-k="${x.k}"><option value="">未定</option>${howOpts(m).map(([v, l]) => `<option value="${v}" ${h === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`; };
   // 日ごとに並べる（2026-11-15 本人）：1日1〜2行（お昼、三が日は夕食も）。電話番号と備考も入れられる
   const cntCell = (x, m, n) => isEveK(x.k) && m !== 'B' ? `<td class="n"><input class="in" type="number" min="0" inputmode="numeric" data-mxin="${m === 'L' ? 'extraL' : 'extraD'}" data-k="${x.k}" value="${n || ''}" placeholder="個数" style="width:68px;text-align:right"></td>` : `<td class="n"><b>${n}</b></td>`;   // 12/31は個数を手で入れる
-  const planCells = (x, m, n) => n || isEveK(x.k) ? `${cntCell(x, m, n)}<td>${inp(x, m, 'vendor', '業者', 120)}</td><td>${inp(x, m, 'tel', '電話番号', 120)}</td><td>${inp(x, m, 'place', '場所', 120)}</td><td>${inp(x, m, 'menu', 'お弁当', 120)}</td><td>${howSel(x, m)}</td><td><input class="in" data-of="${m},note" data-k="${x.k}" value="${esc(ordOf(x.k, m).note)}" placeholder="備考" style="width:160px"></td>` : '<td class="n kind">0</td><td colspan="6" class="kind">なし</td>';
+  const planCells = (x, m, n) => n || isEveK(x.k) ? `${cntCell(x, m, n)}<td>${inp(x, m, 'vendor', '業者', 120)}</td><td>${inp(x, m, 'place', '場所', 120)}</td><td>${inp(x, m, 'menu', 'お弁当', 120)}</td><td>${howSel(x, m)}</td><td>${inp(x, m, 'price', '', 84)}</td><td><input class="in" data-of="${m},note" data-k="${x.k}" value="${esc(ordOf(x.k, m).note)}" placeholder="備考" style="width:200px"></td>` : '<td class="n kind">0</td><td colspan="6" class="kind">なし</td>';
   // お昼と夕食で表を分ける（2026-11-15 本人：チェックシートと同じ分け方）
   const planOf = m => KD.filter(x => mealsOf(x.k).includes(m)).map(x => { const n = mealCount(x.k); return `<tr class="${(m === 'B' && !lateB(x.k) ? key(nextD(x.k)) : x.k) === k ? 'cur' : ''}"><td class="pd"><button class="linkish ${dayCls(x)}" data-mday="${m === 'B' && !lateB(x.k) ? key(nextD(x.k)) : x.k}" data-mgo="1">${m === 'B' ? nextLab(x.k) : mLab(x)}</button>${m === 'B' ? ` <span class="kind">${isEveK(x.k) ? '12/31' : x.label}泊</span>` : ''}${isEveK(x.k) && m === 'D' ? ' <span class="kind">年越しそば</span>' : ''}</td>${planCells(x, m, n[m])}</tr>`; }).join('');
-  const planTable = m => `<h3 class="plan-h">${MEALS[m]}${m === 'D' ? '<span class="kind">（12/31の夜・三が日・三連休）</span>' : ''}</h3><div class="scroll"><table class="t plan"><thead><tr><th>日付</th><th class="n">個数</th><th>業者</th><th>電話番号</th><th>お店の場所</th><th>お弁当</th><th>手配</th><th>備考</th></tr></thead><tbody>${planOf(m)}</tbody></table></div>`;
+  const planTable = m => `<h3 class="plan-h">${MEALS[m]}${m === 'D' ? '<span class="kind">（12/31の夜・三が日・三連休）</span>' : ''}</h3><div class="scroll"><table class="t plan"><thead><tr><th>日付</th><th class="n">個数</th><th>業者</th><th>お店の場所</th><th>お弁当</th><th>手配</th><th>単価</th><th>備考</th></tr></thead><tbody>${planOf(m)}</tbody></table></div>`;
   const chips = KD.map(x => { const n = mealCount(x.k); return `<button class="dchip ${dayCls(x)} ${x.k === k ? 'on' : ''}" data-mday="${x.k}">${x.kind === 'eve' ? '12/31' : x.label}<small>${x.kind === 'eve' ? '' : `（${x.sub}）`}${prevK(x.k) && mealCount(prevK(x.k)).B ? `朝${mealCount(prevK(x.k)).B}・` : ''}昼${n.L}${hasDinner(x.k) ? `・${isEveK(x.k) ? 'そば' : '夕'}${n.D}` : ''}${n.B && lateB(x.k) ? `・翌朝${n.B}` : ''}</small></button>`; }).join('');
   const grps = ['神職', '臨時神職', '巫女', '授与所（男性）', '御朱印', '台所', '本殿'];
   const hd = hasDinner(k), ev = isEveK(k), cs = ev ? 1 : hd ? 3 : 2;
@@ -2172,14 +2175,14 @@ function vMeal() {
     <div class="row"><h2>食事の準備</h2><span class="sp"></span><button class="btn pri" id="meibo-pdf">お弁当の名簿</button><button class="btn pri" id="yoyaku-pdf">予約のチェックシート</button></div>
     <div class="mstats">${stat('お昼の合計', `${totL}個`)}${stat('夕食の合計', `${totD}個`)}${stat('朝食の合計', `${totB}個`)}${stat('配達', `${cnt('yoyaku')}件`, 'ok')}${stat('当日', `${cnt('kaini')}件`, 'kaini')}${stat('夕食なし', `${noB}件`, 'nb')}${stat('手配 未定', `${cnt('')}件`, cnt('') ? 'mi' : '')}${stat('お店 未記入', `${noShop}件`, noShop ? 'mi' : '')}</div>
     ${planTable('L')}${KD.some(x => hasDinner(x.k)) ? planTable('D') : ''}${KD.some(x => hasB(x.k)) ? planTable('B') : ''}
-    <p class="kind" style="margin:0">業者を入れると、ほかの日に同じ業者の電話番号・場所があれば自動で入ります。</p>
+    <p class="kind" style="margin:0">業者を入れると、ほかの日に同じ業者の場所があれば自動で入ります。</p>
   </div>
   <div class="card" style="display:grid;gap:12px" id="mealday">
     <div class="dchips">${chips}</div>
     <div class="row"><h2>${mDate(d)}</h2><span class="sp"></span><button class="btn pri" id="bento-pdf">お弁当の手配表</button></div>
     <div class="orders">${dayMeals(k).map(({ sk, m, name, n, o }) => `<section class="order">
       <div class="order-h"><b>${name}</b><span class="order-n"><b>${n}</b>${isNo(o.how) ? '人' : '個'}</span></div>
-      ${n || (isEveK(sk) && m !== 'B') ? `<dl class="oinfo"><dt>業者</dt><dd data-ov="${m},vendor" data-k="${sk}" ${isNo(o.how) ? 'data-opt="1"' : ''}>${ovHTML(o.vendor, isNo(o.how))}</dd><dt>お店の場所</dt><dd data-ov="${m},place" data-k="${sk}" ${isNo(o.how) ? 'data-opt="1"' : ''}>${ovHTML(o.place, isNo(o.how))}</dd><dt>電話番号</dt><dd data-ov="${m},tel" data-k="${sk}" ${isNo(o.how) ? 'data-opt="1"' : ''}>${ovHTML(o.tel, isNo(o.how))}</dd><dt>お弁当</dt><dd data-ov="${m},menu" data-k="${sk}" ${isNo(o.how) ? 'data-opt="1"' : ''}>${ovHTML(o.menu, isNo(o.how))}</dd><dt>手配</dt><dd>${o.how ? `<span class="hw ${o.how}">${HOW[o.how]}</span>` : '<span class="ov-mi">未定</span>'}</dd>${o.note ? `<dt>備考</dt><dd>${esc(o.note)}</dd>` : ''}</dl>` : '<p class="kind">この日はありません</p>'}
+      ${n || (isEveK(sk) && m !== 'B') ? `<dl class="oinfo"><dt>業者</dt><dd data-ov="${m},vendor" data-k="${sk}" ${isNo(o.how) ? 'data-opt="1"' : ''}>${ovHTML(o.vendor, isNo(o.how))}</dd><dt>お店の場所</dt><dd data-ov="${m},place" data-k="${sk}" ${isNo(o.how) ? 'data-opt="1"' : ''}>${ovHTML(o.place, isNo(o.how))}</dd>${o.tel ? `<dt>電話番号</dt><dd data-ov="${m},tel" data-k="${sk}" ${isNo(o.how) ? 'data-opt="1"' : ''}>${ovHTML(o.tel, isNo(o.how))}</dd>` : ''}<dt>お弁当</dt><dd data-ov="${m},menu" data-k="${sk}" ${isNo(o.how) ? 'data-opt="1"' : ''}>${ovHTML(o.menu, isNo(o.how))}</dd><dt>手配</dt><dd>${o.how ? `<span class="hw ${o.how}">${HOW[o.how]}</span>` : '<span class="ov-mi">未定</span>'}</dd><dt>単価</dt><dd data-ov="${m},price" data-k="${sk}" ${isNo(o.how) ? 'data-opt="1"' : ''}>${ovHTML(o.price, isNo(o.how))}</dd>${o.note ? `<dt>備考</dt><dd>${esc(o.note)}</dd>` : ''}</dl>` : '<p class="kind">この日はありません</p>'}
     </section>`).join('')}</div>
     ${isEveK(k) ? '<p class="kind" style="margin:0">12/31は決まった人がいないので、お昼と年越しそばの個数を上の表で手入力します。</p>' + `<div class="scroll"><table class="t meal"><thead><tr><th>名前</th></tr></thead><tbody>${rows}${bRows}</tbody></table></div>` : `<div class="scroll"><table class="t meal"><thead><tr><th>名前</th><th>お昼</th>${hd ? '<th>夕食</th>' : ''}</tr></thead><tbody>${rows}${bRows}
       <tr class="grp"><td colspan="${cs}">追加（来客・予備など）（${guestsOf(k).reduce((a, g) => a + gCnt(g), 0)}個）</td></tr>${gRows}<tr><td colspan="${cs}"><button class="btn" id="guest-add">＋ 追加</button></td></tr></tbody></table></div>`}
@@ -2202,7 +2205,7 @@ document.addEventListener('click', e => {
   if (e.target.closest('#guest-add')) { guestsW(mealK).push({ name: '', L: true, D: hasDinner(mealK) }); save(); render(); const ins = document.querySelectorAll('[data-gname]'); if (ins.length) ins[ins.length - 1].focus(); return; }
   const gm = e.target.closest('[data-gm]'); if (gm) { const [i, m] = gm.dataset.gm.split(','), g = guestsW(mealK)[Number(i)]; if (g) g[m] = !g[m]; save(); render(); return; }
   const gd = e.target.closest('[data-gdel]'); if (gd) { const gs = guestsW(mealK), i = Number(gd.dataset.gdel), g = gs[i]; if (g && (!g.name || confirm(`「${g.name}」の行を消しますか？`))) { gs.splice(i, 1); save(); render(); } return; }
-  const st = e.target.closest('[data-mst]'); if (st) { const sk = st.dataset.k || mealK, M = mealW(sk), id = st.dataset.mst; M.stay = { ...(M.stay || {}) }; const p = mealPeople(sk).find(x => x.key === id); if (p) M.stay[id] = !stayOn(sk, p); save(); render(); return; }
+  const st = e.target.closest('[data-mst]'); if (st) { const sk = st.dataset.k || mealK, M = mealW(sk), id = st.dataset.mst; M.stay = { ...(M.stay || {}) }; const p = mealPeople(sk).find(x => x.key === id); if (p && !stayFix(sk, p)) M.stay[id] = !stayOn(sk, p); save(); render(); return; }
   const xc = e.target.closest('[data-xcell]'); if (xc) { const t = S.temps[xc.dataset.id]; if (t.days[xc.dataset.xcell]) delete t.days[xc.dataset.xcell]; else t.days[xc.dataset.xcell] = true; save(); render(); return; }
   const xr = e.target.closest('[data-xrm]'); if (xr) { if (!xr.dataset.sure) { xr.dataset.sure = 1; xr.textContent = 'もう一度押すと削除'; return; } delete S.temps[xr.dataset.xrm]; save(); render(); return; }
   if (e.target.closest('#temp-add')) { const v = document.getElementById('temp-new').value.trim(); if (v) { S.temps['x' + Date.now()] = { name: v, days: {} }; save(); render(); } return; }
@@ -2218,10 +2221,13 @@ document.addEventListener('change', e => { const el = e.target, of = el.dataset 
   if (el.dataset && el.dataset.gname != null) { const g = guestsW(mealK)[Number(el.dataset.gname)]; if (g) { g.name = el.value.trim(); save(); } return; }   // 追加の人の名前
   if (el.dataset && el.dataset.mxin) { const M = mealW(el.dataset.k); M[el.dataset.mxin] = Math.max(0, Math.floor(Number(el.value) || 0)); save(); render(); return; }   // 12/31の個数
   if (!of) return;
-  const [m, f] = of.split(','), k = el.dataset.k || mealK, v = el.value.trim(), o = ordW(k, m); o[f] = v;
+  const [m, f] = of.split(','), k = el.dataset.k || mealK, v = f === 'price' ? yenFmt(el.value.trim()) : el.value.trim(), was = ordOf(k, m), o = ordW(k, m);
+  if (f === 'price' || f === 'note') { o.price = was.price; o.note = was.note; } o[f] = v; if (f === 'price') el.value = v;
+  if (f === 'note') { const nw = ordOf(k, m); o.price = nw.price; o.note = nw.note; el.value = nw.note; document.querySelectorAll(`[data-of="${m},price"][data-k="${k}"]`).forEach(x => { x.value = nw.price; }); document.querySelectorAll(`[data-ov="${m},price"][data-k="${k}"]`).forEach(x => { x.innerHTML = ovHTML(nw.price, !!x.dataset.opt); }); }
   const sync = (ff, val) => { document.querySelectorAll(`[data-of="${m},${ff}"][data-k="${k}"]`).forEach(x => { if (x !== el) x.value = val; }); document.querySelectorAll(`[data-ov="${m},${ff}"][data-k="${k}"]`).forEach(x => { x.innerHTML = ovHTML(val, !!x.dataset.opt); }); };
   sync(f, v);
-  if (f === 'vendor' && v) { const all = mDays().flatMap(x => ['L', 'D', 'B'].map(mm => ordOf(x.k, mm))).filter(x => x !== o && x.vendor === v);
+  if (f === 'vendor' && v !== was.vendor) o.tel = '';
+  if (f === 'vendor' && v) { const all = [...mDays().flatMap(x => ['L', 'D', 'B'].map(mm => ordOf(x.k, mm))), EVE_SOBA].filter(x => x !== o && x.vendor === v);
     ['place', 'tel'].forEach(ff => { if (o[ff]) return; const hit = all.find(x => x[ff]); if (hit) { o[ff] = hit[ff]; sync(ff, hit[ff]); } }); }
   save(); if (f === 'how' || !el.closest('.plan')) render(); });
 document.addEventListener('keydown', e => { const c = e.target.closest?.('[data-gcell],[data-kcell]'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); c.click(); }
