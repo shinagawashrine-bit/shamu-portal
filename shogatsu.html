@@ -751,10 +751,10 @@ function makeGroups(k, size) {
   }));
   // 祈願巫女は1組目と最後の組に入れる（昼食が続けて並ばない組から祈願担当を出すため。2026-11-24）。同じ経験の人と入れ替え、いなければ祈願巫女でない人と
   if (n >= 2 && (DAYS.find(x => x.k === k) || {}).kind === 'sanga') [0, 1].forEach(t => {
-    if (g[t].some(id => canKigan(byId(id)))) return;
-    const from = g.findIndex((x, i) => i !== t && x.filter(id => canKigan(byId(id))).length > (i <= 1 ? 1 : 0)); if (from < 0) return;
-    const kid = g[from].find(id => canKigan(byId(id)));
-    const sw = g[t].find(id => !canKigan(byId(id)) && rankOf(byId(id)) === rankOf(byId(kid))) || g[t].find(id => !canKigan(byId(id)) && rankOf(byId(id)) !== 'rokuji');
+    if (g[t].some(id => kgMiko(id))) return;
+    const from = g.findIndex((x, i) => i !== t && x.filter(id => kgMiko(id)).length > (i <= 1 ? 1 : 0)); if (from < 0) return;
+    const kid = g[from].find(id => kgMiko(id));
+    const sw = g[t].find(id => !kgMiko(id) && rankOf(byId(id)) === rankOf(byId(kid))) || g[t].find(id => !kgMiko(id) && rankOf(byId(id)) !== 'rokuji');
     if (!sw) return;
     g[t][g[t].indexOf(sw)] = kid; g[from][g[from].indexOf(kid)] = sw;
   });
@@ -762,12 +762,12 @@ function makeGroups(k, size) {
   g.forEach((x, t) => {
     if (!x.length || !x.every(id => isMan(byId(id)))) return;
     const from = g.findIndex((y, i) => i !== t && y.filter(id => !isMan(byId(id))).length >= 2); if (from < 0) return;
-    const sw = g[from].filter(id => !isMan(byId(id)) && !canKigan(byId(id))).pop() || g[from].filter(id => !isMan(byId(id))).pop();
+    const sw = g[from].filter(id => !isMan(byId(id)) && !kgMiko(id)).pop() || g[from].filter(id => !isMan(byId(id))).pop();
     const man = x[x.length - 1]; g[from][g[from].indexOf(sw)] = man; x[x.length - 1] = sw;
   });
   // 男性は1組目へ（お腹が早く減るので昼食がいちばん早い組。2026-11-24 本人）。1組目の左端（録事など）と祈願巫女は動かさず、ほかの巫女と入れ替える。入れ替える人がいなければ1組目に足す
   if (n >= 2) g.forEach((x, t) => { if (!t) return; x.filter(id => isMan(byId(id))).forEach(man => {
-    const sanga = (DAYS.find(z => z.k === k) || {}).kind === 'sanga', kc = g[0].filter(id => canKigan(byId(id))).length, sw = g[0].slice(1).reverse().find(id => !isMan(byId(id)) && !(sanga && canKigan(byId(id)) && kc <= 1));   // 祈願巫女は1組目に1人は残す
+    const sanga = (DAYS.find(z => z.k === k) || {}).kind === 'sanga', kc = g[0].filter(id => kgMiko(id)).length, sw = g[0].slice(1).reverse().find(id => !isMan(byId(id)) && !(sanga && kgMiko(id) && kc <= 1));   // 祈願巫女は1組目に1人は残す
     if (!sw && !sanga) return;   // 4日以降は1組目だけ人数が増えないように、入れ替える人がいなければ元の組のまま（2026-11-24 本人の1/4：原さんは2組目）
     x.splice(x.indexOf(man), 1);
     if (sw) { g[0][g[0].indexOf(sw)] = man; x.push(sw); } else g[0].push(man);
@@ -843,7 +843,8 @@ function lateRuleOf(k) {
   for (let i = ps.length - 2; i >= 0; i--) ps[i].slice().reverse().forEach(id => { if (!cand.includes(id) && id !== main) cand.push(id); });
   return cand.slice(0, Math.max(0, n));
 }
-const canKigan = m => !!(m && m.kigan && rankOf(m) !== 'rokuji');   // 祈願巫女（巫女の登録で決める。録事は授与所だけ）
+const canKigan = m => !!m && (isMan(m) ? m.kigan !== false : !!m.kigan && rankOf(m) !== 'rokuji');   // 三が日の祈願受付に入れる人。巫女は登録の✓がある人、男性は✓を外した人だけ除く（男性も入れる。2026-12-14 本人）。録事は授与所だけ
+const kgMiko = id => { const m = byId(id); return canKigan(m) && !isMan(m); };   // 組を作るときは、今までどおり✓のある巫女を1組目・2組目に分ける
 /* 祈願受付の担当（4日以降。2026-11-11 本人）：受付はベテランなら全員できる。録事がメイン、2人目はその次に長いベテラン。
    2人目は録事と別の組から選ぶ（同じ組だと昼食・休憩が重なり受付が空くため）。録事がいない日は長いベテランから2人 */
 const canUketsuke = m => !!m && (rankOf(m) === 'rokuji' || rankOf(m) === 'vet');
@@ -886,7 +887,7 @@ function makeTime(k) {
   //   :00〜:30 の祈願 → :00〜:40（:30〜:40 は片付け）、:30〜:00 の祈願 → :20〜:00（:20〜:30 は着替え・準備）
   // :00に始まる祈願の直前には休憩・昼食を置けない（着替え・準備5分）。:30始まりなら :20〜:30 が準備になる
   // 朝は昼食の遅い組の担当から始める（先に昼食の組の担当が朝いちばんだと、もう1人が10時から昼食まで祈願続きで休憩が取れないため）
-  const gIdx = id => ps.findIndex(g => g.includes(id)), juyoOnly = id => rankOf(byId(id)) === 'rokuji' || isMan(byId(id));   // 録事・男性は授与所だけ
+  const gIdx = id => ps.findIndex(g => g.includes(id)), juyoOnly = id => rankOf(byId(id)) === 'rokuji' || (isMan(byId(id)) && !canKigan(byId(id)));   // 録事は授与所だけ
   const kg = [...kiganOf(k)].filter(id => !juyoOnly(id)).sort((a, b) => gIdx(b) - gIdx(a)), turn = Math.max(30, Math.round((Number(H.kiganTurn) || 60) / 30) * 30), kf = toMin(H.kiganFrom), kt = toMin(H.kiganTo);
   const unitSlots = t0 => slots.map((t, j) => j).filter(j => slots[j] + STEP > t0 && slots[j] < t0 + 30);
   // 担当2人のときは、祈願と2人の休憩をまとめて決める（2026-11-11 本人：午前の祈願と休憩のバランス）。
@@ -1000,7 +1001,7 @@ function makeTime(k) {
     order.filter(id => id !== K1 && id !== K2).forEach(id => { const t = firstFree(id, pm[id], 18 * 60); if (t >= 0) put(id, t, 20, 'R'); });
     return true;
   })();
-  if (!tpl) note.push(kg.length < 2 ? '祈願受付のできる巫女が足りないため、三が日の型で組めません（1組目と2組目に1人ずつ必要）' : '並び・時刻のルールが三が日の型と合わないため、別の作り方で組みました');
+  if (!tpl) note.push(kg.length < 2 ? '祈願受付のできる人が足りないため、三が日の型で組めません（1組目と2組目に1人ずつ必要）' : '並び・時刻のルールが三が日の型と合わないため、別の作り方で組みました');
   const planned = tpl || (kg.length === 2 && planKigan());
   let prev = null;
   for (let t0 = kf; !planned && d.kind === 'sanga' && t0 + 30 <= kt; t0 += 30) {
@@ -1089,7 +1090,7 @@ function makeTime(k) {
       if (t < kf || t >= (d.kind === 'shigoto' ? dayEnd(d) : kt)) return;   // 仕事始めの平日は会社祈願の19:00まで
       const needJ = Math.max(0, Math.min(need, ids.filter(id => grid[id][j] === 'J').length - 1));   // 授与所に最低1人は残す
       const hold = team.filter(id => freeAt(id, j)).slice(0, needJ);
-      const rest = ids.filter(id => freeAt(id, j) && !hold.includes(id) && !isMan(byId(id))).sort((a, b) => (canUketsuke(byId(b)) - canUketsuke(byId(a))) || cnt[a] - cnt[b]);
+      const rest = ids.filter(id => freeAt(id, j) && !hold.includes(id)).sort((a, b) => (canUketsuke(byId(b)) - canUketsuke(byId(a))) || cnt[a] - cnt[b]);
       rest.forEach(id => { if (hold.length < needJ) hold.push(id); });
       hold.forEach(id => { grid[id][j] = 'U'; cnt[id]++; });
     });
@@ -1107,7 +1108,7 @@ function makeTime(k) {
         if (juyo(j) <= max) { j++; continue; }
         let e = j; while (e < slots.length && juyo(e) > max && (slots[j] < noon) === (slots[e] < noon)) e++;
         if (e - j >= nslot) {
-          const c = ids.filter(id => !kg.includes(id) && !juyoOnly(id) && grid[id].slice(j, e).every(v => v === 'J')).sort((a, b) => used[a] - used[b])[0];
+          const c = ids.filter(id => !kg.includes(id) && !juyoOnly(id) && !isMan(byId(id)) && grid[id].slice(j, e).every(v => v === 'J')).sort((a, b) => used[a] - used[b])[0];
           const job = slots[j] < noon ? 'S' : pmJob;
           if (c) { for (let x = j; x < e; x++) grid[c][x] = job; used[c] += e - j; if (slots[j] >= noon) pmJob = pmJob === 'S' ? 'O' : 'S'; }
         }
@@ -1170,9 +1171,9 @@ function checkDay(d) {
   if (need && nw > t.newMax) out.push(`新人が${nw}人（目安${t.newMax}人まで）`);
   const nn = pairsOf(d.k).filter(g => g.every(id => rankOf(byId(id)) === 'new')).length;
   if (nn) out.push(`新人だけの組が${nn}組`);
-  const kn = Number(S.rules.haichi.kiganN) || 2, kc = ms.filter(canKigan).length;
+  const kn = Number(S.rules.haichi.kiganN) || 2, kc = ms.concat(menIds(d.k, 'J').map(byId)).filter(canKigan).length;
   if (d.kind === 'shigoto' && ids.length && !uketsukeOf(d.k).length) out.push('祈願受付のメインができる人（録事・ベテラン）がいません');   // フォローは誰でもよい（2026-11-24 本人の1/6：西さん）
-  if (d.kind === 'sanga' && ids.length && kc < kn) out.push(`祈願受付のできる巫女が${kc}人（${kn}人必要）`);
+  if (d.kind === 'sanga' && ids.length && kc < kn) out.push(`祈願受付のできる人が${kc}人（${kn}人必要）`);
   ms.forEach(m => { if (S.avail[m.id]?.[d.k] !== 'ok') out.push(`${m.name}さんは希望が○ではありません`); });
   return out;
 }
@@ -1871,7 +1872,7 @@ function vMen() {
 }
 function vMenList() {   // 巫女の一覧と同じ列・同じ並び（2026-11-24 本人「巫女と全く同じ仕様」）
   const M = menAll(), nm = ids => (ids || []).map(id => gById(id)).filter(Boolean).map(f => esc(f.name)).join('、') || '—';
-  const rows = M.map(m => { const a = age(m); return `<tr><td>${mbadge(m)}</td><td><b>${esc(m.name)}</b></td><td class="n">${m.first ? years(m) + '年目' : '—'}</td><td class="n">${a == null ? '—' : a + '歳'}</td><td>${schoolLabel(m)}</td><td class="n">${m.height || '—'} cm</td><td class="n">${m.tabi ? Number(m.tabi).toFixed(1) : '—'}</td><td><span class="note">授与所</span></td><td>${nm(m.friends)}</td><td>${M.filter(x => x.id !== m.id && ((m.ng || []).includes(x.id) || (x.ng || []).includes(m.id))).map(f => esc(f.name)).join('、') || '—'}</td><td>${S.goSent && S.goSent[m.id] ? `<span class="note">送信 ${sentLabel(S.goSent[m.id])}</span>` : '<span class="tag ngt">未提出</span>'}</td><td><button class="btn" data-menedit="${m.id}">編集</button></td></tr>`; }).join('');
+  const rows = M.map(m => { const a = age(m); return `<tr><td>${mbadge(m)}</td><td><b>${esc(m.name)}</b></td><td class="n">${m.first ? years(m) + '年目' : '—'}</td><td class="n">${a == null ? '—' : a + '歳'}</td><td>${schoolLabel(m)}</td><td class="n">${m.height || '—'} cm</td><td class="n">${m.tabi ? Number(m.tabi).toFixed(1) : '—'}</td><td>${canKigan(m) ? '<span class="tag">祈願受付</span>' : '—'}</td><td>${nm(m.friends)}</td><td>${M.filter(x => x.id !== m.id && ((m.ng || []).includes(x.id) || (x.ng || []).includes(m.id))).map(f => esc(f.name)).join('、') || '—'}</td><td>${S.goSent && S.goSent[m.id] ? `<span class="note">送信 ${sentLabel(S.goSent[m.id])}</span>` : '<span class="tag ngt">未提出</span>'}</td><td><button class="btn" data-menedit="${m.id}">編集</button></td></tr>`; }).join('');
   return `<div class="card" style="display:grid;gap:12px" id="menlist">
     <div class="row"><h2>男性（${M.length}人）</h2><span class="sp"></span><button class="btn pri" data-menedit="">＋ 登録</button></div>
     <div class="scroll"><table class="t"><thead><tr><th></th><th>名前</th><th style="text-align:right">経験</th><th style="text-align:right">年齢</th><th>大学・学年</th><th style="text-align:right">身長</th><th style="text-align:right">足袋</th><th>祈願受付</th><th>友達</th><th>NG</th><th>希望</th><th></th></tr></thead><tbody>${rows || '<tr><td colspan="12" class="kind">男性を登録してください</td></tr>'}</tbody></table></div>
@@ -1893,7 +1894,7 @@ function menEditDlg(id) {
       <div class="f"><label for="men-height">身長（cm）</label><input class="in" id="men-height" type="number" value="${m.height || ''}"></div>
       <div class="f"><label for="men-tabi">足袋（cm）</label><input class="in" id="men-tabi" type="number" step="0.5" value="${m.tabi || ''}"></div>
     </div>
-    <div class="f"><label>祈願受付</label><span class="note">男性は授与所だけ</span></div>
+    <label class="f" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="men-kigan" ${m.kigan !== false ? 'checked' : ''}><span><b>祈願受付</b></span></label>
     <div class="f"><label>友達（ペアにしたい人）</label><div class="friends">${menAll().filter(x => x.id !== m.id).map(x => `<label><input type="checkbox" name="mfr" value="${x.id}" ${(m.friends || []).includes(x.id) ? 'checked' : ''}>${esc(x.name)}</label>`).join('') || '<span class="kind">ほかの男性がいません</span>'}</div></div>
     <div class="f"><label>NG（同じ日にシフトに入れない人）</label><div class="friends">${menAll().filter(x => x.id !== m.id).map(x => `<label><input type="checkbox" name="mng" value="${x.id}" ${(m.ng || []).includes(x.id) ? 'checked' : ''}>${esc(x.name)}</label>`).join('') || '<span class="kind">ほかの男性がいません</span>'}</div></div>
     <div class="f"><label for="men-note">メモ（職員だけ）</label><input class="in" id="men-note" value="${esc(m.note || '')}"></div>
@@ -1904,7 +1905,7 @@ function menEditDlg(id) {
   if (del) del.onclick = () => { if (!del.dataset.sure) { del.dataset.sure = 1; del.textContent = 'もう一度押すと削除'; return; }
     S.goMembers = S.goMembers.filter(x => x.id !== m.id); menAll().forEach(x => { x.friends = (x.friends || []).filter(y => y !== m.id); x.ng = (x.ng || []).filter(y => y !== m.id); }); DAYS.forEach(d => setMenJob(d.k, m.id, '')); Object.values(S.years || {}).forEach(b => Object.values(b.menShift || {}).forEach(o => delete o[m.id])); save(); close(); render(); };
   document.getElementById('menf').onsubmit = e => { e.preventDefault(); const v = i => document.getElementById(i).value.trim(), name = v('men-name'); if (!name) return;
-    const nm = { name, first: Number(v('men-first')) || Y, birth: m.birth || '', ageAt: m.ageAt, univ: v('men-univ'), grade: v('men-grade'), school: v('men-grade') === 'grad' ? 'grad' : 'student', height: Number(v('men-height')) || '', tabi: Number(v('men-tabi')) || '', note: v('men-note') };
+    const nm = { name, first: Number(v('men-first')) || Y, birth: m.birth || '', ageAt: m.ageAt, univ: v('men-univ'), grade: v('men-grade'), school: v('men-grade') === 'grad' ? 'grad' : 'student', height: Number(v('men-height')) || '', tabi: Number(v('men-tabi')) || '', note: v('men-note'), kigan: document.getElementById('men-kigan').checked };
     const ag = v('men-age'); if (String((m.id ? age(m) : null) ?? '') !== ag) { nm.birth = ''; nm.ageAt = { age: ag === '' ? '' : Number(ag), year: Y }; }
     const f0 = document.getElementById('menf'), ng = [...f0.querySelectorAll('input[name=mng]:checked')].map(x => x.value);
     nm.ng = ng; const fr = [...f0.querySelectorAll('input[name=mfr]:checked')].map(x => x.value).filter(x => !ng.includes(x));
