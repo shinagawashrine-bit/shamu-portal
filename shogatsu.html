@@ -1938,8 +1938,9 @@ const stayDefault = (k, p) => {
 };
 /* 宮司と真奈美は神社に住んでいる。2人だけの朝は家で食べるので朝食は買わない。ほかに泊まる人がいる日は、2人の分も一緒に買う（2026-12-14 本人）。公休でも同じ */
 const othersStay = k => mealPeople(k).some(q => !KOIZUMI.includes(q.name) && stayOn(k, q));
-/* 泊まりがありえる人だけボタンを出す：巫女と台所は12/31だけ、来客はなし（2026-12-14 本人） */
-const canStay = (k, p) => KOIZUMI.includes(p.name) || isEveK(k) || !['巫女', '台所'].includes(p.grp);
+/* 泊まりがありえる人だけボタンを出す：巫女と台所は12/31だけ、来客・臨時神職・鈴木・今井はなし（2026-12-14 本人） */
+const NO_STAY = ['鈴木', '今井'];
+const canStay = (k, p) => KOIZUMI.includes(p.name) || (p.grp !== '臨時神職' && !(p.grp === '神職' && NO_STAY.includes(p.name)) && (isEveK(k) || !['巫女', '台所'].includes(p.grp)));
 const stayOn = (k, p) => canStay(k, p) && (!p.off || KOIZUMI.includes(p.name)) && !!((mealOf(k).stay || {})[p.key] ?? stayDefault(k, p));
 const stayN = k => mealPeople(k).filter(p => stayOn(k, p)).length;
 const nextD = k => addD(new Date((isEveK(k) ? `${Y - 1}-12-31` : k) + 'T00:00:00'), 1);
