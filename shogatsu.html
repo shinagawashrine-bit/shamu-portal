@@ -2273,6 +2273,7 @@ function bListEdit(el) {
 /* 未定：個数があって、お弁当も業者も決まっていない食事 */
 const mealTodo = k => dayMeals(k).filter(x => x.n && !(x.o.menu || x.o.vendor) && !isNo(x.o.how)).length;
 /* 食事の画面（2026-12-14 本人「もっとシンプルに」）：1日ずつ。日付の並び・その日の3食・名簿だけ。泊まりのボタンはなくし、その日の「朝」で数える（中の値は前の日の stay のまま） */
+let asaK = null;   // 「＋ 朝食」を押した日
 function vMeal() {
   if (mealV === 'list') return vBento();
   const KD = mDays(); if (!KD.some(d => d.k === mealK)) mealK = (KD.find(d => d.k === key(new Date())) || KD[1] || KD[0] || {}).k;
@@ -2287,9 +2288,11 @@ function vMeal() {
   const asa = (p, sk, list, l) => { const q = list.find(x => x.key === p.key) || list.find(x => x.name === p.name); return q && can(sk, q) ? tg(stayOn(sk, q), `data-mst="${esc(q.key)}" data-k="${sk}"`, l, `${p.name} ${l}`, stayFix(sk, q)) : '<span class="mtg no"></span>'; };
   const hasA = pk && prev.some(q => can(pk, q)), hasZ = late && ps.some(q => can(k, q)), gap = '<span class="mtg no"></span>';
   const line = p => `<li><span>${esc(p.name)}${p.off ? '<em>公休</em>' : ''}</span>${hasA ? asa(p, pk, prev, '朝') : ''}${ev ? '' : p.off || p.only ? gap + (hd ? gap : '') : tg(lunchOn(k, p), `data-ml="${esc(p.key)}"`, '昼', p.name + ' 昼') + (hd ? tg(dinnerOn(k, p), `data-md="${esc(p.key)}"`, '夕', p.name + ' 夕') : '')}${hasZ ? (p.only ? gap : asa(p, k, ps, '翌朝')) : ''}</li>`;
-  const only = prev.filter(q => can(pk, q) && !ps.some(p => p.name === q.name)).map(q => ({ ...q, off: false, only: true }));   // 前の日にいて、この日は出ない人（朝食だけ）
+  const cand = prev.filter(q => can(pk, q) && !ps.some(p => p.name === q.name)).map(q => ({ ...q, off: false, only: true }));   // 前の日にいて、この日は出ない人
+  const only = asaK === k ? cand : cand.filter(q => stayOn(pk, prev.find(x => x.key === q.key)));   // 朝食を食べる人だけ出す。足すときは「＋ 朝食」（2026-12-14 本人「前なかったよね？」）
+  const asaAdd = cand.length > only.length ? '<button type="button" class="btn mgadd" data-masa>＋ 朝食</button>' : '';
   const grp = (g, xs) => xs.length ? `<h3>${g}（${xs.filter(p => !p.off).length}人）</h3><ul>${xs.map(line).join('')}</ul>` : '';
-  const guests = ev ? '' : `<h3>追加</h3><ul>${guestsOf(k).map((g, i) => `<li class="mgu"><input class="in" data-gname="${i}" value="${esc(g.name || '')}" aria-label="名前"><input class="in" type="number" min="1" inputmode="numeric" data-gnum="${i}" value="${gCnt(g)}" aria-label="個数">${tg(g.L, `data-gm="${i},L"`, '昼', '追加 昼')}${hd ? tg(g.D, `data-gm="${i},D"`, '夕', '追加 夕') : ''}<button type="button" class="btn" data-gdel="${i}">削除</button></li>`).join('')}</ul><button type="button" class="btn mgadd" id="guest-add">＋ 追加</button>`;
+  const guests = ev ? '' : `<h3>追加</h3><ul>${guestsOf(k).map((g, i) => `<li class="mgu"><input class="in" data-gname="${i}" value="${esc(g.name || '')}" aria-label="名前"><input class="in" type="number" min="1" inputmode="numeric" data-gnum="${i}" value="${gCnt(g)}" aria-label="個数">${tg(g.L, `data-gm="${i},L"`, '昼', '追加 昼')}${hd ? tg(g.D, `data-gm="${i},D"`, '夕', '追加 夕') : ''}<button type="button" class="btn" data-gdel="${i}">削除</button></li>`).join('')}</ul><button type="button" class="btn mgadd" id="guest-add">＋ 追加</button> ${asaAdd}`;
   return `<div class="meal1" id="mealday">
     <div class="row"><h2>食事</h2><span class="sp"></span>${typeof meiboDlg === 'function' ? '<button type="button" class="btn" id="meibo-pdf">名簿PDF</button>' : ''}<button type="button" class="btn" id="yoyaku-pdf">チェックシート</button></div>
     <div class="dchips mdays">${chips}</div>
@@ -2309,7 +2312,8 @@ document.addEventListener('click', e => {
   if (e.target.closest('#gmk')) { const has = Object.values(S.goAssign).some(a => a.length) || Object.values(S.kitchen).some(v => Array.isArray(v) ? v.length : v); if (has && !gSure) { gSure = true; render(); return; } gSure = false; gDraft(); save(); render(); return; }
   if (gSure && tab === 'goshuin') { gSure = false; render(); }
   const ge = e.target.closest('[data-gedit]'); if (ge) { gEditDlg(ge.dataset.gedit, ge.dataset.team); return; }
-  const md = e.target.closest('[data-mday]'); if (md) { mealK = md.dataset.mday; render(); return; }
+  const md = e.target.closest('[data-mday]'); if (md) { mealK = md.dataset.mday; asaK = null; render(); return; }
+  if (e.target.closest('[data-masa]')) { asaK = mealK; render(); return; }
   const ml = e.target.closest('[data-ml]'); if (ml) { const M = mealW(mealK), p = mealPeople(mealK).find(x => x.key === ml.dataset.ml); M.lunchOff[p.key] = lunchOn(mealK, p); if (!M.lunchOff[p.key]) delete M.lunchOff[p.key]; save(); render(); return; }
   const mdn = e.target.closest('[data-md]'); if (mdn) { const M = mealW(mealK), p = mealPeople(mealK).find(x => x.key === mdn.dataset.md); const v = !dinnerOn(mealK, p); if (v === dinnerDefault(mealK, p)) delete M.dinner[p.key]; else M.dinner[p.key] = v; save(); render(); return; }
   if (e.target.closest('#guest-add')) { guestsW(mealK).push({ name: '', L: true, D: hasDinner(mealK) }); save(); render(); const ins = document.querySelectorAll('[data-gname]'); if (ins.length) ins[ins.length - 1].focus(); return; }
