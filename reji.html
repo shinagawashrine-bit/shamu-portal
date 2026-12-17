@@ -214,9 +214,9 @@ a{color:var(--brand)}
 .wareki-heading.hol{color:var(--red)}.wareki-heading.sat{color:var(--sat)}
 .diary-h .tag{margin-left:4px}
 .dy-evs{display:grid;gap:6px}
-.dy-sum{display:flex;gap:6px 16px;align-items:baseline;padding:11px 14px;border-radius:10px;border-left:4px solid var(--brand);background:var(--brand-soft);font-size:15px}.dy-sum[data-act]{cursor:pointer}
+.dy-sum{display:flex;gap:6px 16px;align-items:baseline;padding:11px 14px;border-radius:10px;background:var(--gray-soft);font-size:15px}.dy-sum[data-act]{cursor:pointer}
 .dy-sum-h{display:flex;gap:10px;white-space:nowrap;min-width:6.4em}.dy-sum-h .num{margin-left:auto}.dy-sum-b{display:flex;flex-wrap:wrap;gap:4px 18px;min-width:0}.dy-sum-b [data-act]{cursor:pointer}
-.dy-sum.sai{border-color:var(--shu);background:var(--shu-soft)}.dy-sum.visit{border-color:var(--violet);background:var(--violet-soft)}.dy-sum.out{border-color:var(--pink);background:var(--pink-soft)}
+/* 日報の予定の行は色を付けない（2026-12-17 本人「色をやめる」） */
 .ev-row{display:flex;gap:10px;align-items:baseline;padding:7px 10px;border-radius:8px;border-left:4px solid var(--line);background:var(--fill);cursor:pointer;font-size:13.5px}
 .ev-row .t{font-variant-numeric:tabular-nums;color:var(--text-2);white-space:nowrap;min-width:3em}
 .ev-row.sai{border-color:var(--shu);background:var(--shu-soft)}.ev-row.visit{border-color:var(--violet);background:var(--violet-soft)}
@@ -4205,7 +4205,7 @@ async function afterLogin(r) {
 }
 
 /* ── 新しい版が出たら自動で読み直す（ホーム画面に追加した神社くんも、開き直したときに新しくなる） ── */
-const BUILD = '20261217112724';
+const BUILD = '20261217113939';
 const REJI_PAGE = true;   // レジ専用の入口（reji.html）のとき true。build.py が書き換える
 const pageStamp = Date.parse(document.lastModified) || Date.now();   // 開いている画面ファイルの日付
 async function checkUpdate() {
@@ -5118,16 +5118,17 @@ function pastCardProd(k, label) {
     ${es.map(e => `<div style="margin-top:6px"><b>${esc(staffById(e.by)?.name || '')}</b>${dyView(e.text)}</div>`).join('')}</div>`;
 }
 /* その日の予定は件数でまとめる（2026-12-13 本人）。2つ以上の祈願を一緒に受けた組は、それぞれに1件ずつ足す。祈願の件数は組の数なので、内訳の合計の方が多くなる日がある */
+function kiganBreak(k) {
+  const ws = [...KG_TYPES.kigan.main, ...KG_TYPES.kigan.more], at = w => { const i = ws.indexOf(w); return i < 0 ? 99 : i; };
+  const by = {}; resOn(k).filter(r => r.type !== '外祭' && r.type !== '結婚式').forEach(r => { new Set(kgSplit(kgLabel(r))).forEach(w => { by[w] = (by[w] || 0) + 1; }); });
+  return Object.keys(by).sort((x, y) => at(x) - at(y)).map(w => [w, by[w]]);
+}
 function diaryEvents(k) {
-  const evs = eventsOn(k), rits = ritualsOn(k), ws = [...KG_TYPES.kigan.main, ...KG_TYPES.kigan.more];
-  const at = w => { const i = ws.indexOf(w); return i < 0 ? 99 : i; };
-  const by = {}, kg = resOn(k).filter(r => r.type !== '外祭' && r.type !== '結婚式');
-  kg.forEach(r => { new Set(kgSplit(kgLabel(r))).forEach(w => { by[w] = (by[w] || 0) + 1; }); });
+  const evs = eventsOn(k), rits = ritualsOn(k);
   const box = (kind, label, n, body, open) => n ? `<div class="dy-sum ${kind}"${open || ''}><div class="dy-sum-h"><b>${label}</b><b class="num">${n}件</b></div><div class="dy-sum-b">${body}</div></div>` : '';
   const item = (kind, id, text) => `<span data-act="evDetail" data-kind="${kind}" data-id="${esc(id)}">${esc(text)}</span>`;
   const of = kind => evs.filter(e => e.kind === kind), list = (kind, label, f) => box(kind, label, of(kind).length, of(kind).map(e => item(kind, e.id, f(e))).join(''));
   const html = box('sai', '祭典', rits.length, rits.map(r => item('sai', r.id, r.name)).join(''))
-    + box('kigan', '祈願', kg.length, Object.keys(by).sort((a, b) => at(a) - at(b)).map(w => `<span>${esc(w)} <b class="num">${by[w]}件</b></span>`).join(''), kgShown(k) ? ` data-act="kgOpen" data-k="${k}"` : '')
     + list('gaisai', '外祭', e => `${e.short}　${e.sub}`) + list('wedding', '結婚式', e => e.sub)
     + list('visit', '来訪', e => e.title) + list('out', '外出', e => `${e.names}→${e.place}`);
   return html ? `<h4 class="dy-h">予定</h4><div class="dy-evs">${html}</div>` : '';
@@ -5209,7 +5210,7 @@ function vDiaryProd() {
         <div><div class="l">天気 <span class="autotag">自動</span></div><div class="v">${a.wx ? `${WX_ICON[a.wx.kind]} ${WX_LABEL[a.wx.kind]}` : '—'}</div><div class="small muted">${a.wx ? `${a.wx.tmax}° / ${a.wx.tmin}°` : ''}</div></div>
         <div><div class="l">暦 <span class="autotag">自動</span></div><div class="v" style="font-size:13.5px">${kt}</div><div class="small muted">${a.ky.kanshi}</div></div>
         <div><div class="l">来訪 <span class="autotag">自動</span></div><div class="v num">${a.visits}件</div><div class="small muted">外出 ${outingsOn(k).length}件</div></div>
-        <div><div class="l">祈願 <span class="autotag">自動</span></div>${kiganReady() ? `<div class="v num">${kiganOn(k)}件</div><div class="small muted">今月 ${kiganMonth(k)}件</div>` : '<div class="v num">—</div><div class="small muted kg-note">予約台帳とつながると自動で数えます</div>'}</div>
+        <div${kiganReady() && kgShown(k) ? ` data-act="kgOpen" data-k="${k}" style="cursor:pointer"` : ''}><div class="l">祈願 <span class="autotag">自動</span></div>${kiganReady() ? `<div class="v num">${kiganOn(k)}件</div>${(bk => bk.length ? `<div class="small" style="display:flex;flex-wrap:wrap;gap:0 10px">${bk.map(([w, n]) => `<span>${esc(w)} <b class="num">${n}</b></span>`).join('')}</div>` : '')(kiganBreak(k))}<div class="small muted">今月 ${kiganMonth(k)}件</div>` : '<div class="v num">—</div><div class="small muted kg-note">予約台帳とつながると自動で数えます</div>'}</div>
       </div>
       ${diaryEvents(k)}
       ${entryList.length ? `<h4 class="dy-h">${k === TK ? '今日の日報' : '日報'}</h4>` : ''}
