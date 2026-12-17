@@ -1732,7 +1732,7 @@ function kgGroups(k) {
 function kgGroupModal(k, t) {
   const rs = kgOn(k, t), L = kgLeft(k, t);
   modal(`<div class="modal-h"><h3>${mdw(parse(k))}　${t0(t)}　祈願 ${rs.length}件</h3><span class="sp"></span><button class="icon-btn" data-act="closeModal">${ICON.x}</button></div>
-  <div class="modal-b"><ul class="kg-glist">${rs.map(r => { const u = r.manual ? kgUke(r) : ''; return `<li class="kg-grow${u ? ' uke' : ''}"><div class="kg-gi"><b>${esc(String(r.name || '名前まだ').replace(/\s*様.*$/, ''))} 様</b><span>${esc(r.sub || (r.manual ? '内容なし' : r.type))}</span>${r.people ? `<span class="small muted">${r.people}名</span>` : ''}${u ? `<em>✓ 受付 ${u}</em>` : ''}</div>${r.manual ? `<div class="kg-gb"><button class="btn kg-btn" data-act="evDetail" data-kind="kigan" data-id="${r.id}">${r.date < TK ? '詳細' : '編集'}</button>${r.date === TK ? `<button class="btn kg-btn${u ? '' : ' pri'}" data-act="kgUke" data-grp="1" data-id="${r.id}">${u ? '取消' : '受付'}</button>` : ''}</div>` : ''}</li>`; }).join('')}</ul>
+  <div class="modal-b"><ul class="kg-glist">${rs.map(r => { const u = r.manual ? kgUke(r) : ''; return `<li class="kg-grow${u ? ' uke' : ''}"><div class="kg-gi"><b>${esc(String(r.name || '名前まだ').replace(/\s*様.*$/, ''))} 様</b><span>${esc(r.sub || (r.manual ? '内容なし' : r.type))}</span>${r.people ? `<span class="small muted">${r.people}名</span>` : ''}${u ? `<em>✓ 受付 ${u}</em>` : ''}</div>${r.manual ? `<div class="kg-gb"><button class="btn kg-btn" data-act="evDetail" data-kind="kigan" data-id="${r.id}">${r.date < TK ? '詳細' : '編集'}</button>${r.date <= TK ? `<button class="btn kg-btn${u ? '' : ' pri'}" data-act="kgUke" data-grp="1" data-id="${r.id}">${u ? '取消' : '受付'}</button>` : ''}</div>` : ''}</li>`; }).join('')}</ul>
     <div class="small muted" style="margin-top:10px">1つの時間に${kgCap(k)}組まで（残${L}組）</div></div>
   <div class="modal-f">${k >= TK && canKigan() && L && !kgClosed(k) ? `<button class="btn kg-btn" data-act="kgAdd" data-k="${k}" data-t="${t}">＋ この時間に入れる</button>` : ''}<span class="sp"></span><button class="btn kg-btn" data-act="closeModal">閉じる</button></div>`);
 }
@@ -2081,11 +2081,20 @@ function kgFormModal(c) {
 }
 const kgNewCtx = (o = {}) => Object.assign({ kind: 'kigan', date: '', t: '', fixed: false, wish: '', name: '', name2: '', dur: 30 }, o);
 function kiganModal(k, t) { kgFormModal(kgNewCtx({ date: k, t, fixed: true, fromDay: true })); }
+/* 受付の時刻を入れて直す（2026-12-17 本人「詳細とかから修正できるように。その時は時間を入力」） */
+function kgUkeModal(r, on) {   // 受付済／受付未・時刻・保存（2026-12-17 本人）
+  const u = kgUke(r), v = (u || r.start).replace(/^(\d):/, '0$1:'); if (on === undefined) on = !!u;
+  const sb = (val, label) => `<button class="${on === val ? 'on' : ''}" data-act="kgUkeSw" data-v="${val ? 1 : ''}" data-id="${r.id}" style="padding:8px 20px;font-size:15px">${label}</button>`;
+  modal(`<div class="modal-h"><h3>受付</h3><span class="sp"></span><button class="icon-btn" data-act="kgUkeBack" data-id="${r.id}">${ICON.x}</button></div>
+  <div class="modal-b"><div class="kg-when">${mdw(parse(r.date))}　${t0(r.start)}</div><p style="font-size:20px"><b>${esc(kgLabel(r))}</b>　${esc(kgName(r))}</p>
+    <div class="row" style="gap:12px;align-items:center;flex-wrap:wrap"><div class="seg">${sb(true, '受付済')}${sb(false, '受付未')}</div>${on ? `<input class="input kg-big" type="time" id="kgUkeT" value="${v}" style="width:auto">` : ''}</div></div>
+  <div class="modal-f"><span class="sp"></span><button class="btn" data-act="kgUkeBack" data-id="${r.id}">戻る</button><button class="btn pri" data-act="kgUkeSet" data-id="${r.id}" data-on="${on ? 1 : ''}">保存</button></div>`);
+}
 function kgDetailModal(r) {
   if (r.date < TK) {   // 過ぎた予約は見るだけ（取り消しはできる）
     return modal(`<div class="modal-h"><h3>予約</h3><span class="sp"></span><button class="icon-btn" data-act="closeModal">${ICON.x}</button></div>
     <div class="modal-b"><div class="kg-when">${mdw(parse(r.date))}　${t0(r.start)}</div><p style="font-size:20px"><b>${esc(kgLabel(r))}</b>　${esc(kgName(r))}</p></div>
-    <div class="modal-f"><button class="btn" style="color:var(--red)" data-act="kgDel" data-id="${r.id}">キャンセル</button><span class="sp"></span><button class="btn" data-act="closeModal">閉じる</button></div>`);
+    <div class="modal-f"><button class="btn" style="color:var(--red)" data-act="kgDel" data-id="${r.id}">キャンセル</button>${kgKindOf(r) === 'kigan' ? `<button class="btn" data-act="kgUkeOpen" data-id="${r.id}">${kgUke(r) ? '受付 ' + kgUke(r) : '受付'}</button>` : ''}<span class="sp"></span><button class="btn" data-act="closeModal">閉じる</button></div>`);
   }
   kgFormModal(kgNewCtx({ id: r.id, kind: kgKindOf(r), date: r.date, t: r.start, dur: r.dur, wish: r.sub || '', name: r.name || '', name2: r.name2 || '', by: r.by, self: r }));
 }
@@ -2184,7 +2193,7 @@ function kgActModal(id) {
   const u = kgUke(r), b = (act, label, cls = '') => `<button class="btn ${cls}" data-act="${act}" data-k="${r.date}" data-id="${r.id}">${label}</button>`;
   modal(`<div class="modal-h"><h3>${mdw(parse(r.date))}　${t0(r.start)}</h3><span class="sp"></span><button class="icon-btn" data-act="kgOpen" data-k="${r.date}" aria-label="表に戻る">${ICON.x}</button></div>
   <div class="modal-b"><div class="kg-who">${(r.sub ? r.sub.split('・') : [kgLabel(r)]).map(kgTag).join('')}<b>${esc(kgName(r))}</b>${r.memo ? `<span class="small muted">${esc(r.memo)}</span>` : ''}</div>
-    <div class="kg-acts">${r.date === TK ? (u ? b('kgUke', '受付の取消') : b('kgUke', '受付', 'pri')) : ''}${b('kgMove', '時間変更')}${b('kgEdit', '内容を直す')}${b('kgCancel', 'キャンセル', 'kg-cancel')}</div></div>
+    <div class="kg-acts">${r.date === TK ? (u ? b('kgUkeOpen', '受付 ' + u) : b('kgUke', '受付', 'pri')) : ''}${b('kgMove', '時間変更')}${b('kgEdit', '内容を直す')}${b('kgCancel', 'キャンセル', 'kg-cancel')}</div></div>
   <div class="modal-f"><span class="sp"></span><button class="btn kg-btn" data-act="kgOpen" data-k="${r.date}">戻る</button></div>`);
 }
 function kgDayModal(k, move) {
@@ -3385,8 +3394,19 @@ const ACT = {
   kgEdit(el) { kgDetailModal(S.res.find(r => r.id === el.dataset.id)); },
   kgUke(el) {
     const r = S.res.find(x => x.id === el.dataset.id); if (!r) return;
-    const on = !kgUke(r), d = new Date(); r.memo = kgMemo(on ? tstr(d.getHours() * 60 + d.getMinutes()) : '', kgFrom(r));
+    const on = !kgUke(r), d = new Date(); r.memo = kgMemo(on ? (r.date < TK ? t0(r.start) : tstr(d.getHours() * 60 + d.getMinutes())) : '', kgFrom(r));   // 過ぎた日は予約の時刻で（2026-12-17 本人）
     save(); render(); if (el.dataset.grp) kgGroupModal(r.date, r.start); else kgDayModal(r.date); toast(`${kgName(r)}　${on ? '受付しました' : '受付を取り消しました'}`);
+  },
+  kgUkeSw(el) { const r = S.res.find(x => x.id === el.dataset.id); if (r) kgUkeModal(r, !!el.dataset.v); },
+  kgUkeOpen(el) { const r = S.res.find(x => x.id === el.dataset.id); if (r) kgUkeModal(r); },
+  kgUkeBack(el) { const r = S.res.find(x => x.id === el.dataset.id); if (!r) return closeModal(); if (r.date < TK) kgDetailModal(r); else kgActModal(r.id); },
+  kgUkeSet(el) {   // 詳細から受付の時刻を入れて直す・取り消す
+    const r = S.res.find(x => x.id === el.dataset.id); if (!r) return;
+    const v = el.dataset.on ? (document.getElementById('kgUkeT') || {}).value || '' : '';
+    if (el.dataset.on && !/^\d{1,2}:\d{2}$/.test(v)) return toast('時刻を入れてください');
+    r.memo = kgMemo(v ? tstr(tmin(v)) : '', kgFrom(r)); save(); render();
+    if (r.date < TK) kgDetailModal(r); else kgActModal(r.id);
+    toast(`${kgName(r)}　${v ? '受付 ' + tstr(tmin(v)) : '受付未にしました'}`);
   },
   kgCancel(el) { kgAskCancel(el.dataset.id, 'table'); },
   kgDel(el) { kgGrab(); kgAskCancel(el.dataset.id, 'form'); },
@@ -4205,7 +4225,7 @@ async function afterLogin(r) {
 }
 
 /* ── 新しい版が出たら自動で読み直す（ホーム画面に追加した神社くんも、開き直したときに新しくなる） ── */
-const BUILD = '20261217113939';
+const BUILD = '20261217114743';
 const REJI_PAGE = false;   // レジ専用の入口（reji.html）のとき true。build.py が書き換える
 const pageStamp = Date.parse(document.lastModified) || Date.now();   // 開いている画面ファイルの日付
 async function checkUpdate() {
@@ -5130,7 +5150,7 @@ function diaryEvents(k) {
   const of = kind => evs.filter(e => e.kind === kind), list = (kind, label, f) => box(kind, label, of(kind).length, of(kind).map(e => item(kind, e.id, f(e))).join(''));
   const html = box('sai', '祭典', rits.length, rits.map(r => item('sai', r.id, r.name)).join(''))
     + list('gaisai', '外祭', e => `${e.short}　${e.sub}`) + list('wedding', '結婚式', e => e.sub)
-    + list('visit', '来訪', e => e.title) + list('out', '外出', e => `${e.names}→${e.place}`);
+    + list('visit', '来訪', e => `${e.start ? e.start + '　' : ''}${e.title}`) + list('out', '外出', e => `${e.names}→${e.place}`);
   return html ? `<h4 class="dy-h">予定</h4><div class="dy-evs">${html}</div>` : '';
 }
 /* 日報へのスタンプ・コメント（2026-12-08 本人）。付けられるのは（12-09 今井→臨時職員を追加）：勝史→鈴木・今井・臨時職員、鈴木→今井・臨時職員（受け口でも同じ決まりで確かめる） */
