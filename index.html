@@ -4206,7 +4206,7 @@ async function afterLogin(r) {
 }
 
 /* ── 新しい版が出たら自動で読み直す（ホーム画面に追加した神社くんも、開き直したときに新しくなる） ── */
-const BUILD = '20261217105512';
+const BUILD = '20261217111920';
 const REJI_PAGE = false;   // レジ専用の入口（reji.html）のとき true。build.py が書き換える
 const pageStamp = Date.parse(document.lastModified) || Date.now();   // 開いている画面ファイルの日付
 async function checkUpdate() {
@@ -4809,7 +4809,7 @@ function vJuyoProd() {
   const tab = ['stock', 'sales', 'items'].includes(S.ui.juyoTab) ? S.ui.juyoTab : 'stock';
   const T = [['stock', '在庫'], ['sales', '出数と集計'], ['items', '授与品の登録']];
   return `
-  <div class="page-h"><h1>授与品</h1><span class="sub">レジ端末の記録と、在庫の箱数</span></div>
+  <div class="page-h"><h1>授与品</h1></div>
   <div class="tabs">${T.map(t => `<button class="${tab === t[0] ? 'on' : ''}" data-act="juyoTab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>
   ${tab === 'stock' ? juyoStockProd() : tab === 'sales' ? juyoSalesProd() : juyoItemsProd()}`;
 }
@@ -4850,7 +4850,7 @@ function juyoSalesProd() {
   const max = rank[0]?.q || 1;
   // 前月（今月が途中なら同じ日までどうし）と、最後に出た日
   const pmK = ym(new Date(y, m - 2, 1)), cut = sumMonth === ym(TODAY) ? TK.slice(8) : '31';
-  const prevQ = {}; (Y ? inLY : rows.filter(r => r[0].startsWith(pmK) && r[0].slice(8) <= cut)).forEach(r => prevQ[r[1]] = (prevQ[r[1]] || 0) + r[3]);
+  const prevQ = {}; inLY.forEach(r => prevQ[r[1]] = (prevQ[r[1]] || 0) + r[3]);
   const last = {}; rows.forEach(r => { if (r[3] > 0 && (!last[r[1]] || r[0] > last[r[1]])) last[r[1]] = r[0]; });
   const pct = (a, b) => !b ? '' : `<span class="small ${a >= b ? '' : 'muted'}">${a >= b ? '▲' : '▼'}${Math.abs(Math.round((a / b - 1) * 100))}%</span>`;
   const lastTxt = id => { const d = last[id]; if (!d) return '記録なし'; const n = Math.round((parse(TK) - parse(d)) / 864e5); return `最後 ${md(parse(d))}${n > 30 ? `（${n}日前）` : ''}`; };
@@ -4861,6 +4861,8 @@ function juyoSalesProd() {
   // 会計の回数と客単価（2026-12-17 本人「会計1回あたりの金額」）。前の受け口では回数が来ないので「—」
   const C = SUM.cnt, nOf = f => C ? Object.entries(C).filter(([d]) => f(d)).reduce((s, [, n]) => s + n, 0) : 0, nM = nOf(d => d.startsWith(key)), nLY = nOf(inLYf);
   const per1 = (a, n) => n ? Math.round(a / n) : null, kM = per1(amt(inM), nM), kLY = per1(amt(inLY), nLY);
+  // 授与品（種類が御朱印でない品）の金額
+  const isJu = r => (S.items.find(i => i.id === r[1]) || {}).cat !== '御朱印', juA = amt(inM.filter(isJu));
   // 御朱印だけ／御朱印とほかの品／御朱印なし の会計の割合（2026-12-17 本人）。御朱印＝種類「御朱印」の品
   const shuOf = f => { const t = [0, 0]; Object.entries(SUM.shu || {}).forEach(([d, v]) => { if (f(d)) { t[0] += v[0]; t[1] += v[1]; } }); return t; };
   const shuCard = () => {
@@ -4868,7 +4870,7 @@ function juyoSalesProd() {
     const [o, x] = shuOf(d => d.startsWith(key)), z = nM - o - x, P = v => Math.round(v / nM * 100);
     const [lo, lx] = shuOf(inLYf), lp = v => nLY ? Math.round(v / nLY * 100) + '%' : '—';
     const seg = [['御朱印のみ', o, 'var(--brand)', lp(lo)], ['御朱印＋授与品', x, 'color-mix(in srgb,var(--brand) 45%,var(--card))', lp(lx)], ['授与品のみ', z, 'var(--grid)', lp(nLY - lo - lx)]];
-    return `<div class="card card-p"><div class="card-h"><h3>御朱印の会計</h3><span class="sp"></span>${o + x ? `<span class="small muted">御朱印を受けた人のうち、授与品も <b>${Math.round(x / (o + x) * 100)}%</b>${nLY && lo + lx ? `（${LYt} ${Math.round(lx / (lo + lx) * 100)}%）` : ''}</span>` : ''}</div>
+    return `<div class="card card-p"><div class="card-h"><h3>御朱印と授与品</h3><span class="sp"></span>${o + x ? `<span class="small muted">御朱印と一緒に授与品 <b>${Math.round(x / (o + x) * 100)}%</b>${nLY && lo + lx ? `（${LYt} ${Math.round(lx / (lo + lx) * 100)}%）` : ''}</span>` : ''}</div>
       <div style="display:flex;height:14px;border-radius:7px;overflow:hidden;margin:4px 0 12px">${seg.map(s => s[1] ? `<span style="width:${s[1] / nM * 100}%;background:${s[2]}"></span>` : '').join('')}</div>
       <div class="grid3">${seg.map(s => `<div><div class="small muted"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${s[2]};margin-right:5px"></span>${s[0]}</div><div><b style="font-size:20px">${P(s[1])}%</b> <span class="small muted">${s[1].toLocaleString()}回</span></div><div class="small muted">${LYt} ${s[3]}</div></div>`).join('')}</div></div>`;
   };
@@ -4879,30 +4881,31 @@ function juyoSalesProd() {
   const pickName = pick ? (rank.find(t => t.id === pick)?.name || S.items.find(i => i.id === pick)?.name || '') : '';
   const yoy = qty(inLY) ? Math.round((sum / qty(inLY) - 1) * 100) : null;
   return `
-  <div class="row" style="margin-bottom:14px;gap:8px"><button class="icon-btn" data-act="sumMonth" data-n="${Y ? -12 : -1}" aria-label="前">${ICON.left}</button><h3 style="font-size:18px;margin:0">${Y ? warekiYear(new Date(y, 0, 1)) : warekiMonth(y, m)}</h3><button class="icon-btn" data-act="sumMonth" data-n="${Y ? 12 : 1}" aria-label="次">${ICON.right}</button><div class="seg"><button class="${Y ? '' : 'on'}" data-act="sumView" data-v="month">月間</button><button class="${Y ? 'on' : ''}" data-act="sumView" data-v="year">年間</button></div><span class="sp"></span><button class="btn sm" data-act="sumCsv">${Y ? '月' : '日'}ごとの集計をCSVで保存</button><button class="btn sm ghost" data-act="sumReload">読み直す</button></div>
+  <div class="row" style="margin-bottom:14px;gap:8px"><button class="icon-btn" data-act="sumMonth" data-n="${Y ? -12 : -1}" aria-label="前">${ICON.left}</button><h3 style="font-size:18px;margin:0">${Y ? warekiYear(new Date(y, 0, 1)) : warekiMonth(y, m)}</h3><button class="icon-btn" data-act="sumMonth" data-n="${Y ? 12 : 1}" aria-label="次">${ICON.right}</button><div class="seg"><button class="${Y ? '' : 'on'}" data-act="sumView" data-v="month">月間</button><button class="${Y ? 'on' : ''}" data-act="sumView" data-v="year">年間</button></div><span class="sp"></span><button class="btn sm" data-act="sumCsv">集計をCSVで保存</button><button class="btn sm ghost" data-act="sumReload">読み直す</button></div>
   <div class="grid3" style="margin-bottom:16px">
-    <div class="card kpi"><div class="l">出数</div><div class="v">${sum.toLocaleString()}体</div><div class="small muted">${yoy == null ? '前年の記録なし' : `${LYt} ${yoy >= 0 ? '+' : ''}${yoy}%`}</div></div>
-    <div class="card kpi"><div class="l">初穂料の合計</div><div class="v">${yen(amt(inM))}円</div><div class="small muted">レジ端末の記録</div></div>
-    <div class="card kpi"><div class="l">客単価</div><div class="v">${kM == null ? '—' : yen(kM) + '円'}</div><div class="small muted">${!C ? '会計の回数を読み込めません' : `会計 ${nM.toLocaleString()}回${kLY ? `・${LYt} ${yen(kLY)}円` : ''}`}</div></div>
+    <div class="card kpi"><div class="l">出数</div><div class="v">${sum.toLocaleString()}体</div><div class="small muted">授与品 ${qty(inM.filter(r => (S.items.find(i => i.id === r[1]) || {}).cat !== '御朱印')).toLocaleString()}体・${yoy == null ? '前年の記録なし' : `${LYt} ${yoy >= 0 ? '+' : ''}${yoy}%`}</div></div>
+    <div class="card kpi"><div class="l">初穂料</div><div class="v">${yen(amt(inM))}円</div><div class="small muted">授与品 ${yen(juA)}円・${(() => { const l = amt(inLY); if (!l) return '前年の記録なし'; const p = Math.round((amt(inM) / l - 1) * 100); return `${LYt} ${p >= 0 ? '+' : ''}${p}%（${yen(l)}円）`; })()}</div></div>
+    <div class="card kpi"><div class="l">客単価</div><div class="v">${kM == null ? '—' : yen(kM) + '円'}</div><div class="small muted">${!C ? '会計の回数を読み込めません' : kM == null || !kLY ? '前年の記録なし' : (p => `${LYt} ${p >= 0 ? '+' : ''}${p}%（${yen(kLY)}円）`)(Math.round((kM / kLY - 1) * 100))}</div></div>
   </div>
   <div class="grid2" style="align-items:start">
-    <div class="card card-p"><div class="card-h"><h3>よく出ている順</h3></div>
-      ${rank.length ? `<ul class="rank">${rank.map((t, i) => `<li style="cursor:pointer;${pick === t.id ? 'background:var(--brand-soft);border-radius:8px' : ''}" data-act="sumItem" data-id="${t.id}"><span class="n">${i + 1}</span><span><b>${esc(t.name)}</b><span class="abc ${t.abc}">${t.abc}</span><div class="small muted">${Y ? '前年' : '前月'} ${pct(t.q, prevQ[t.id] || 0) || '—'}</div></span><span class="bar"><i style="width:${t.q / max * 100}%"></i></span><span class="r num">${t.q.toLocaleString()}</span><span class="r num small">${yen(t.a)}円</span></li>`).join('')}</ul>
-      <div class="small muted" style="margin-top:8px">A＝上位で全体の7割／B＝9割まで／C＝残り。${Y ? `前年は${curY ? `前の年の${TODAY.getMonth() + 1}月${TODAY.getDate()}日まで` : '前の年全体'}` : `前月は${cut === '31' ? '前の月全体' : `前の月の1〜${Number(cut)}日`}`}と比べています。品名を押すと右のグラフがその品だけになります</div>` : `<div class="empty">この${unit}の記録はありません</div>`}
-      ${still.length ? `<div class="sub-h">この${unit}に出ていない品</div><ul class="mini-list">${still.map(i => `<li><span style="flex:1"><b>${esc(i.name)}</b></span><span class="small muted">${lastTxt(i.id)}</span></li>`).join('')}</ul>` : ''}</div>
-    <div class="card card-p"><div class="card-h"><h3>${pick ? esc(pickName) : 'すべての授与品'}の月別</h3><span class="sp"></span>${pick ? '<button class="btn sm" data-act="sumItem" data-id="all">すべてに戻す</button>' : ''}</div>
+    <div class="card card-p"><div class="card-h"><h3>授与品</h3><span class="sp"></span>${pick ? '<button class="btn sm" data-act="sumItem" data-id="all">すべてに戻す</button>' : ''}</div>
+      ${rank.length ? `<ul class="rank">${rank.map((t, i) => `<li style="cursor:pointer;${pick === t.id ? 'background:var(--brand-soft);border-radius:8px' : ''}" data-act="sumItem" data-id="${t.id}"><span class="n">${i + 1}</span><span><b>${esc(t.name)}</b><span class="abc ${t.abc}">${t.abc}</span><div class="small muted">${LYt} ${pct(t.q, prevQ[t.id] || 0) || '—'}</div></span><span class="bar"><i style="width:${t.q / max * 100}%"></i></span><span class="r num">${t.q.toLocaleString()}</span><span class="r num small">${yen(t.a)}円</span></li>`).join('')}</ul>
+      <div class="small muted" style="margin-top:8px">A＝上位で全体の7割／B＝9割まで／C＝残り</div>` : `<div class="empty">この${unit}の記録はありません</div>`}
+      ${still.length ? `<div class="sub-h">この${unit}の授与なし</div><ul class="mini-list">${still.map(i => `<li><span style="flex:1"><b>${esc(i.name)}</b></span><span class="small muted">${lastTxt(i.id)}</span></li>`).join('')}</ul>` : ''}</div>
+    <div style="display:flex;flex-direction:column;gap:16px;min-width:0"><div class="card card-p"><div class="card-h"><h3>月別${pick ? `（${esc(pickName)}）` : ''}</h3></div>
       ${barChart(months.map(k => Number(k.split('-')[1]) + '月'), months.map(mq), prevMonths.map(mq), Y ? 'この年' : '直近12か月', '前年')}</div>
-  </div>
-  <div style="margin-top:16px">${shuCard()}</div>
-  ${juyoWxCard(rows, pick, pickName, y, m)}
-  <div class="card" style="margin-top:16px"><div class="card-h card-p" style="margin:0;padding-bottom:6px"><h3>${Y ? '月' : '日'}ごとの集計</h3></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>${Y ? '月' : '日付'}</th><th class="r">出数</th><th class="r">初穂料</th><th class="r">会計</th><th class="r">客単価</th></tr></thead><tbody>
+    ${shuCard()}
+  <div class="card"><div class="card-h card-p" style="margin:0;padding-bottom:6px"><h3>集計</h3></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>${Y ? '月' : '日付'}</th><th class="r">出数</th><th class="r">初穂料</th><th class="r">会計</th><th class="r">客単価</th></tr></thead><tbody>
     ${Y ? months.filter(k => inM.some(r => r[0].startsWith(k))).map(k => { const a = inM.filter(r => r[0].startsWith(k)), n = nOf(d => d.startsWith(k)); return `<tr><td>${Number(k.slice(5))}月</td><td class="r num">${qty(a).toLocaleString()}体</td><td class="r num">${yen(amt(a))}円</td><td class="r num">${n ? n.toLocaleString() + '回' : '—'}</td><td class="r num">${n ? yen(Math.round(amt(a) / n)) + '円' : '—'}</td></tr>`; }).join('') || '<tr><td colspan="5" class="muted">記録はありません</td></tr>' : Object.keys(days).sort().map(d => `<tr><td>${mdw(parse(d))}</td><td class="r num">${days[d].q.toLocaleString()}体</td><td class="r num">${yen(days[d].a)}円</td><td class="r num">${C && C[d] ? C[d].toLocaleString() + '回' : '—'}</td><td class="r num">${C && C[d] ? yen(Math.round(days[d].a / C[d])) + '円' : '—'}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">記録はありません</td></tr>'}
-  </tbody></table></div></div>`;
+  </tbody></table></div></div>
+    </div>
+  </div>
+  ${juyoWxCard(rows, pick, pickName, y, m)}`;
 }
 /* 天気×平日・土日と、曜日別。授与のあった日の1日あたりの出数で比べる（曜日の差と天気の差を混ぜないため） */
 function juyoWxCard(rows, pick, pickName, y, m) {
-  const end = sumSpan === 'month' ? `${y}-${pad(m)}-31` : ym(new Date(y, m, 1)) + '-00';
-  const start = sumSpan === 'month' ? `${y}-${pad(m)}-01` : ym(new Date(y, m - 12, 1)) + '-01';
+  const end = sumSpan === 'month' ? `${y}-${pad(m)}-31` : `${y}-12-31`;   // 年間は1〜12月（2026-12-17 本人「月間と年間にして」）
+  const start = sumSpan === 'month' ? `${y}-${pad(m)}-01` : `${y}-01-01`;
   const perDay = {}; rows.filter(r => r[0] >= start && r[0] <= end && r[0] <= TK && (!pick || r[1] === pick)).forEach(r => perDay[r[0]] = (perDay[r[0]] || 0) + r[3]);
   const days = Object.keys(perDay).filter(d => perDay[d] > 0);
   const avg = a => a.length ? a.reduce((x, v) => x + v, 0) / a.length : null;
@@ -4917,8 +4920,7 @@ function juyoWxCard(rows, pick, pickName, y, m) {
   const dow = [[], [], [], [], [], [], []]; days.forEach(d => dow[parse(d).getDay()].push(perDay[d]));
   const dmax = Math.max(1, ...dow.map(a => avg(a) || 0));
   return `<div class="card card-p" style="margin-top:16px">
-    <div class="card-h"><h3>天気と曜日${pick ? `（${esc(pickName)}）` : ''}</h3><span class="sp"></span><div class="seg"><button class="${sumSpan === 'month' ? 'on' : ''}" data-act="sumSpan" data-v="month">この月</button><button class="${sumSpan === 'year' ? 'on' : ''}" data-act="sumSpan" data-v="year">直近12か月</button></div></div>
-    <div class="small muted" style="margin-bottom:10px">授与のあった日の、1日あたりの出数。天気は日報と同じ（北品川・降水1mm以上は雨）。3日未満の欄は薄く表示（参考）</div>
+    <div class="card-h"><h3>天気と曜日${pick ? `（${esc(pickName)}）` : ''}</h3><span class="sp"></span><div class="seg"><button class="${sumSpan === 'month' ? 'on' : ''}" data-act="sumSpan" data-v="month">月間</button><button class="${sumSpan === 'year' ? 'on' : ''}" data-act="sumSpan" data-v="year">年間</button></div></div>
     ${days.length ? `<div class="grid2" style="align-items:start">
       <div>${say.length ? `<div style="margin-bottom:10px;line-height:1.8">${say.join('<br>')}</div>` : ''}
         <table class="tbl wxmx"><thead><tr><th></th><th>平日</th><th>土日</th></tr></thead><tbody>
