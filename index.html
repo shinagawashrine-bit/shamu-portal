@@ -2524,7 +2524,6 @@ function juyoStock() {
 function countModal() {
   modal(`<div class="modal-h"><h3>まとめて数える（棚卸）</h3><span class="sp"></span><button class="icon-btn" data-act="closeModal">${ICON.x}</button></div>
   <div class="modal-b">
-    <div class="note" style="margin-bottom:12px">${ICON.info}<span>実際に数えた箱数を入れてください。空欄の品は変更しません。入荷したときも、ここで入荷後の箱数を入れればOKです。</span></div>
     <div class="field"><label>数えた日</label>${warekiField(TK, {id: 'cntDate', label: '数えた日'})}</div>
     <table class="tbl"><thead><tr><th>授与品</th><th class="r">いまの記録</th><th class="r">数えた箱数</th></tr></thead><tbody>
     ${S.items.map(it => `<tr><td>${esc(it.name)}</td><td class="r num muted">${S.stock[it.id]}箱</td><td class="r"><input class="input num" type="number" min="0" inputmode="numeric" style="width:90px;text-align:right" data-cnt="${it.id}" placeholder="${S.stock[it.id]}"></td></tr>`).join('')}
@@ -4206,7 +4205,7 @@ async function afterLogin(r) {
 }
 
 /* ── 新しい版が出たら自動で読み直す（ホーム画面に追加した神社くんも、開き直したときに新しくなる） ── */
-const BUILD = '20261217111920';
+const BUILD = '20261217112724';
 const REJI_PAGE = false;   // レジ専用の入口（reji.html）のとき true。build.py が書き換える
 const pageStamp = Date.parse(document.lastModified) || Date.now();   // 開いている画面ファイルの日付
 async function checkUpdate() {
@@ -4888,19 +4887,18 @@ function juyoSalesProd() {
     <div class="card kpi"><div class="l">客単価</div><div class="v">${kM == null ? '—' : yen(kM) + '円'}</div><div class="small muted">${!C ? '会計の回数を読み込めません' : kM == null || !kLY ? '前年の記録なし' : (p => `${LYt} ${p >= 0 ? '+' : ''}${p}%（${yen(kLY)}円）`)(Math.round((kM / kLY - 1) * 100))}</div></div>
   </div>
   <div class="grid2" style="align-items:start">
-    <div class="card card-p"><div class="card-h"><h3>授与品</h3><span class="sp"></span>${pick ? '<button class="btn sm" data-act="sumItem" data-id="all">すべてに戻す</button>' : ''}</div>
+    <div class="card card-p"><div class="card-h"><h3>授与品</h3><span class="sp"></span>${pick ? '<button class="btn sm" data-act="sumItem" data-id="all">戻す</button>' : ''}</div>
       ${rank.length ? `<ul class="rank">${rank.map((t, i) => `<li style="cursor:pointer;${pick === t.id ? 'background:var(--brand-soft);border-radius:8px' : ''}" data-act="sumItem" data-id="${t.id}"><span class="n">${i + 1}</span><span><b>${esc(t.name)}</b><span class="abc ${t.abc}">${t.abc}</span><div class="small muted">${LYt} ${pct(t.q, prevQ[t.id] || 0) || '—'}</div></span><span class="bar"><i style="width:${t.q / max * 100}%"></i></span><span class="r num">${t.q.toLocaleString()}</span><span class="r num small">${yen(t.a)}円</span></li>`).join('')}</ul>
       <div class="small muted" style="margin-top:8px">A＝上位で全体の7割／B＝9割まで／C＝残り</div>` : `<div class="empty">この${unit}の記録はありません</div>`}
       ${still.length ? `<div class="sub-h">この${unit}の授与なし</div><ul class="mini-list">${still.map(i => `<li><span style="flex:1"><b>${esc(i.name)}</b></span><span class="small muted">${lastTxt(i.id)}</span></li>`).join('')}</ul>` : ''}</div>
-    <div style="display:flex;flex-direction:column;gap:16px;min-width:0"><div class="card card-p"><div class="card-h"><h3>月別${pick ? `（${esc(pickName)}）` : ''}</h3></div>
+    <div style="display:flex;flex-direction:column;gap:16px;min-width:0">${shuCard()}<div class="card card-p"><div class="card-h"><h3>月別${pick ? `（${esc(pickName)}）` : ''}</h3></div>
       ${barChart(months.map(k => Number(k.split('-')[1]) + '月'), months.map(mq), prevMonths.map(mq), Y ? 'この年' : '直近12か月', '前年')}</div>
-    ${shuCard()}
+    ${juyoWxCard(rows, pick, pickName, y, m)}
   <div class="card"><div class="card-h card-p" style="margin:0;padding-bottom:6px"><h3>集計</h3></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>${Y ? '月' : '日付'}</th><th class="r">出数</th><th class="r">初穂料</th><th class="r">会計</th><th class="r">客単価</th></tr></thead><tbody>
     ${Y ? months.filter(k => inM.some(r => r[0].startsWith(k))).map(k => { const a = inM.filter(r => r[0].startsWith(k)), n = nOf(d => d.startsWith(k)); return `<tr><td>${Number(k.slice(5))}月</td><td class="r num">${qty(a).toLocaleString()}体</td><td class="r num">${yen(amt(a))}円</td><td class="r num">${n ? n.toLocaleString() + '回' : '—'}</td><td class="r num">${n ? yen(Math.round(amt(a) / n)) + '円' : '—'}</td></tr>`; }).join('') || '<tr><td colspan="5" class="muted">記録はありません</td></tr>' : Object.keys(days).sort().map(d => `<tr><td>${mdw(parse(d))}</td><td class="r num">${days[d].q.toLocaleString()}体</td><td class="r num">${yen(days[d].a)}円</td><td class="r num">${C && C[d] ? C[d].toLocaleString() + '回' : '—'}</td><td class="r num">${C && C[d] ? yen(Math.round(days[d].a / C[d])) + '円' : '—'}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">記録はありません</td></tr>'}
   </tbody></table></div></div>
     </div>
-  </div>
-  ${juyoWxCard(rows, pick, pickName, y, m)}`;
+  </div>`;
 }
 /* 天気×平日・土日と、曜日別。授与のあった日の1日あたりの出数で比べる（曜日の差と天気の差を混ぜないため） */
 function juyoWxCard(rows, pick, pickName, y, m) {
@@ -4919,9 +4917,9 @@ function juyoWxCard(rows, pick, pickName, y, m) {
   [['wd', '平日'], ['we', '土日']].forEach(([p, l]) => { const s = cell['sun' + p], r = cell['rain' + p]; if (s.length >= 3 && r.length >= 3) { const x = (avg(r) / avg(s) - 1) * 100; say.push(`${l}は、雨の日が晴れの日より <b>${Math.abs(Math.round(x))}% ${x < 0 ? '少ない' : '多い'}</b>`); } });
   const dow = [[], [], [], [], [], [], []]; days.forEach(d => dow[parse(d).getDay()].push(perDay[d]));
   const dmax = Math.max(1, ...dow.map(a => avg(a) || 0));
-  return `<div class="card card-p" style="margin-top:16px">
+  return `<div class="card card-p">
     <div class="card-h"><h3>天気と曜日${pick ? `（${esc(pickName)}）` : ''}</h3><span class="sp"></span><div class="seg"><button class="${sumSpan === 'month' ? 'on' : ''}" data-act="sumSpan" data-v="month">月間</button><button class="${sumSpan === 'year' ? 'on' : ''}" data-act="sumSpan" data-v="year">年間</button></div></div>
-    ${days.length ? `<div class="grid2" style="align-items:start">
+    ${days.length ? `<div style="display:grid;gap:18px">
       <div>${say.length ? `<div style="margin-bottom:10px;line-height:1.8">${say.join('<br>')}</div>` : ''}
         <table class="tbl wxmx"><thead><tr><th></th><th>平日</th><th>土日</th></tr></thead><tbody>
         ${[['sun', '☀️ 晴れ'], ['cloud', '☁️ くもり'], ['rain', '☂️ 雨・雪']].map(([k, l]) => `<tr><td>${l}</td>${td(cell[k + 'wd'])}${td(cell[k + 'we'])}</tr>`).join('')}</tbody></table>
