@@ -1732,7 +1732,7 @@ function kgGroups(k) {
 function kgGroupModal(k, t) {
   const rs = kgOn(k, t), L = kgLeft(k, t);
   modal(`<div class="modal-h"><h3>${mdw(parse(k))}　${t0(t)}　祈願 ${rs.length}件</h3><span class="sp"></span><button class="icon-btn" data-act="closeModal">${ICON.x}</button></div>
-  <div class="modal-b"><ul class="kg-glist">${rs.map(r => { const u = r.manual ? kgUke(r) : ''; return `<li class="kg-grow${u ? ' uke' : ''}"><div class="kg-gi"><b>${esc(String(r.name || '名前まだ').replace(/\s*様.*$/, ''))} 様</b><span>${esc(r.sub || (r.manual ? '内容なし' : r.type))}</span>${r.people ? `<span class="small muted">${r.people}名</span>` : ''}${u ? `<em>✓ 受付 ${u}</em>` : ''}</div>${r.manual ? `<div class="kg-gb"><button class="btn kg-btn" data-act="evDetail" data-kind="kigan" data-id="${r.id}">${r.date < TK ? '詳細' : '編集'}</button>${r.date <= TK ? `<button class="btn kg-btn${u ? '' : ' pri'}" data-act="kgUke" data-grp="1" data-id="${r.id}">${u ? '取消' : '受付'}</button>` : ''}</div>` : ''}</li>`; }).join('')}</ul>
+  <div class="modal-b"><ul class="kg-glist">${rs.map(r => { const u = r.manual ? kgUke(r) : ''; return `<li class="kg-grow${u ? ' uke' : ''}"><div class="kg-gi"><b>${esc(String(r.name || '名前まだ').replace(/\s*様.*$/, ''))} 様</b><span>${esc(r.sub || (r.manual ? '内容なし' : r.type))}</span>${kgKindOf(r) === 'dantai' ? '<span class="tag gray">団体</span>' : ''}${r.people ? `<span class="small muted">${r.people}名</span>` : ''}${u ? `<em>✓ 受付 ${u}</em>` : ''}</div>${r.manual ? `<div class="kg-gb"><button class="btn kg-btn" data-act="evDetail" data-kind="kigan" data-id="${r.id}">${r.date < TK ? '詳細' : '編集'}</button>${r.date <= TK ? `<button class="btn kg-btn${u ? '' : ' pri'}" data-act="kgUke" data-grp="1" data-id="${r.id}">${u ? '取消' : '受付'}</button>` : ''}</div>` : ''}</li>`; }).join('')}</ul>
     <div class="small muted" style="margin-top:10px">1つの時間に${kgCap(k)}組まで（残${L}組）</div></div>
   <div class="modal-f">${k >= TK && canKigan() && L && !kgClosed(k) ? `<button class="btn kg-btn" data-act="kgAdd" data-k="${k}" data-t="${t}">＋ この時間に入れる</button>` : ''}<span class="sp"></span><button class="btn kg-btn" data-act="closeModal">閉じる</button></div>`);
 }
@@ -2000,11 +2000,13 @@ const KG_SLOTS = Array.from({ length: 14 }, (_, i) => hhmm(570 + i * 30));   // 
 const KG_FREE = Array.from({ length: 29 }, (_, i) => hhmm(360 + i * 30));    // 外祭・結婚式は 6:00〜20:00 から選ぶ
 const KG_TYPES = {   // 内容：よく出るものをボタンで並べ、ほかは「▼ ほか」で出す（2026-11-16 本人）
   kigan: { label: '祈願', type: '個人祈祷', dur: 30, main: ['祈願成就', '初宮', '七五三', '厄祓', '交通安全', '安産', '社運隆昌', '合格成就'], more: ['開運厄除', '海上安全', '病気平癒', '身体健全', '学業成就', '工事安全', '必勝祈願', '方位除', '良縁祈願', '旅行安全'] },
+  dantai: { label: '団体', type: '団体祈願', dur: 30, main: ['社運隆昌', '工事安全', '交通安全'], more: [] },   // 団体は個人と同じ枠・同じ決まり。お名前は会社名（2026-12-17 本人）
   gaisai: { label: '外祭', type: '外祭', dur: 60, main: ['地鎮祭', '家祓', '井戸祓', '神葬祭'], more: ['上棟祭', '竣工祭', '伐木祓'] },
   wedding: { label: '結婚式', type: '結婚式', dur: 60 }
 };
-const kgKindOf = r => r.type === '外祭' ? 'gaisai' : r.type === '結婚式' ? 'wedding' : 'kigan';
-const kgInd = r => r.type === '個人祈祷' || r.type === '七五三';
+const kgKindOf = r => r.type === '外祭' ? 'gaisai' : r.type === '結婚式' ? 'wedding' : r.type === '団体祈願' ? 'dantai' : 'kigan';
+const kgLike = k => k === 'kigan' || k === 'dantai';   // 時間の枠で受ける祈願（個人・団体）
+const kgInd = r => r.type === '個人祈祷' || r.type === '七五三' || r.type === '団体祈願';
 const kgCap = k => +((S.rules.kiganCapDays || {})[k]) || +S.rules.kiganCap || 4;
 const kgOn = (k, t) => resOn(k).filter(r => kgInd(r) && (!t || r.start === t));
 const kgStops = k => (S.rules.kiganStops || {})[k] || [];
@@ -2036,20 +2038,20 @@ function kgFormHtml(c) {
   const date = c.date || (document.getElementById('evDate') || {}).value || selDay;
   // 時間表から開いたときは、押した時間を日付の横に出す（選び直させない。2026-11-16 本人）。外祭・結婚式は長さだけ選ぶ
   const dur = `<div class="field"><label>長さ</label><select class="input kg-big" id="kgDur">${kgDurOpts(c.dur || T.dur)}</select></div>`;
-  const time = c.fixed ? (c.kind === 'kigan' ? '' : `<div class="grid2">${dur}</div>`)
-    : c.kind === 'kigan' ? `<div class="field"><label>時間（灰色は満員で選べません）</label><select class="input kg-big" id="kgTime">${kgTimeOpts(date, c.t, c.self)}</select></div>`
+  const time = c.fixed ? (kgLike(c.kind) ? '' : `<div class="grid2">${dur}</div>`)
+    : kgLike(c.kind) ? `<div class="field"><label>時間（灰色は満員で選べません）</label><select class="input kg-big" id="kgTime">${kgTimeOpts(date, c.t, c.self)}</select></div>`
     : `<div class="grid2"><div class="field"><label>${c.kind === 'wedding' ? '式の始まり' : '始まり'}</label><select class="input kg-big" id="kgTime">${kgFreeOpts(c.t || '10:00')}</select></div>${dur}</div>`;
-  const sel = c.kind === 'kigan' ? kgSplit(c.wish) : (c.wish ? [c.wish] : []), known = T.main ? [...T.main, ...T.more] : [];
+  const sel = kgLike(c.kind) ? kgSplit(c.wish) : (c.wish ? [c.wish] : []), known = T.main ? [...T.main, ...T.more] : [];
   const more = T.main ? sel.some(x => !T.main.includes(x)) : false, other = sel.filter(x => !known.includes(x)).join('・');
   const content = c.kind === 'wedding'
     ? `<div class="small muted" style="margin-bottom:12px">結婚式の前後1時間に祈願や神事が入っていると、登録のときに知らせます。</div>`
     : `<div class="kg-wishes">${T.main.map(w => kgWishBtn(w, sel)).join('')}</div>
-      <button type="button" class="kg-more-btn" data-act="kgMore" aria-expanded="${more}">${more ? `▲ ほかの${T.label}をしまう` : `▼ ほかの${T.label}`}</button>
+      ${T.more.length ? `<button type="button" class="kg-more-btn" data-act="kgMore" aria-expanded="${more}">${more ? `▲ ほかの${T.label}をしまう` : `▼ ほかの${T.label}`}</button>
       <div id="kgMore" ${more ? '' : 'hidden'}><div class="kg-wishes">${T.more.map(w => kgWishBtn(w, sel)).join('')}</div>
-      <input class="input" id="kgWishTx" placeholder="その他" value="${esc(other)}" style="margin-top:8px"></div><input type="hidden" id="kgWish" value="${esc(sel.filter(x => known.includes(x)).join('・'))}">`;
+      <input class="input" id="kgWishTx" placeholder="その他" value="${esc(other)}" style="margin-top:8px"></div>` : ''}<input type="hidden" id="kgWish" value="${esc(sel.filter(x => known.includes(x)).join('・'))}">`;
   const names = c.kind === 'wedding'
     ? `<div class="grid2"><div class="field"><label>新郎側のお家</label><input class="input kg-big" id="kgName" value="${esc(c.name || '')}" placeholder="例：山田" autocomplete="off"></div><div class="field"><label>新婦側のお家</label><input class="input kg-big" id="kgName2" value="${esc(c.name2 || '')}" placeholder="例：佐藤" autocomplete="off"></div></div>`
-    : `<div class="field"><label>お名前</label><input class="input kg-big" id="kgName" value="${esc(c.name || '')}" placeholder="例：やまだ" autocomplete="off"></div>`;
+    : `<div class="field"><label>${c.kind === 'dantai' ? '会社名' : 'お名前'}</label><input class="input kg-big" id="kgName" value="${esc(c.name || '')}" placeholder="例：やまだ" autocomplete="off"></div>`;
   return `<div class="kg-kindrow"><b>${c.kind === 'wedding' ? '結婚式' : T.label + 'の内容'}</b><div class="seg kg-kinds">${tabs}</div></div>
     <div class="field" style="margin-bottom:6px">${content}</div>${time}${names}`;
 }
@@ -2061,13 +2063,13 @@ function kgGrab() {
   if (g('kgName2') !== undefined) c.name2 = g('kgName2').trim();
   if (g('kgTime') !== undefined) c.t = g('kgTime');
   if (g('kgDur') !== undefined) c.dur = +g('kgDur');
-  if (g('kgWish') !== undefined) c.wish = c.kind === 'kigan' ? [...kgSplit(g('kgWish')), ...kgSplit(g('kgWishTx'))].filter((x, i, a) => a.indexOf(x) === i).join('・') : ((g('kgWishTx') || '').trim() || g('kgWish')).trim();
+  if (g('kgWish') !== undefined) c.wish = kgLike(c.kind) ? [...kgSplit(g('kgWish')), ...kgSplit(g('kgWishTx'))].filter((x, i, a) => a.indexOf(x) === i).join('・') : ((g('kgWishTx') || '').trim() || g('kgWish')).trim();
   const d = document.getElementById('evDate'); if (d && !c.fixedDate) c.date = d.value;
 }
 function kgSetKind(v) {
   kgGrab(); const c = KG_CTX; if (!c || c.kind === v) return;
   c.kind = v; c.wish = ''; c.dur = KG_TYPES[v].dur;
-  if (v === 'kigan' && !c.fixed && !KG_SLOTS.includes(c.t)) c.t = '';
+  if (kgLike(v) && !c.fixed && !KG_SLOTS.includes(c.t)) c.t = '';
   const box = document.getElementById('kgForm'); if (box) box.innerHTML = kgFormHtml(c);
 }
 /* 入力の画面 */
@@ -2094,7 +2096,7 @@ function kgDetailModal(r) {
   if (r.date < TK) {   // 過ぎた予約は見るだけ（取り消しはできる）
     return modal(`<div class="modal-h"><h3>予約</h3><span class="sp"></span><button class="icon-btn" data-act="closeModal">${ICON.x}</button></div>
     <div class="modal-b"><div class="kg-when">${mdw(parse(r.date))}　${t0(r.start)}</div><p style="font-size:20px"><b>${esc(kgLabel(r))}</b>　${esc(kgName(r))}</p></div>
-    <div class="modal-f"><button class="btn" style="color:var(--red)" data-act="kgDel" data-id="${r.id}">キャンセル</button>${kgKindOf(r) === 'kigan' ? `<button class="btn" data-act="kgUkeOpen" data-id="${r.id}">${kgUke(r) ? '受付 ' + kgUke(r) : '受付'}</button>` : ''}<span class="sp"></span><button class="btn" data-act="closeModal">閉じる</button></div>`);
+    <div class="modal-f"><button class="btn" style="color:var(--red)" data-act="kgDel" data-id="${r.id}">キャンセル</button>${kgLike(kgKindOf(r)) ? `<button class="btn" data-act="kgUkeOpen" data-id="${r.id}">${kgUke(r) ? '受付 ' + kgUke(r) : '受付'}</button>` : ''}<span class="sp"></span><button class="btn" data-act="closeModal">閉じる</button></div>`);
   }
   kgFormModal(kgNewCtx({ id: r.id, kind: kgKindOf(r), date: r.date, t: r.start, dur: r.dur, wish: r.sub || '', name: r.name || '', name2: r.name2 || '', by: r.by, self: r }));
 }
@@ -2103,11 +2105,11 @@ function kgDetailModal(r) {
 let KG_PENDING = null;
 function kgSaveForm() {
   kgGrab(); const c = KG_CTX; if (!c) return;
-  const date = c.date, t = c.t, kind = c.kind, dur = kind === 'kigan' ? 30 : (c.dur || KG_TYPES[kind].dur);
+  const date = c.date, t = c.t, kind = c.kind, dur = kgLike(kind) ? 30 : (c.dur || KG_TYPES[kind].dur);
   if (!date) return toast('日付を選んでください');
   if (!t) return toast('時間を選んでください');
   if (!c.name || (kind === 'wedding' && !c.name2)) { toast(kind === 'wedding' ? '両家のお名前を入れてください' : 'お名前を入れてください'); document.getElementById(!c.name ? 'kgName' : 'kgName2')?.focus(); return; }   // 名前は必ず入れる（2026-11-16 本人）
-  if (kind === 'kigan') {
+  if (kgLike(kind)) {
     if (kgClosed(date)) return toast(kgClosed(date));
     const self = c.id ? S.res.find(r => r.id === c.id) : null;
     if (!(self && kgInd(self) && self.date === date && self.start === t) && !kgLeft(date, t)) return toast(`${t0(t)}は満員です。ほかの時間を選んでください`);
@@ -2146,7 +2148,7 @@ function kgProceed() {
 function kgCommit() {
   const p = KG_PENDING; KG_PENDING = null; if (!p) return;
   const old = p.id ? S.res.find(r => r.id === p.id) : null;
-  if (old && p.kind === 'kigan' && old.date === TK && p.date === TK && old.start !== p.t) { const from = kgFrom(old) || t0(old.start); old.memo = kgMemo(kgUke(old), from === t0(p.t) ? '' : from); }   // 当日の変更は、もとの時間を残す
+  if (old && kgLike(p.kind) && old.date === TK && p.date === TK && old.start !== p.t) { const from = kgFrom(old) || t0(old.start); old.memo = kgMemo(kgUke(old), from === t0(p.t) ? '' : from); }   // 当日の変更は、もとの時間を残す
   const v = { start: p.t, dur: p.dur, type: KG_TYPES[p.kind].type, kind: p.kind, sub: p.wish, name: p.name, name2: p.name2 };
   if (old) Object.assign(old, v);
   else S.res.push(Object.assign({ id: 'kg' + Date.now(), date: p.date, memo: '', people: 0, by: S.me, at: Date.now(), manual: true }, v));
@@ -3474,7 +3476,7 @@ const ACT = {
   kgAdd(el) { kiganModal(el.dataset.k, el.dataset.t); },
   kgMore(el) { const m = document.getElementById('kgMore'), open = m.hidden, lb = KG_TYPES[(KG_CTX || {}).kind || 'kigan'].label; m.hidden = !open; el.setAttribute('aria-expanded', open); el.textContent = open ? `▲ ほかの${lb}をしまう` : `▼ ほかの${lb}`; },
   kgWish(el) {   // 祈願はいくつでも（押すたびに付け外し）、外祭は1つだけ
-    if ((KG_CTX || {}).kind === 'kigan') { el.classList.toggle('on'); document.getElementById('kgWish').value = [...document.querySelectorAll('.kg-wish.on')].map(b => b.dataset.w).join('・'); return; }
+    if (kgLike((KG_CTX || {}).kind)) { el.classList.toggle('on'); document.getElementById('kgWish').value = [...document.querySelectorAll('.kg-wish.on')].map(b => b.dataset.w).join('・'); return; }
     document.querySelectorAll('.kg-wish').forEach(b => b.classList.toggle('on', b === el)); document.getElementById('kgWish').value = el.dataset.w; const tx = document.getElementById('kgWishTx'); if (tx) tx.value = '';
   },
   kgKind(el) { kgSetKind(el.dataset.v); },
@@ -3860,7 +3862,7 @@ const ACT = {
 const CHG = {
   kgFindGo() { ACT.kgFindGo(); },
   kgcFrom(el) { const f = el.value; let t = val('kgcTo'); if (!t || t < f) t = f; kgCapModal(KG_CAP_K, f, t); },   // はじめの日を変えたら、その日の上限・停止中を出し直す
-  kgDate(el) { const s = document.getElementById('kgTime'); if (KG_CTX) KG_CTX.date = el.value; if (s && (!KG_CTX || KG_CTX.kind === 'kigan')) s.innerHTML = kgTimeOpts(el.value, s.value); },   // 予定を追加で日付を変えたら、満員の時間を出し直す
+  kgDate(el) { const s = document.getElementById('kgTime'); if (KG_CTX) KG_CTX.date = el.value; if (s && (!KG_CTX || kgLike(KG_CTX.kind))) s.innerHTML = kgTimeOpts(el.value, s.value); },   // 予定を追加で日付を変えたら、満員の時間を出し直す
   diaryDate(el) { if (el.value) location.hash = '#/diary/' + el.value; },
   orderQty(el) { S.order = S.order || {}; S.order[el.dataset.id] = Math.max(0, parseInt(el.value, 10) || 0); save(); render(); },
   rule(el) { S.rules[el.dataset.t][el.dataset.f] = Math.max(0, parseInt(el.value, 10) || 0); save(); },
@@ -4002,8 +4004,8 @@ function fromServer(d, me) {
   st.visits = (d.visits || []).map(r => ({ id: r.id, date: r.date, start: tm(r.start), dur: num(r.dur) || 60, who: r.who, purpose: r.purpose || '', host: r.host || '', note: r.note || '' }));
   st.outings = (d.outings || []).map(r => ({ id: r.id, date: r.date, start: tm(r.start), dur: num(r.dur) || 60, staff: r.staff, staffs: r.staffs || [r.staff], place: r.place, purpose: r.purpose || '', travel: num(r.travel) || 0, buffer: num(r.buffer) ?? 15, note: r.note || '' }));
   // 個人祈願の予約（手で入れたもの）。カレンダー・日報の件数は S.res から数えるので、同じ形にして入れる
-  const KT = { kigan: '個人祈祷', gaisai: '外祭', wedding: '結婚式' };   // 祈願・外祭・結婚式
-  st.res = (d.kigan || []).map(r => { const kind = KT[r.kind] ? r.kind : 'kigan'; return { id: r.id, date: r.date, start: tm(r.start), dur: num(r.dur) || (kind === 'kigan' ? 30 : 60), type: KT[kind], kind, sub: r.wish || '', name: r.name || '', name2: r.name2 || '', memo: r.memo || '', by: r.by || '', at: num(r.at) || 0, manual: true }; });
+  const KT = { kigan: '個人祈祷', dantai: '団体祈願', gaisai: '外祭', wedding: '結婚式' };   // 祈願・団体・外祭・結婚式
+  st.res = (d.kigan || []).map(r => { const kind = KT[r.kind] ? r.kind : 'kigan'; return { id: r.id, date: r.date, start: tm(r.start), dur: num(r.dur) || (kind === 'kigan' || kind === 'dantai' ? 30 : 60), type: KT[kind], kind, sub: r.wish || '', name: r.name || '', name2: r.name2 || '', memo: r.memo || '', by: r.by || '', at: num(r.at) || 0, manual: true }; });
   st.rituals = (d.rituals || []).map(r => ({ id: r.id, name: r.name, rank: RITUAL_RANKS.includes(r.rank) ? r.rank : '', repeat: r.repeat, day: num(r.day), month: num(r.month), nth: num(r.nth), wd: num(r.wd), date: r.repeat === 'monthly' ? undefined : r.date || undefined, skip: r.repeat === 'monthly' ? String(r.date || '').split(',').filter(Boolean).map(Number) : undefined, start: tm(r.start) || '00:00', dur: num(r.dur) || 0, allDay: yes(r.allDay), note: r.note || '' }));
   st.seasons = {}; (d.seasons || []).forEach(r => st.seasons[r.id] = r.type);
   (d.weather || []).forEach(([t, code, tmax, tmin, prec, cloud]) => { if (!WX[t]) WX[t] = { code, tmax, tmin, prec, cloud, real: true }; });   // 受け口に記録した天気
@@ -4225,7 +4227,7 @@ async function afterLogin(r) {
 }
 
 /* ── 新しい版が出たら自動で読み直す（ホーム画面に追加した神社くんも、開き直したときに新しくなる） ── */
-const BUILD = '20261217114743';
+const BUILD = '20261217122418';
 const REJI_PAGE = false;   // レジ専用の入口（reji.html）のとき true。build.py が書き換える
 const pageStamp = Date.parse(document.lastModified) || Date.now();   // 開いている画面ファイルの日付
 async function checkUpdate() {
@@ -5428,10 +5430,11 @@ const snsDays = (D, k) => { let prev = null; return ((D.sns || {}).daily || []).
 /* 祈願のタブ（予約台帳から集計。中を個人・団体・その他〔外祭（地鎮祭・上棟祭・竣工祭・家祓・新宅清祓・伐木祓・井戸祓）・結婚式・神葬祭など〕に分ける。2026-11-02 本人）。
    1件は [日付, 開始時刻（10:00〜16:00の30分ごと）, 個人/団体/その他, 祈願内容（その他は地鎮祭・結婚式など）, 受付（電話・FAX・ネット・当日）, 都道府県, 市区町村（住所がわかるものだけ）, 前の年にも受けた団体なら1]。
    名前・電話・初穂料などは分析に渡さない。取り消しになった予約と、取り込んだ日（last）より後の予約は数えない。数字は件数だけ（人数・初穂料は出さない。本人） */
-let anKg = 'p', anKArea = 'city', anNyWho = 'all';
-const KG_KIND = [['p', '個人', '個人'], ['ny', '団体（正月）', '団体（正月）'], ['g', '団体', '団体'], ['o', 'その他', 'その他']];   // 正月（団体）は予約サイトのCSVから（kgNyView）。団体は正月以外（2026-11-02 本人）
+let KG_SUM = null, anKUj = 'all', anKg = 'p', anKArea = 'city', anNyWho = 'all', anKgPick = '';   // anKgPick：祈願内容で押した品（月別がその内容だけになる。2026-12-17 本人）
+const KG_KIND = [['p', '個人', '個人'], ['g', '団体', '団体'], ['ny', '団体（正月）', '団体（正月）'], ['o', '外祭・結婚式', 'その他']];   // 並び：個人・団体・団体（正月）・外祭と結婚式（2026-12-17 本人）   // 3つめは記録の区分。その他＝外祭・結婚式（2026-12-17 本人）   // 正月（団体）は予約サイトのCSVから（kgNyView）。団体は正月以外（2026-11-02 本人）
 const kgMets = k => [k === 'o' ? ['n', '件数', '地鎮祭などの外祭・結婚式・神葬祭の数'] : ['n', '祈願数', k === 'g' ? '祈願を受けた団体の数' : '祈願の数（1組で1件）']];
-const kgRows = (D, k) => { const K = D.kigan || {}, c = (KG_KIND.find(x => x[0] === k) || KG_KIND[0])[2]; return (K.rows || []).filter(r => r[2] === c && r[0] <= K.last); };
+const kgAll = (D, k) => { const K = D.kigan || {}, c = (KG_KIND.find(x => x[0] === k) || KG_KIND[0])[2]; return (K.rows || []).filter(r => r[2] === c && r[0] <= K.last); };   // キャンセル・受付なしも入れた予約
+const kgRows = (D, k) => kgAll(D, k).filter(r => !r[8] || r[8] === 'ok');   // 数えるのは受付した組（2026-12-17 本人「受付数」）
 // 毎日の件数（ない日は0）。個人・団体・その他とも同じ期間にそろえる
 const kgDays = (D, k) => { const K = D.kigan || {}, all = (K.rows || []).filter(r => r[0] <= K.last); if (!all.length) return [];
   const by = {}; kgRows(D, k).forEach(r => { by[r[0]] = (by[r[0]] || 0) + 1; });
@@ -5601,7 +5604,7 @@ function vAnalyticsProd() {
   if (anTab === 'task') return anTaskView();   // タスクは数字を使わない
   if (anTab === 'kigan' && AN.data && anKg === 'ny') return kgNyView(AN.data);   // 正月団体は予約サイトのCSVから
   if (anTab === 'kigan' && AN.data && !kgDays(AN.data, 'p').length) return anHead() + `<div style="margin:0 0 14px">${kgSel()}</div><div class="grid2 an-grid">
-    ${anSoon('祈願', ['個人の祈願数', '団体の祈願数', 'その他の件数'], '予約台帳ができると自動で入ります（団体（正月）は予約サイトのCSVから入ります）')}
+    ${anSoon('祈願', ['個人の祈願数', '団体の祈願数', '外祭・結婚式の件数'], '予約台帳ができると自動で入ります（団体（正月）は予約サイトのCSVから入ります）')}
   </div>`;
   if (anTab === 'map' && AN.data && !(AN.data.gbp && AN.data.gbp.daily.length)) return anHead() + `<div class="grid2 an-grid">
     ${anSoon('Google', ['表示回数', '経路検索', '電話', 'HP流入', '口コミの平均評価', '口コミの数'], 'Googleビジネスプロフィールの利用申請が通ると自動で入ります')}
@@ -5725,7 +5728,7 @@ function vAnalyticsProd() {
     : card('検索回数とキーワード（' + PL + '）' + AN_PRE, tiles([['検索結果', '—'], ['クリック数', '—'], ['クリック率', '—']]).replace('class="an-tiles"', 'class="an-tiles c3"') + later('Search Console の登録が済むと自動で入ります'), scSub);
   const isCur = isY ? String(y) === last.slice(0, 4) : anMonth === ym(parse(last));
   // 月・年の切り替え。ページの一番上と、入口ページの上の2か所に同じものを置く
-  const periodBar = `<button class="icon-btn" data-act="anMonth" data-n="-1" aria-label="${isY ? '前の年' : '前の月'}">${ICON.left}</button><button class="cal-title" data-act="anPicker" title="年月を選ぶ"><h3 style="font-size:18px;margin:0;white-space:nowrap">${isY ? warekiYear(y) : warekiMonth(y, m)}</h3></button><button class="icon-btn" data-act="anMonth" data-n="1" aria-label="${isY ? '次の年' : '次の月'}" ${isCur ? 'disabled' : ''}>${ICON.right}</button><div class="seg">${[['m', '1か月'], ['y', '1年']].map(([k, l]) => `<button class="${k === anSpan ? 'on' : ''}" data-act="anSpan" data-v="${k}">${l}</button>`).join('')}</div>${isCur ? `<span class="small muted">（${isY ? md(to) : Number(to.slice(8)) + '日'}までの数字）</span>` : ''}`;
+  const periodBar = `<button class="icon-btn" data-act="anMonth" data-n="-1" aria-label="${isY ? '前の年' : '前の月'}">${ICON.left}</button><button class="cal-title" data-act="anPicker" title="年月を選ぶ"><h3 style="font-size:18px;margin:0;white-space:nowrap">${isY ? warekiYear(y) : warekiMonth(y, m)}</h3></button><button class="icon-btn" data-act="anMonth" data-n="1" aria-label="${isY ? '次の年' : '次の月'}" ${isCur ? 'disabled' : ''}>${ICON.right}</button><div class="seg">${[['m', '月間'], ['y', '年間']].map(([k, l]) => `<button class="${k === anSpan ? 'on' : ''}" data-act="anSpan" data-v="${k}">${l}</button>`).join('')}</div>${isCur ? `<span class="small muted">（${isY ? md(to) : Number(to.slice(8)) + '日'}までの数字）</span>` : ''}`;
   const chMarkName = isS && anSns !== 'all' ? { 投稿: '投稿した日', 動画: '動画を出した日', メッセージ: 'メッセージを送った日' }[snsCfg(anSns)[9]] : '';
   if (chMarks) { const base = chSeries.tip; chSeries.tip = i => { const m = chMarks.find(x => x.i === i); return base(i) + (m ? `\n${chMarkName}：${m.t.join('、')}` : ''); }; }   // 線に触れたときも投稿のタイトルを出す
   const chartCard = `<div class="card card-p" style="margin-bottom:16px">
@@ -5739,28 +5742,72 @@ function vAnalyticsProd() {
   if (isK) {
     // 選んだ期間と前年の同じ期間。件数で数える
     const rs = kgRows(D, anKg), A = rs.filter(r => r[0] >= from && r[0] <= to), B = rs.filter(r => r[0] >= lyFrom && r[0] <= lyTo), isGr = anKg === 'g', isO = anKg === 'o', nm = isO ? '件数' : '祈願数';
-    const cnt = (xs, f) => { const g = {}; xs.forEach(r => { const l = f(r); if (l) g[l] = (g[l] || 0) + 1; }); return g; };
+    const cnt = (xs, f) => { const g = {}; xs.forEach(r => { const l = f(r); (Array.isArray(l) ? [...new Set(l)] : [l]).forEach(x => { if (x) g[x] = (g[x] || 0) + 1; }); }); return g; };
     const rt = (xs, f) => xs.length ? `${Math.round(xs.filter(f).length / xs.length * 100)}%` : '—', none = `<div class="empty small">${isY ? 'この期間' : 'この月'}の記録はありません</div>`;
     // 横棒（多い順・割合・前年比）。記録のあるものだけ並ぶので、0件の祈願内容は出ない
-    const kRank = (f, n) => { const g = cnt(A, f), b = cnt(B, f), t = Object.values(g).reduce((x, v) => x + v, 0), a = Object.entries(g).map(([label, v]) => ({ label, v })).sort((x, z) => z.v - x.v).slice(0, n), max = a[0] ? a[0].v : 1;
-      return a.length ? `<ul class="rank with-share">${a.map((r, i) => { const p = pct(r.v, b[r.label]); return `<li title="${esc(r.label)}"><span class="n">${i + 1}</span><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(r.label)}</b></span><span class="bar"><i style="width:${r.v / max * 100}%"></i></span><span class="r num">${r.v.toLocaleString()}</span><span class="r num small muted">${r.v / t < 0.005 ? '&lt;1' : Math.round(r.v / t * 100)}%</span><span class="r num small ${pctCls(p)}">${pctTxt(p)}</span></li>`; }).join('')}</ul>` : none; };
+    const kRank = (f, n, act) => { const g = cnt(A, f), b = cnt(B, f), t = Object.values(g).reduce((x, v) => x + v, 0), a = Object.entries(g).map(([label, v]) => ({ label, v })).sort((x, z) => z.v - x.v).slice(0, n), max = a[0] ? a[0].v : 1;
+      return a.length ? `<ul class="rank with-share">${a.map((r, i) => { const p = pct(r.v, b[r.label]); return `<li title="${esc(r.label)}"${act ? ` data-act="${act}" data-v="${esc(r.label)}" style="cursor:pointer${r.label === anKgPick ? ';background:var(--brand-soft);border-radius:8px' : ''}"` : ''}><span class="n">${i + 1}</span><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(r.label)}</b></span><span class="bar"><i style="width:${r.v / max * 100}%"></i></span><span class="r num">${r.v.toLocaleString()}</span><span class="r num small muted">${r.v / t < 0.005 ? '&lt;1' : Math.round(r.v / t * 100)}%</span><span class="r num small ${pctCls(p)}">${pctTxt(p)}</span></li>`; }).join('')}</ul>` : none; };
     // 受付（円グラフ。決まった順に、前年の割合も添える）
     const via = isGr ? ['FAX', '電話', 'ネット'] : isO ? ['電話', 'FAX', 'ネット'] : ['電話', 'ネット', '当日'], vA = cnt(A, r => r[4]), vB = cnt(B, r => r[4]);
     // 曜日と開始時刻（10:00〜16:00の30分ごと。2026-11-02 本人。その他は時刻がまちまちなので曜日だけ）
     const dw = [1, 2, 3, 4, 5, 6, 0].map(i => ({ t: `${WD[i]}曜日`, l: WD[i], red: i === 0, v: A.filter(r => parse(r[0]).getDay() === i).length }));
     const sl = Array.from({ length: 13 }, (_, i) => `${pad(10 + Math.floor(i / 2))}:${i % 2 ? '30' : '00'}`).map(t => ({ t: t.replace(/^0/, ''), l: t.endsWith('00') ? `${Number(t.slice(0, 2))}時` : '', v: A.filter(r => r[1] === t).length }));
     const areaCard = `<div class="card card-p"><div class="card-h" style="flex-wrap:wrap;gap:8px"><h3>地域（${PL}）</h3><span class="sp"></span><div class="seg">${[['city', '市区町村'], ['pref', '都道府県']].map(([k, l]) => `<button class="${k === anKArea ? 'on' : ''}" data-act="anKArea" data-v="${k}">${l}</button>`).join('')}</div></div><div class="small muted" style="margin:-4px 0 8px">件数と割合（住所がわかるものだけ）</div>${kRank(r => anKArea === 'pref' ? r[5] : r[6], 10)}</div>`;
+    // 上の3つ：個人・団体・外祭と結婚式。前年と比べ、キャンセル（来なかった組も含む）を小さく添える。外祭・結婚式はキャンセルを数えず、内訳を添える（2026-12-17 本人）
+    const LY = isY ? '前年' : '前年同月', inP = r => r[0] >= from && r[0] <= to, inB = r => r[0] >= lyFrom && r[0] <= lyTo;
+    const topCard = ([k, l]) => { const xs = kgRows(D, k), a = xs.filter(inP).length, b = xs.filter(inB).length, p = b ? pct(a, b) : null;
+      const al = kgAll(D, k).filter(r => r[8] && r[8] !== 'yet' && inP(r)), cx = al.filter(r => r[8] === 'cx' || r[8] === 'no').length;
+      const sub = k === 'o' ? ['外祭', '結婚式'].map(w => `${w} ${xs.filter(r => inP(r) && (w === '結婚式') === (r[3] === '結婚式')).length}`).join('・') : al.length ? `キャンセル ${cx}組（${Math.round(cx / al.length * 100)}%）` : '';
+      return `<div class="card kpi"><div class="l">${l}（${PL}）</div><div class="v num">${a.toLocaleString()}</div><div class="small ${p == null ? 'muted' : pctCls(p)}">${p == null ? '前年の記録なし' : `${LY} ${pctTxt(p)}（${b.toLocaleString()}）`}</div>${sub ? `<div class="small muted">${sub}</div>` : ''}</div>`; };
+    // 月別（1〜12月。祈願内容を押すとその内容だけ。授与品の月別と同じ形。2026-12-17 本人）
+    const hasW = r => !anKgPick || String(r[3] || '').split('・').includes(anKgPick), allR = kgRows(D, anKg).filter(hasW);
+    // 月間は日ごと、年間は1〜12月（上の推移のグラフはやめて、ここ1つにまとめた。2026-12-17 本人）
+    const nOn = f => allR.filter(f).length, mDays = isY ? [] : Array.from({ length: Number(mEnd.slice(8)) }, (_, i) => `${anMonth}-${pad(i + 1)}`);
+    const cols = isY ? Array.from({ length: 12 }, (_, i) => { const a = `${y}-${pad(i + 1)}`, b = `${y - 1}-${pad(i + 1)}`; return { l: `${i + 1}月`, t: `${i + 1}月`, v: nOn(r => r[0].slice(0, 7) === a), w: nOn(r => r[0].slice(0, 7) === b), red: false }; })
+      : mDays.map(k => { const d = parse(k), b = `${y - 1}${k.slice(4)}`; return { l: String(d.getDate()), t: `${d.getMonth() + 1}/${d.getDate()}（${WD[d.getDay()]}）`, v: nOn(r => r[0] === k), w: nOn(r => r[0] === b), red: d.getDay() === 0 || !!HOLIDAYS[k] }; });
+    const cMax = Math.max(1, ...cols.map(c => c.v)), tA = cols.reduce((n, c) => n + c.v, 0), tB = allR.filter(r => r[0] >= lyFrom && r[0] <= lyTo).length;
+    const monthCard = `<div class="card card-p"><div class="card-h"><h3>${isY ? '月別' : '日別'}${anKgPick ? `（${esc(anKgPick)}）` : ''}</h3><span class="sp"></span></div>
+      <div class="small muted" style="margin:-4px 0 10px">${PL} ${tA}件（${isY ? '前年' : '前年同月'}${isCur ? 'の同じ時期' : ''} ${tB}件）</div>
+      <div class="an-bars">${cols.map(c => `<div class="an-bar${c.v && c.v === cMax ? ' top' : ''}" tabindex="0"><span class="tip">${c.t} ${c.v}件（前年 ${c.w}件）</span><div class="c"><em${isY ? '' : ' style="font-size:10px"'}>${c.v || ''}</em><i style="height:${c.v / cMax * 100}%"></i></div><span class="ax"${c.red ? ' style="color:var(--red)"' : ''}>${isY || c.red ? c.l : ''}</span></div>`).join('')}</div></div>`;
+    // 天気と曜日（授与品と同じ形。2026-12-17 本人）。祈願のない日も0件の日として入れて、1日あたりの件数で比べる
+    const pDays = []; for (let d = parse(from); key(d) <= to; d = addDays(d, 1)) pDays.push(key(d));
+    const perD = {}; pDays.forEach(k => perD[k] = 0); allR.forEach(r => { if (r[0] in perD) perD[r[0]]++; });
+    const avg = a => a.length ? a.reduce((x, v) => x + v, 0) / a.length : null, isWE = k => [0, 6].includes(parse(k).getDay()) || !!HOLIDAYS[k];
+    const cell = {}; ['sun', 'cloud', 'rain'].forEach(k => ['wd', 'we'].forEach(q => cell[k + q] = [])); let noWx = 0;
+    pDays.forEach(k => { const w = wxOf(k); if (!w) { noWx++; return; } cell[(w.kind === 'snow' ? 'rain' : w.kind) + (isWE(k) ? 'we' : 'wd')].push(perD[k]); });
+    const wMx = Math.max(0.1, ...Object.values(cell).map(a => avg(a) || 0));
+    const wtd = a => { const v = avg(a); if (v == null) return '<td class="c muted">—</td>'; const q = Math.round(10 + v / wMx * 70); return `<td class="c ${a.length < 3 ? 'weak' : ''}" style="background:color-mix(in srgb,var(--brand) ${q}%,var(--card));${q > 50 ? 'color:#fff' : ''}"><b class="num">${v.toFixed(1)}</b><small>件</small><div class="small">${a.length}日</div></td>`; };
+    const say = []; [['wd', '平日'], ['we', '土日祝']].forEach(([q, l]) => { const s = cell['sun' + q], r = cell['rain' + q]; if (s.length >= 3 && r.length >= 3 && avg(s)) { const x = (avg(r) / avg(s) - 1) * 100; say.push(`${l}は、雨の日が晴れの日より <b>${Math.abs(Math.round(x))}% ${x < 0 ? '少ない' : '多い'}</b>`); } });
+    const wxCard = `<div class="card card-p"><div class="card-h"><h3>天気と曜日${anKgPick ? `（${esc(anKgPick)}）` : ''}</h3></div>${pDays.length ? `${say.length ? `<div style="margin-bottom:10px;line-height:1.8">${say.join('<br>')}</div>` : ''}
+      <table class="tbl wxmx"><thead><tr><th></th><th>平日</th><th>土日祝</th></tr></thead><tbody>${[['sun', '☀️ 晴れ'], ['cloud', '☁️ くもり'], ['rain', '☂️ 雨・雪']].map(([k, l]) => `<tr><td>${l}</td>${wtd(cell[k + 'wd'])}${wtd(cell[k + 'we'])}</tr>`).join('')}</tbody></table>
+      ${noWx ? `<div class="small muted" style="margin-top:6px">天気を読み込み中、または取れなかった日：${noWx}日</div>` : ''}` : none}</div>`;
+    // 集計（月間は日ごと、年間は月ごと）
+    const sumK = isY ? cols.map((c, i) => `${y}-${pad(i + 1)}`) : pDays, inK = (r, k) => isY ? r[0].slice(0, 7) === k : r[0] === k;
+    const cxR = isO ? [] : kgAll(D, anKg).filter(r => hasW(r) && (r[8] === 'cx' || r[8] === 'no'));
+    const sumRows = sumK.map(k => { const w = isY ? null : wxOf(k), n = allR.filter(r => inK(r, k)).length, x = cxR.filter(r => inK(r, k)).length; return { k, w, n, x, sub: isO ? ['外祭', '結婚式'].map(t => allR.filter(r => inK(r, k) && (t === '結婚式') === (r[3] === '結婚式')).length) : null }; });
+    // 地域（2026-12-17 本人「氏子内と氏子外、あとは何区とかを集計したい。団体（正月）みたいな区切り方。祈願ごとのデータも」）。
+    // 1件の 6〜7番目＝都道府県・市区町村、10番目＝氏子（内／外）、11番目＝町名。住所がわかる組だけ。祈願内容を押すとその内容だけ
+    const aA = allR.filter(r => inP(r) && (r[5] || r[6])), aB = allR.filter(r => inB(r) && (r[5] || r[6])), ujOk = r => anKUj === 'all' || r[9] === (anKUj === 'in' ? '内' : '外');
+    const ujN = (xs, v) => xs.filter(r => r[9] === v).length, ujP = (xs, v) => xs.length ? Math.round(ujN(xs, v) / xs.length * 100) : null;
+    const ujTile = (v, l) => { const a = ujN(aA, v), b = ujN(aB, v), q = b ? pct(a, b) : null; return `<div class="an-tile"><div class="l">${l}</div><div class="v num">${a}<small style="font-size:13px;font-weight:600"> 件（${ujP(aA, v) ?? '—'}%）</small></div><div class="small ${q == null ? 'muted' : pctCls(q)}">${q == null ? '前年の記録なし' : `${LY} ${pctTxt(q)}（${b}）`}</div></div>`; };
+    const aCol = r => anKArea === 'pref' ? r[5] : anKArea === 'town' ? r[10] : r[6];
+    const aRank = (() => { const g = cnt(aA.filter(ujOk), aCol), b = cnt(aB.filter(ujOk), aCol), t = Object.values(g).reduce((x, v) => x + v, 0), a = Object.entries(g).sort((x, z) => z[1] - x[1]).slice(0, 15), mx = a[0] ? a[0][1] : 1;
+      return a.length ? `<ul class="rank with-share">${a.map(([l, v], i) => { const q = pct(v, b[l]); return `<li><span class="n">${i + 1}</span><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(l)}</b></span><span class="bar"><i style="width:${v / mx * 100}%"></i></span><span class="r num">${v}</span><span class="r num small muted">${Math.round(v / t * 100)}%</span><span class="r num small ${pctCls(q)}">${pctTxt(q)}</span></li>`; }).join('')}</ul>` : none; })();
+    const kgAreaCard = `<div class="card card-p"><div class="card-h" style="flex-wrap:wrap;gap:8px"><h3>地域${anKgPick ? `（${esc(anKgPick)}）` : ''}</h3><span class="sp"></span><span class="small muted">住所のわかる組 ${aA.length}件</span></div>
+      ${aA.length ? `<div class="an-tiles" style="margin-bottom:12px">${ujTile('内', '氏子内')}${ujTile('外', '氏子外')}</div>
+      <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><div class="seg">${[['all', '全体'], ['in', '氏子内'], ['out', '氏子外']].map(([k, l]) => `<button class="${k === anKUj ? 'on' : ''}" data-act="anKUj" data-v="${k}">${l}</button>`).join('')}</div><div class="seg">${[['city', '市区町村'], ['pref', '都道府県'], ...(anKUj === 'out' ? [] : [['town', '町名']])].map(([k, l]) => `<button class="${k === anKArea ? 'on' : ''}" data-act="anKArea" data-v="${k}">${l}</button>`).join('')}</div></div>
+      <div class="small muted" style="margin:0 0 8px">件数・割合・${isY ? '前年比' : '前年同月比'}</div>${aRank}` : none}</div>`;
+    KG_SUM = { name: `祈願_${(KG_KIND.find(x => x[0] === anKg) || [])[1]}${anKgPick ? '_' + anKgPick : ''}_${isY ? y : anMonth}`, isY, isO, rows: sumRows };
+    const sumCard = `<div class="card"><div class="card-h card-p" style="margin:0;padding-bottom:6px"><h3>集計${anKgPick ? `（${esc(anKgPick)}）` : ''}</h3><span class="sp"></span><button class="btn sm" data-act="kgSumCsv">集計をCSVで保存</button></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>${isY ? '月' : '日付'}</th>${isY ? '' : '<th>天気</th>'}${isO ? '<th class="r">外祭</th><th class="r">結婚式</th>' : `<th class="r">${nm}</th><th class="r">キャンセル</th>`}</tr></thead><tbody>
+      ${sumRows.map(s => `<tr><td${!isY && (parse(s.k).getDay() === 0 || HOLIDAYS[s.k]) ? ' style="color:var(--red)"' : ''}>${isY ? Number(s.k.slice(5)) + '月' : mdw(parse(s.k))}</td>${isY ? '' : `<td>${s.w ? WX_ICON[s.w.kind] : ''}</td>`}${isO ? s.sub.map(v => `<td class="r num">${v}件</td>`).join('') : `<td class="r num">${s.n}件</td><td class="r num">${s.x ? s.x + '組' : '—'}</td>`}</tr>`).join('')}</tbody></table></div></div>`;
     return head + `
   <div class="row" style="margin-bottom:14px;gap:8px;flex-wrap:wrap">${periodBar}</div>
-  <div class="grid4 an-k3 an-kg" style="margin-bottom:16px">${KG_KIND.filter(x => x[0] !== 'ny').map(([k, l]) => { const xs = kgRows(D, k), a = xs.filter(r => r[0] >= from && r[0] <= to).length, b = xs.filter(r => r[0] >= lyFrom && r[0] <= lyTo).length; return kpi(`${l}の${k === 'o' ? '件数' : '祈願数'}（${PL}）`, a.toLocaleString(), pct(a, b), '前年の記録なし'); }).join('')}</div>
-  <div class="row" style="margin:0 0 14px;gap:12px;flex-wrap:wrap">${kgSel()}${isGr ? `<span class="small muted">前の年にも受けた団体 <b class="num" style="color:var(--text);font-size:15px">${rt(A, r => r[7])}</b>（前年 ${rt(B, r => r[7])}）</span>` : ''}</div>
-  ${chartCard}
+  <div style="margin:0 0 14px">${kgSel()}</div>
+  <div class="grid4 an-k3 an-kg" style="margin-bottom:16px">${KG_KIND.filter(x => x[0] !== 'ny').map(topCard).join('')}</div>
+  <div class="row" style="margin:0 0 14px;gap:12px;flex-wrap:wrap">${isGr ? `<span class="small muted">前の年にも受けた団体 <b class="num" style="color:var(--text);font-size:15px">${rt(A, r => r[7])}</b>（前年 ${rt(B, r => r[7])}）</span>` : ''}</div>
   <div class="grid2 an-grid">
-    ${card(`${isO ? '内容' : '祈願内容'}（${PL}）`, kRank(r => r[3], 30), '件数と割合')}
-    <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
-      ${areaCard}
-      ${card(`受付（${PL}）`, donut(via.map(label => ({ label, v: vA[label] || 0 })), via.map(label => ({ label, v: vB[label] || 0 }))), isGr || isO ? '申し込みの方法' : '申し込みの方法（当日＝予約なしの日の受付順）')}
-    </div>
+    ${(side => `<div class="${side ? '' : 'an-wide'}" style="min-width:0;display:flex;flex-direction:column;gap:16px"><div class="card card-p"><div class="card-h"><h3>${isO ? '内容' : '祈願内容'}（${PL}）</h3><span class="sp"></span>${anKgPick ? `<button class="btn sm" data-act="anKgPick" data-v="${esc(anKgPick)}">戻す</button>` : ''}</div><div class="small muted" style="margin:-4px 0 8px">件数・割合・${isY ? '前年比' : '前年同月比'}</div>${kRank(r => String(r[3] || '').split('・').filter(Boolean), 30, 'anKgPick')}</div>${sumCard}</div>${side ? `<div style="display:flex;flex-direction:column;gap:16px;min-width:0">${side}</div>` : ''}`)(
+      monthCard + wxCard + kgAreaCard + (!A.some(r => r[4]) ? '' : card(`受付（${PL}）`, donut(via.map(label => ({ label, v: vA[label] || 0 })), via.map(label => ({ label, v: vB[label] || 0 }))), isGr || isO ? '申し込みの方法' : '申し込みの方法（当日＝予約なしの日の受付順）')))}
     <div class="card card-p an-wide"><div class="card-h"><h3>${isO ? '曜日' : '曜日・時間'}（${PL}）</h3></div>${!A.length ? none : isO ? `<div style="max-width:420px"><div class="small muted" style="margin:0 0 10px">多いのは${peak(dw)}</div>${bars(dw, true)}</div>` : `<div class="an-dh"><div><div class="small muted" style="margin:0 0 10px">曜日：多いのは${peak(dw)}</div>${bars(dw, true)}</div><div><div class="small muted" style="margin:0 0 10px">開始時刻：多いのは${peak(sl)}</div>${bars(sl)}</div></div>`}</div>
   </div>`;
   }
@@ -5940,8 +5987,14 @@ if (PROD) {
     anPick(el) { if (el.dataset.year) { anSpan = 'y'; const yy = el.dataset.year, n = `${yy}${anMonth.slice(4)}`; anMonth = n > ym(TODAY) ? ym(TODAY) : n; } else { anSpan = 'm'; anMonth = el.dataset.ym; } anPicked = true; closeModal(); render(); },
     anReload() { AN.err = ''; loadAnalytics(true); render(); },
     anMetric(el) { if (anTab === 'map') anGMetric = el.dataset.v; else if (anTab === 'sns') anSMetric = el.dataset.v; else anMetric = el.dataset.v; render(); },
-    anKg(el) { anKg = el.dataset.v; render(); },
+    anKg(el) { anKg = el.dataset.v; anKgPick = ''; render(); },
+    kgSumCsv() { const s = KG_SUM; if (!s) return;
+      const head = (s.isY ? ['月'] : ['日付', '曜日', '天気']).concat(s.isO ? ['外祭', '結婚式'] : ['件数', 'キャンセル']);
+      const lines = [head.join(',')].concat(s.rows.map(r => (s.isY ? [r.k] : [r.k, WD[parse(r.k).getDay()], r.w ? WX_LABEL[r.w.kind] : '']).concat(s.isO ? r.sub : [r.n, r.x]).join(',')));
+      const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv' }), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = s.name + '.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); },
+    anKgPick(el) { anKgPick = anKgPick === el.dataset.v ? '' : el.dataset.v; render(); },
     anKArea(el) { anKArea = el.dataset.v; render(); },
+    anKUj(el) { anKUj = el.dataset.v; if (anKUj === 'out' && anKArea === 'town') anKArea = 'city'; render(); },
     anNyWho(el) { anNyWho = el.dataset.v; render(); },
     // 予約サイトのCSVを選ぶ → 端末の中で読んで、分析に要る数字だけを受け口に送る（管理者だけ）
     anNyImport() {
