@@ -4227,7 +4227,7 @@ async function afterLogin(r) {
 }
 
 /* ── 新しい版が出たら自動で読み直す（ホーム画面に追加した神社くんも、開き直したときに新しくなる） ── */
-const BUILD = '20261218135254';
+const BUILD = '20261218141944';
 const REJI_PAGE = true;   // レジ専用の入口（reji.html）のとき true。build.py が書き換える
 const pageStamp = Date.parse(document.lastModified) || Date.now();   // 開いている画面ファイルの日付
 async function checkUpdate() {
@@ -5719,7 +5719,7 @@ function vAnalyticsProd() {
   // 営業時間（9〜17時。2026-12-01 本人）で分ける。時間外に見ている割合がわかる
   const bands = [['開門前', '6〜9時', 6, 9], ['営業時間', '9〜17時', 9, 17], ['閉門後', '17〜24時', 17, 24], ['深夜', '0〜6時', 0, 6]].map(([l, t, a, b]) => `<span class="an-band"><b>${l}</b><span class="muted">${t}</span><b class="num">${pc(band(a, b), hrTot)}</b></span>`).join('');
   // GA4の拡張計測機能から（2026-12-18 本人「これを神社くんに反映させたい」）：外へのリンク・ダウンロード・ページごとの読まれ方・端末別の人気ページ・国と言語・リピーター
-  const LINK_LABEL = { 'www.google.com': 'Googleマップ', 'maps.google.com': 'Googleマップ', 'goo.gl': 'Googleマップ', 'maps.app.goo.gl': 'Googleマップ', 'www.instagram.com': 'Instagram', 'www.facebook.com': 'Facebook', 'line.me': 'LINE', 'page.line.me': 'LINE', 'lin.ee': 'LINE', 'www.youtube.com': 'YouTube', 'youtu.be': 'YouTube', 'x.com': 'X', 'twitter.com': 'X', '10jinja.tokyo': '東京十社', 'www.tokyo-jinjacho.or.jp': '東京都神社庁' };
+  const LINK_LABEL = { 'www.google.com': 'Googleマップ', 'maps.google.com': 'Googleマップ', 'goo.gl': 'Googleマップ', 'maps.app.goo.gl': 'Googleマップ', 'www.instagram.com': 'Instagram', 'www.facebook.com': 'Facebook', 'line.me': 'LINE', 'page.line.me': 'LINE', 'lin.ee': 'LINE', 'www.youtube.com': 'YouTube', 'youtube.com': 'YouTube', 'youtu.be': 'YouTube', 'x.com': 'X', 'twitter.com': 'X', '10jinja.tokyo': '東京十社', 'www.tokyo-jinjacho.or.jp': '東京都神社庁' };
   const linkLab = k => !k || k === '(not set)' ? null : LINK_LABEL[k] || k.replace(/^www\./, '');
   const dlLab = k => { if (!k || k === '(not set)') return null; let s = String(k).split('/').pop(); try { s = decodeURIComponent(s); } catch (e) {} return s; };
   const COUNTRY_LABEL = { Japan: '日本', 'United States': 'アメリカ', Taiwan: '台湾', China: '中国', 'South Korea': '韓国', 'Hong Kong': '香港', Singapore: 'シンガポール', Thailand: 'タイ', Australia: 'オーストラリア', 'United Kingdom': 'イギリス', France: 'フランス', Germany: 'ドイツ', Canada: 'カナダ', Philippines: 'フィリピン', Vietnam: 'ベトナム', Malaysia: 'マレーシア', Indonesia: 'インドネシア', India: 'インド', Italy: 'イタリア', Spain: 'スペイン', Netherlands: 'オランダ', Brazil: 'ブラジル' };
@@ -5754,8 +5754,8 @@ function vAnalyticsProd() {
   const cityCard = pairCard('地域ごとの人気ページ', '見られたページ（国内）', 'citypage', 'anCity', anCity, firstOf('citypage', cityLabel, 5).filter(o => o[1]), pageLab);
   const firstCard = card(`初めて知った経路（${PL}）`, rankList('first', k => k === '(not set)' ? null : srcLab(k), 10, '', totOf('first')), '新しく来た人が、最初にHPに来たときにいた場所');
   const AGE_L = { '18-24': '18〜24歳', '25-34': '25〜34歳', '35-44': '35〜44歳', '45-54': '45〜54歳', '55-64': '55〜64歳', '65+': '65歳以上' }, GEN_L = { male: '男性', female: '女性' };
-  const ageCard = hasK('age') && mon(curMs, 'age', k => AGE_L[k] || null).length ? `<div class="card card-p"><div class="card-h"><h3>年齢・性別（${PL}）</h3></div>${rankList('age', k => AGE_L[k] || null, 6, '', mon(curMs, 'age', k => AGE_L[k] || null).reduce((n, r) => n + r.v, 0))}<div style="margin-top:12px">${donut(mon(curMs, 'gender', k => GEN_L[k] || null), mon(lyMs, 'gender', k => GEN_L[k] || null))}</div></div>` : '';
-  const campLab = k => ['(not set)', '(organic)', '(direct)', '(referral)', '(none)'].includes(k) ? null : k;
+  const ageCard = hasK('age') && mon(curMs, 'age', k => AGE_L[k] || null).length ? `<div class="card card-p"><div class="card-h"><h3>年齢・性別（${PL}）</h3></div><div class="small muted" style="margin:-4px 0 8px">年齢がわかった人だけ（閲覧者の${(() => { const a = mon(curMs, 'age').reduce((n, r) => n + r.v, 0), k = mon(curMs, 'age', k => AGE_L[k] || null).reduce((n, r) => n + r.v, 0); return a ? Math.round(k / a * 100) : 0; })()}%）</div>${rankList('age', k => AGE_L[k] || null, 6, '', mon(curMs, 'age', k => AGE_L[k] || null).reduce((n, r) => n + r.v, 0))}<div style="margin-top:12px">${donut(mon(curMs, 'gender', k => GEN_L[k] || null), mon(lyMs, 'gender', k => GEN_L[k] || null))}</div></div>` : '';
+  const campLab = k => !k || /^\(/.test(k) || /\./.test(k) || k === 'exportRelatedLink' ? null : k;   // GA4が自動で付ける名前・迷惑なアクセスの名前は除く
   const campCard = mon(curMs, 'camp', campLab).length ? card(`投稿ごとの効果（${PL}）`, rankList('camp', campLab, 10, '', mon(curMs, 'camp', campLab).reduce((n, r) => n + r.v, 0)), 'リンクに目印を付けた投稿から来た訪問数') : '';
   const OS_L = { iOS: 'iPhone・iPad', Android: 'Android', Windows: 'Windows', Macintosh: 'Mac', 'Chrome OS': 'Chromebook', Linux: 'Linux' };
   const osCard = `<div class="card card-p"><div class="card-h" style="flex-wrap:wrap;gap:8px"><h3>OS・画面の大きさ（${PL}）</h3><span class="sp"></span>${segOf('anOs', anOs, [['os', 'OS'], ['screen', '画面']])}</div>${anOs === 'screen' ? rankList('screen', k => k === '(not set)' ? null : k.replace('x', '×'), 10, '', totOf('screen')) : rankList('os', k => k === '(not set)' ? null : OS_L[k] || k, 8, '', totOf('os'))}</div>`;
