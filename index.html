@@ -346,6 +346,27 @@ img.mark{object-fit:cover;border-radius:50% !important;background:none !importan
 .an-donut li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:6px;align-items:center;padding:4px 0;font-size:12.5px}
 .an-donut .sw{width:10px;height:10px;border-radius:3px}
 @media (max-width:640px){.an-donut{grid-template-columns:1fr;justify-items:center;gap:10px}.an-donut ul{width:100%}}
+.an-split{display:grid;grid-template-columns:minmax(0,1fr);gap:8px 10px;align-items:center}
+.an-split.two{grid-template-columns:auto minmax(0,1fr)}
+.an-split .sb{display:flex;gap:2px;height:30px}
+.an-split .sb i{display:flex;align-items:center;justify-content:center;min-width:3px;overflow:hidden;white-space:nowrap;font-style:normal;font-size:12px;font-weight:600;color:#fff}
+.an-split .sb i:first-child{border-radius:4px 0 0 4px}.an-split .sb i:last-child{border-radius:0 4px 4px 0}.an-split .sb i:only-child{border-radius:4px}
+.an-leg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:12.5px}
+.an-leg>span{display:inline-flex;align-items:center;gap:6px}
+.an-leg .sw{width:10px;height:10px;border-radius:3px}
+.an-leg .muted{font-size:11.5px}
+.an-cbar{display:inline-block;width:44px;height:6px;border-radius:3px;background:var(--hair);margin-right:8px;vertical-align:middle;overflow:hidden}
+.an-cbar i{display:block;height:100%;background:var(--brand);border-radius:3px}
+.an-pb .pb-row{display:grid;grid-template-columns:minmax(6em,1fr) minmax(80px,1.2fr);gap:2px 12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--hair);font-size:13px}
+.an-pb .pb-row:last-child{border-bottom:0}
+.an-pb .pb-row>b{grid-row:span 2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.an-pb .pb{display:grid;grid-template-columns:1fr 36px;gap:8px;align-items:center}
+.an-pb .tr{height:8px}.an-pb .tr i{display:block;height:100%;min-width:2px;border-radius:0 4px 4px 0}
+.an-pb .num{font-size:12px;text-align:right;color:var(--text-2)}
+.an-dhm{width:100%;display:grid;grid-template-columns:24px repeat(24,minmax(0,1fr));gap:2px;align-items:center}
+.an-dhm i{display:block;height:22px;border-radius:3px}
+.an-dhm .hh{font-size:10.5px;color:var(--text-3);text-align:left}
+.an-dhm .hd{font-size:11.5px;color:var(--text-2)}
 .an-tile{background:var(--fill);border-radius:10px;padding:10px 12px}
 .an-tile .l{font-size:12px;color:var(--text-2);font-weight:600}
 .an-tile .v{font-size:20px;font-weight:700;margin-top:2px}
@@ -4227,7 +4248,7 @@ async function afterLogin(r) {
 }
 
 /* ── 新しい版が出たら自動で読み直す（ホーム画面に追加した神社くんも、開き直したときに新しくなる） ── */
-const BUILD = '20261218141944';
+const BUILD = '20261218182204';
 const REJI_PAGE = false;   // レジ専用の入口（reji.html）のとき true。build.py が書き換える
 const pageStamp = Date.parse(document.lastModified) || Date.now();   // 開いている画面ファイルの日付
 async function checkUpdate() {
@@ -5314,7 +5335,7 @@ if (PROD) {
    - 並びはマーケティングで大事な順（2026-11-02）。Search Console と「行動した数」は公式HP刷新まで欄だけ先に置く
    - 第一弾が実運用に乗るまでは管理者だけに見せる（2026-10-31 本人決定）
    ========================================================= */
-let AN = { data: null, loading: false, err: '' }, anMonth = ym(TODAY), anMetric = 'se', anRange = '1m', anArea = 'city', anDev = 'mobile', anGeo = 'country', anDp = '', anSrc = '', anNr = 'new', anCity = '', anOs = 'os', HP_NOW = { data: null, loading: false, err: '' }, anSpan = 'm', anPicked = false;   // anSpan：m＝1か月、y＝1年（数字と表の集計の長さ）
+let AN = { data: null, loading: false, err: '' }, anMonth = ym(TODAY), anMetric = 'se', anRange = '1m', anArea = 'city', anDev = 'mobile', anGeo = 'country', anDp = '', anSrc = '', anLk = '', anPrev = '', anNr = 'new', anCity = '', anOs = 'os', HP_NOW = { data: null, loading: false, err: '' }, anSpan = 'm', anPicked = false;   // anSpan：m＝1か月、y＝1年（数字と表の集計の長さ）
 /* 上の4つの数字と折れ線で追う数字。並びは上段＝閲覧の回数（ページ閲覧数・検索からの訪問数）、下段＝人（閲覧者数・新規閲覧者数）（2026-11-02 本人） */
 const AN_METRICS = [['pv', 'ページ閲覧数', '見られたページの合計'], ['se', '検索からの訪問数', 'Google・Yahoo!などの検索結果からHPに来た回数'], ['u', '閲覧者数', 'HPを見た人の数。週や月の数字は日ごとの人数の合計'], ['nu', '新規閲覧者数', '初めてHPに来た人の数']];
 /* HP側で計測を入れてもらうボタン（公式HP刷新のとき制作会社に頼むイベント名） */
@@ -5707,6 +5728,14 @@ function vAnalyticsProd() {
     top.forEach((r, i) => { const len = r.v / tot * C; seg += `<circle r="${R}" cx="66" cy="66" fill="none" stroke="${col(r, i)}" stroke-width="22" stroke-dasharray="${Math.max(len - 2, 0.5).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 66 66)"><title>${esc(r.label)}：${r.p}%（${r.v.toLocaleString()}）</title></circle>`; off += len; });
     return `<div class="an-donut"><svg viewBox="0 0 132 132" role="img" aria-label="円グラフ">${seg}<text x="66" y="62" text-anchor="middle" font-size="10" fill="var(--text-3)">合計</text><text x="66" y="78" text-anchor="middle" font-size="15" font-weight="700" fill="var(--text)">${tot.toLocaleString()}</text></svg>
       <ul>${top.map((r, i) => `<li><span class="sw" style="background:${col(r, i)}"></span><span><b>${esc(r.label)}</b></span><span class="r num" title="${r.v.toLocaleString()}">${r.p}%${lyP(r.label) == null ? '' : `<span class="small muted" style="margin-left:8px">前年 ${lyP(r.label)}%</span>`}</span></li>`).join('')}</ul></div>`; };
+  // 割合の帯（2026-12-18 本人「1〜5を直して」：項目が2〜3つの割合は円でなく帯に）。bars に [行の名前, 行] を渡すと帯を縦に並べる（今年と前年など）。色は1本目の並びで決め、ほかの帯も同じ名前に同じ色
+  const splitBar = (list, empty) => { list = list.map(([n, rows]) => [n, (rows || []).filter(r => r.v)]).filter(([, rows]) => rows.length); if (!list.length) return empty === false ? '' : `<div class="empty small">${isY ? 'この期間' : 'この月'}の記録はありません</div>`;
+    const fold = rows => { const top = rows.slice(0, 3), rest = rows.slice(3); if (rest.length) top.push({ label: 'その他', v: rest.reduce((n, r) => n + r.v, 0), other: true }); return top; };
+    const order = fold(list[0][1]).map(r => r.label), col = l => l === 'その他' ? 'var(--text-3)' : `var(--viz${(order.indexOf(l) + 1) || 4})`;
+    const one = rows => { const t = rows.reduce((n, r) => n + r.v, 0) || 1; return `<div class="sb">${fold(rows).map(r => { const p = Math.round(r.v / t * 100); return `<i style="flex:${r.v} 0 0;background:${col(r.label)}" title="${esc(r.label)}：${p}%（${r.v.toLocaleString()}）">${p >= 12 ? `${esc(r.label)} ${p}%` : ''}</i>`; }).join('')}</div>`; };
+    return `<div class="an-split${list.length > 1 ? ' two' : ''}">${list.map(([n, rows]) => `${list.length > 1 ? `<span class="small muted">${esc(n)}</span>` : ''}${one(rows)}`).join('')}</div>
+      <div class="an-leg">${order.map(l => { const r = list[0][1], t = r.reduce((n, x) => n + x.v, 0) || 1, v = l === 'その他' ? r.filter(x => !order.slice(0, -1).includes(x.label)).reduce((n, x) => n + x.v, 0) : (r.find(x => x.label === l) || { v: 0 }).v; const b = list[1] ? list[1][1] : null, bt = b ? b.reduce((n, x) => n + x.v, 0) : 0, bv = !b ? 0 : l === 'その他' ? b.filter(x => !order.slice(0, -1).includes(x.label)).reduce((n, x) => n + x.v, 0) : (b.find(x => x.label === l) || { v: 0 }).v;
+        return `<span><span class="sw" style="background:${col(l)}"></span>${esc(l)}<b class="num">${Math.round(v / t * 100)}%</b>${bt ? `<span class="muted">${esc(list[1][0])} ${Math.round(bv / bt * 100)}%</span>` : ''}</span>`; }).join('')}</div>`; };
   const card = (title, body, sub) => `<div class="card card-p"><div class="card-h"><h3>${title}</h3></div>${sub ? `<div class="small muted" style="margin:-4px 0 8px">${sub}</div>` : ''}${body}</div>`;
   const tiles = list => `<div class="an-tiles">${list.map(([l, v, p, sub]) => `<div class="an-tile"><div class="l">${l}</div><div class="v num">${v}</div>${sub != null ? `<div class="small muted">${sub}</div>` : p === undefined ? '' : `<div class="small ${pctCls(p)}">前年比 ${pctTxt(p)}</div>`}</div>`).join('')}</div>`;
   // 曜日・時間帯（訪問数の合計）。いちばん多い棒を濃く、棒に触れると訪問数が出る
@@ -5732,14 +5761,17 @@ function vAnalyticsProd() {
   const pqOf = ms => { const g = {}; MONTHLY.forEach(r => { if (!ms.includes(r[0])) return; if (/^pg[TUSER]$/.test(r[1])) { const o = g[r[2]] || (g[r[2]] = { T: 0, U: 0, S: 0, E: 0, R: 0, V: 0 }); o[r[1][2]] += r[4]; } }); MONTHLY.forEach(r => { if (ms.includes(r[0]) && r[1] === 'page' && g[r[2]]) g[r[2]].V += r[4]; }); return g; };
   const pqA = pqOf(curMs), pqB = pqOf(lyMs), pqRows = Object.entries(pqA).filter(([k, o]) => o.V && pageLab(k) != null).sort((a, b) => b[1].V - a[1].V).slice(0, 15);
   const pr = (a, b) => b ? Math.round(a / b * 100) : null;
+  const cbar = p => p == null ? '' : `<span class="an-cbar"><i style="width:${Math.min(100, p)}%"></i></span>`;   // 表の割合に添える短い棒（2026-12-18 本人「これも改善」）
   const pqCard = `<div class="card card-p an-wide"><div class="card-h"><h3>ページごとの読まれ方（${PL}）</h3></div><div class="small muted" style="margin:-4px 0 8px">しっかり読まれた＝10秒以上いた・2ページ以上見た訪問の割合／最後まで＝ページの9割まで下に進んだ割合</div>
     ${pqRows.length ? `<table class="tbl"><thead><tr><th>ページ</th><th class="num">閲覧数</th><th class="num">1人あたりの時間</th><th class="num">しっかり読まれた</th><th class="num">最後まで</th></tr></thead><tbody>${pqRows.map(([k, o]) => { const b = pqB[k], t = o.U ? o.T / o.U : 0, e = pr(o.E, o.S), r = Math.min(100, pr(o.R, o.V)), eb = b ? pr(b.E, b.S) : null;
-      return `<tr title="${esc(k)}"><td style="max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(pageLab(k))}</b></td><td class="num">${o.V.toLocaleString()}</td><td class="num">${t ? fmtSec(t) : '—'}</td><td class="num">${e == null ? '—' : e + '%'}${eb == null || partial ? '' : `<span class="small muted">（前年 ${eb}%）</span>`}</td><td class="num">${r == null ? '—' : r + '%'}</td></tr>`; }).join('')}</tbody></table>` : `<div class="empty small">${isY ? 'この期間' : 'この月'}の記録はありません</div>`}</div>`;
+      return `<tr title="${esc(k)}"><td style="max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(pageLab(k))}</b></td><td class="num">${o.V.toLocaleString()}</td><td class="num">${t ? fmtSec(t) : '—'}</td><td class="num">${cbar(e)}${e == null ? '—' : e + '%'}${eb == null || partial ? '' : `<span class="small muted">（前年 ${eb}%）</span>`}</td><td class="num">${cbar(r)}${r == null ? '—' : r + '%'}</td></tr>`; }).join('')}</tbody></table>` : `<div class="empty small">${isY ? 'この期間' : 'この月'}の記録はありません</div>`}</div>`;
   const devLab = k => { const [d, p] = String(k).split('|'); return d === anDev ? pageLab(p) : null; };
   const devPageCard = `<div class="card card-p"><div class="card-h" style="flex-wrap:wrap;gap:8px"><h3>端末ごとの人気ページ（${PL}）</h3><span class="sp"></span><div class="seg">${[['mobile', 'スマホ'], ['desktop', 'PC']].map(([k, l]) => `<button class="${k === anDev ? 'on' : ''}" data-act="anDev" data-v="${k}">${l}</button>`).join('')}</div></div>
     ${rankList('devpage', devLab, 10, '', mon(curMs, 'devpage', devLab).reduce((n, r) => n + r.v, 0))}</div>`;
   const geoCard = `<div class="card card-p"><div class="card-h" style="flex-wrap:wrap;gap:8px"><h3>国・言語（${PL}）</h3><span class="sp"></span><div class="seg">${[['country', '国'], ['lang', '言語']].map(([k, l]) => `<button class="${k === anGeo ? 'on' : ''}" data-act="anGeo" data-v="${k}">${l}</button>`).join('')}</div></div>
-    ${rankList(anGeo === 'lang' ? 'lang' : 'country', geoLab, 10, '', mon(curMs, anGeo === 'lang' ? 'lang' : 'country', geoLab).reduce((n, r) => n + r.v, 0))}</div>`;
+    ${(() => { const kd = anGeo === 'lang' ? 'lang' : 'country', home = anGeo === 'lang' ? 'Japanese' : 'Japan', hl = anGeo === 'lang' ? '日本語' : '日本', ol = anGeo === 'lang' ? 'ほかの言語' : '海外', all = mon(curMs, kd, geoLab), hv = all.filter(r => r.key === home).reduce((n, r) => n + r.v, 0), ov = all.filter(r => r.key !== home).reduce((n, r) => n + r.v, 0), lab = k => k === home ? null : geoLab(k);
+      // 日本が9割を超えて、ほかの棒が細くなりすぎるので、日本とそれ以外の帯＋それ以外だけの順位にする（2026-12-18）
+      return splitBar([['', [{ label: hl, v: hv }, { label: ol, v: ov }]]]) + (ov ? `<h4 class="small muted" style="margin:14px 0 4px">${ol}の内訳</h4>${rankList(kd, lab, 10, '', ov)}` : ''); })()}</div>`;
   const usrOf = (ms, k) => MONTHLY.reduce((n, r) => ms.includes(r[0]) && r[1] === 'usr' && r[2] === k ? n + r[4] : n, 0);
   const rpA = Math.max(0, usrOf(curMs, 'active') - usrOf(curMs, 'new')), rpB = Math.max(0, usrOf(lyMs, 'active') - usrOf(lyMs, 'new')), rpS = usrOf(curMs, 'active') ? Math.round(rpA / usrOf(curMs, 'active') * 100) : null;
   // 2026-12-18 本人「ここらへんも実装しようか」
@@ -5750,11 +5782,15 @@ function vAnalyticsProd() {
     return `<div class="card card-p"><div class="card-h" style="flex-wrap:wrap;gap:8px"><h3>${title}（${PL}）</h3><span class="sp"></span>${opts.length ? segOf(act, s, opts) : ''}</div><div class="small muted" style="margin:-4px 0 8px">${sub}</div>${rankList(kind, L, 8, '', mon(curMs, kind, L).reduce((n, r) => n + r.v, 0))}</div>`; };
   const srcLab = k => SRC_LABEL[k] || k;
   const srcCard = pairCard('来た場所ごとの入口ページ', '訪問数', 'srcpage', 'anSrc', anSrc, firstOf('srcpage', srcLab, 5).filter(o => o[0] !== '(not set)'), pageLab);
-  const nrCard = pairCard('初めての人とリピーター', '見られたページ', 'nrpage', 'anNr', anNr, [['new', '初めて'], ['returning', 'リピーター']], pageLab);
+  // 初めての人とリピーター：切り替えずに、ページごとに2本の棒で比べる（それぞれの閲覧数の中での割合。2026-12-18 本人「これも改善」）
+  const nrCard = (() => { const g = {}, t = { new: 0, returning: 0 }; MONTHLY.forEach(r => { if (!curMs.includes(r[0]) || r[1] !== 'nrpage') return; const i = String(r[2]).indexOf('|'), w = String(r[2]).slice(0, i), l = pageLab(String(r[2]).slice(i + 1)); if (!(w in t) || l == null) return; t[w] += r[4]; (g[l] = g[l] || { new: 0, returning: 0 })[w] += r[4]; });
+    const rows = Object.entries(g).sort((a, b) => (b[1].new + b[1].returning) - (a[1].new + a[1].returning)).slice(0, 8), P = (o, w) => t[w] ? Math.round(o[w] / t[w] * 100) : 0, mx = Math.max(1, ...rows.map(([, o]) => Math.max(P(o, 'new'), P(o, 'returning'))));
+    return `<div class="card card-p"><div class="card-h"><h3>初めての人とリピーター（${PL}）</h3></div><div class="an-leg" style="margin:-4px 0 10px"><span><span class="sw" style="background:var(--viz1)"></span>初めて</span><span><span class="sw" style="background:var(--viz2)"></span>リピーター</span></div>
+      ${rows.length ? `<div class="an-pb">${rows.map(([l, o]) => `<div class="pb-row"><b>${esc(l)}</b>${[['new', 'var(--viz1)', '初めて'], ['returning', 'var(--viz2)', 'リピーター']].map(([w, c, n]) => `<div class="pb" title="${n}：${o[w].toLocaleString()}回（${P(o, w)}%）"><span class="tr"><i style="width:${P(o, w) / mx * 100}%;background:${c}"></i></span><span class="num">${P(o, w)}%</span></div>`).join('')}</div>`).join('')}</div>` : `<div class="empty small">${isY ? 'この期間' : 'この月'}の記録はありません</div>`}</div>`; })();
   const cityCard = pairCard('地域ごとの人気ページ', '見られたページ（国内）', 'citypage', 'anCity', anCity, firstOf('citypage', cityLabel, 5).filter(o => o[1]), pageLab);
   const firstCard = card(`初めて知った経路（${PL}）`, rankList('first', k => k === '(not set)' ? null : srcLab(k), 10, '', totOf('first')), '新しく来た人が、最初にHPに来たときにいた場所');
   const AGE_L = { '18-24': '18〜24歳', '25-34': '25〜34歳', '35-44': '35〜44歳', '45-54': '45〜54歳', '55-64': '55〜64歳', '65+': '65歳以上' }, GEN_L = { male: '男性', female: '女性' };
-  const ageCard = hasK('age') && mon(curMs, 'age', k => AGE_L[k] || null).length ? `<div class="card card-p"><div class="card-h"><h3>年齢・性別（${PL}）</h3></div><div class="small muted" style="margin:-4px 0 8px">年齢がわかった人だけ（閲覧者の${(() => { const a = mon(curMs, 'age').reduce((n, r) => n + r.v, 0), k = mon(curMs, 'age', k => AGE_L[k] || null).reduce((n, r) => n + r.v, 0); return a ? Math.round(k / a * 100) : 0; })()}%）</div>${rankList('age', k => AGE_L[k] || null, 6, '', mon(curMs, 'age', k => AGE_L[k] || null).reduce((n, r) => n + r.v, 0))}<div style="margin-top:12px">${donut(mon(curMs, 'gender', k => GEN_L[k] || null), mon(lyMs, 'gender', k => GEN_L[k] || null))}</div></div>` : '';
+  const ageCard = hasK('age') && mon(curMs, 'age', k => AGE_L[k] || null).length ? `<div class="card card-p"><div class="card-h"><h3>年齢・性別（${PL}）</h3></div><div class="small muted" style="margin:-4px 0 8px">年齢がわかった人だけ（閲覧者の${(() => { const a = mon(curMs, 'age').reduce((n, r) => n + r.v, 0), k = mon(curMs, 'age', k => AGE_L[k] || null).reduce((n, r) => n + r.v, 0); return a ? Math.round(k / a * 100) : 0; })()}%）</div>${bars(Object.keys(AGE_L).map(k => ({ t: AGE_L[k], l: AGE_L[k].replace('歳', '').replace('以上', '〜'), v: mon(curMs, 'age', x => x === k ? AGE_L[k] : null).reduce((n, r) => n + r.v, 0) })), true)}<div style="margin-top:14px">${splitBar([['', mon(curMs, 'gender', k => GEN_L[k] || null)]], false)}</div></div>` : '';
   const campLab = k => !k || /^\(/.test(k) || /\./.test(k) || k === 'exportRelatedLink' ? null : k;   // GA4が自動で付ける名前・迷惑なアクセスの名前は除く
   const campCard = mon(curMs, 'camp', campLab).length ? card(`投稿ごとの効果（${PL}）`, rankList('camp', campLab, 10, '', mon(curMs, 'camp', campLab).reduce((n, r) => n + r.v, 0)), 'リンクに目印を付けた投稿から来た訪問数') : '';
   const OS_L = { iOS: 'iPhone・iPad', Android: 'Android', Windows: 'Windows', Macintosh: 'Mac', 'Chrome OS': 'Chromebook', Linux: 'Linux' };
@@ -5764,12 +5800,37 @@ function vAnalyticsProd() {
   const dpTop = (() => { const g = {}; dpIn(from, to).forEach(r => { const l = pageLab(r[1]); if (l != null) g[l] = (g[l] || 0) + r[2]; }); return Object.entries(g).sort((a, b) => b[1] - a[1]).slice(0, 8).map(x => x[0]); })();
   const dpSel = dpTop.includes(anDp) ? anDp : dpTop[0] || '';
   const dpCard = (() => { if (!DP.length) return ''; const per = {}, perB = {}; dpIn(from, to).forEach(r => { if (pageLab(r[1]) === dpSel) per[r[0]] = (per[r[0]] || 0) + r[2]; }); dpIn(lyFrom, lyTo).forEach(r => { if (pageLab(r[1]) === dpSel) perB[r[0]] = (perB[r[0]] || 0) + r[2]; });
-    const days = []; for (let d = parse(from); key(d) <= to; d = addDays(d, 1)) days.push(key(d)); const mx = Math.max(1, ...days.map(d => per[d] || 0)), tA = days.reduce((n, d) => n + (per[d] || 0), 0), tB = Object.values(perB).reduce((n, v) => n + v, 0);
+    const days = []; for (let d = parse(from); key(d) <= to; d = addDays(d, 1)) days.push(key(d)); // 1年を選んだときは365本では読めないので、7日ずつの棒にする（2026-12-18 本人「1〜5を直して」）
+    const units = []; for (let i = 0; i < days.length; i += isY ? 7 : 1) { const w = days.slice(i, i + (isY ? 7 : 1)); units.push({ a: w[0], b: w[w.length - 1], v: w.reduce((n, d) => n + (per[d] || 0), 0) }); }
+    const mx = Math.max(1, ...units.map(u => u.v)), tA = days.reduce((n, d) => n + (per[d] || 0), 0), tB = Object.values(perB).reduce((n, v) => n + v, 0);
     const pk = days.reduce((b, d) => (per[d] || 0) > (per[b] || 0) ? d : b, days[0]);
     return `<div class="card card-p an-wide"><div class="card-h"><h3>日ごとの人気ページ（${PL}）</h3></div><div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px">${dpTop.map(l => `<button class="btn sm${l === dpSel ? ' pri' : ''}" data-act="anDp" data-v="${esc(l)}">${esc(l)}</button>`).join('')}</div>
       ${dpTop.length ? `<div class="small muted" style="margin-bottom:8px">${esc(dpSel)}　${tA.toLocaleString()}回（${tB ? `前年の同じ時期 ${tB.toLocaleString()}回` : '前年の記録なし'}）${per[pk] ? `・いちばん多い日 ${md(pk)} ${per[pk].toLocaleString()}回` : ''}</div>
-      <div style="display:flex;align-items:flex-end;gap:${isY ? 0 : 2}px;height:120px">${days.map(d => `<div title="${md(d)} ${(per[d] || 0).toLocaleString()}回" style="flex:1;min-width:0;height:${(per[d] || 0) / mx * 100}%;background:var(--brand);opacity:${per[d] ? 1 : .15};${per[d] ? '' : 'height:2px;'}border-radius:2px 2px 0 0"></div>`).join('')}</div>
+      <div style="display:flex;align-items:flex-end;gap:2px;height:120px">${units.map(u => `<div title="${md(u.a)}${u.b !== u.a ? `〜${md(u.b)}` : ''} ${u.v.toLocaleString()}回" style="flex:1;min-width:0;height:${u.v / mx * 100}%;background:var(--brand);opacity:${u.v ? 1 : .15};${u.v ? '' : 'height:2px;'}border-radius:2px 2px 0 0"></div>`).join('')}</div>
       <div class="row small muted" style="justify-content:space-between;margin-top:4px"><span>${md(from)}</span><span>${md(to)}</span></div>` : `<div class="empty small">${isY ? 'この期間' : 'この月'}の記録はありません</div>`}</div>`; })();
+  // 2026-12-18 本人「A〜Eを足して」
+  // 数字の組（S訪問・Eしっかり読まれた訪問・T時間・U閲覧者）をキーごとに足す
+  const qOf = (pre, ms) => { const g = {}; MONTHLY.forEach(r => { if (!ms.includes(r[0]) || String(r[1]).length !== pre.length + 1 || !String(r[1]).startsWith(pre)) return; const o = g[r[2]] || (g[r[2]] = { S: 0, E: 0, T: 0, U: 0 }); o[r[1].slice(-1)] += r[4]; }); return g; };
+  const noRec = `<div class="empty small">${isY ? 'この期間' : 'この月'}の記録はありません</div>`;
+  // A. どのページで押されたか
+  const lkOpts = (() => { const o = []; mon(curMs, 'linkpage', k => linkLab(String(k).split('|')[0])).forEach(r => { if (o.length < 4) o.push(r.label); }); if (hasK('dlpage')) o.push('PDFなど'); return o; })();
+  const lkSel = lkOpts.includes(anLk) ? anLk : lkOpts[0] || '';
+  const lkCard = !hasK('linkpage') ? '' : `<div class="card card-p"><div class="card-h"><h3>押されたページ（${PL}）</h3></div><div class="row" style="gap:6px;flex-wrap:wrap;margin:-4px 0 10px">${lkOpts.map(l => `<button class="btn sm${l === lkSel ? ' pri' : ''}" data-act="anLk" data-v="${esc(l)}">${esc(l)}</button>`).join('')}</div>
+    ${lkSel === 'PDFなど' ? rankList('dlpage', pageLab, 8, '', totOf('dlpage')) : (() => { const L = k => { const i = String(k).indexOf('|'); return linkLab(String(k).slice(0, i)) === lkSel ? pageLab(String(k).slice(i + 1)) : null; }; return rankList('linkpage', L, 8, '', mon(curMs, 'linkpage', L).reduce((n, r) => n + r.v, 0)); })()}</div>`;
+  // D. 前に見ていたページ（最初は御祈祷のページ）
+  const pvOpts = firstOf('prevpage', pageLab, 6).filter(o => o[1]), pvSel = pvOpts.some(o => o[0] === anPrev) ? anPrev : ((pvOpts.find(o => /祈祷|祈願/.test(o[1])) || pvOpts[0] || [''])[0]);
+  const prevCard = !hasK('prevpage') ? '' : (() => { const L = pairLab(pvSel, pageLab); return `<div class="card card-p"><div class="card-h"><h3>前に見ていたページ（${PL}）</h3></div><div class="row" style="gap:6px;flex-wrap:wrap;margin:-4px 0 10px">${pvOpts.map(([k, l]) => `<button class="btn sm${k === pvSel ? ' pri' : ''}" data-act="anPrev" data-v="${esc(k)}">${esc(l)}</button>`).join('')}</div>${rankList('prevpage', L, 8, '', mon(curMs, 'prevpage', L).reduce((n, r) => n + r.v, 0))}</div>`; })();
+  // B. 来た場所ごとの読まれ方 ／ C. 入口ページですぐ帰った割合
+  const qTable = (pre, lab, head, cols) => { const A = qOf(pre, curMs), B = qOf(pre, lyMs), g = {}; Object.entries(A).forEach(([k, o]) => { const l = lab(k); if (l == null) return; const x = g[l] || (g[l] = { S: 0, E: 0, T: 0, U: 0, bS: 0, bE: 0 }); ['S', 'E', 'T', 'U'].forEach(c => x[c] += o[c]); if (B[k]) { x.bS += B[k].S; x.bE += B[k].E; } });
+    const rows = Object.entries(g).filter(([, o]) => o.S).sort((a, b) => b[1].S - a[1].S).slice(0, 10);
+    return rows.length ? `<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>${head}</th><th class="num">訪問数</th>${cols.map(c => `<th class="num">${c[0]}</th>`).join('')}</tr></thead><tbody>${rows.map(([l, o]) => `<tr><td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(l)}</b></td><td class="num">${o.S.toLocaleString()}</td>${cols.map(c => `<td class="num">${c[1](o)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : noRec; };
+  const engP = o => pr(o.E, o.S), lyNote = (p, b) => b == null || partial ? '' : `<span class="small muted">（前年 ${b}%）</span>`;
+  const sqCard = !hasK('sqS') ? '' : card(`来た場所ごとの読まれ方（${PL}）`, qTable('sq', k => k === '(not set)' ? null : srcLab(k), '来た場所', [['しっかり読まれた', o => `${cbar(engP(o))}${engP(o)}%${lyNote(engP(o), o.bS ? pr(o.bE, o.bS) : null)}`], ['1人あたりの時間', o => o.U ? fmtSec(o.T / o.U) : '—']]), 'しっかり読まれた＝10秒以上いた・2ページ以上見た訪問の割合');
+  const lpCard = !hasK('lpS') ? '' : card(`入口ページですぐ帰った割合（${PL}）`, qTable('lp', pageLab, '入口ページ', [['すぐ帰った', o => { const p = 100 - engP(o), b = o.bS ? 100 - pr(o.bE, o.bS) : null; return `${cbar(p)}${p}%${lyNote(p, b)}`; }]]), '最初に開いたページで、10秒たたずに何もせず帰った訪問の割合');
+  // E. 曜日×時間帯（濃いほど多い）
+  const dhMap = (() => { if (!hasK('dh')) return ''; const v = {}; MONTHLY.forEach(r => { if (curMs.includes(r[0]) && r[1] === 'dh') v[r[2]] = (v[r[2]] || 0) + r[4]; }); const mx = Math.max(1, ...Object.values(v)); if (!Object.keys(v).length) return '';
+    return `<div class="card card-p an-wide"><div class="card-h"><h3>曜日×時間帯（${PL}）</h3></div><div class="small muted" style="margin:-4px 0 10px">訪問数。色が濃いほど多い</div><div class="an-dhm"><span></span>${Array.from({ length: 24 }, (_, h) => `<span class="hh">${h % 3 ? '' : h}</span>`).join('')}
+      ${[1, 2, 3, 4, 5, 6, 0].map(d => `<span class="hd"${d === 0 ? ' style="color:var(--red)"' : ''}>${WD[d]}</span>${Array.from({ length: 24 }, (_, h) => { const x = v[d + '|' + h] || 0; return `<i title="${WD[d]}曜日 ${h}時台 ${x.toLocaleString()}" style="background:var(--brand);opacity:${x ? (0.08 + 0.92 * x / mx).toFixed(2) : 0.03}"></i>`; }).join('')}`).join('')}</div></div>`; })();
   const gaMore2 = hasK('srcpage') ? `${dpCard}<div class="an-pair">${srcCard}${nrCard}</div><div class="an-pair">${cityCard}${firstCard}</div><div class="an-pair">${osCard}${ageCard || campCard || ''}</div>${ageCard && campCard ? `<div class="an-pair">${campCard}</div>` : ''}` : '';
   if (!HP_NOW.data && !HP_NOW.loading && !HP_NOW.err) loadHpNow();
   const N = HP_NOW.data, nowCard = `<div class="card card-p an-wide"><div class="card-h"><h3>今見ている人</h3><span class="small muted" style="margin-left:8px">直近30分</span><span class="sp"></span><button class="btn sm" data-act="hpNowReload">更新</button></div>
@@ -6016,7 +6077,7 @@ function vAnalyticsProd() {
     </div>
     <div class="an-pair">
       ${card(`流入経路（${PL}）`, rankList('channel', chLab, 10, '', mon(curMs, 'channel', chLab).reduce((n, r) => n + r.v, 0)), '訪問数と割合')}
-      ${card(`端末（${PL}）`, donut(devOf(curMs), devOf(lyMs)), '訪問の割合')}
+      ${card(`端末（${PL}）`, splitBar([[PL, devOf(curMs)], ['前年', devOf(lyMs)]]), '訪問の割合')}
     </div>
     <div class="an-pair">
     ${card(`人気ページ（${PL}）`, rankList('page', pageLab, 15, 'ページ閲覧数。', sum(from, to, 'pv')), 'よく見られたページ')}
@@ -6025,7 +6086,10 @@ function vAnalyticsProd() {
     </div>
     ${gaMore}
     ${gaMore2}
+    ${lkCard || prevCard ? `<div class="an-pair">${lkCard}${prevCard}</div>` : ''}
+    ${sqCard || lpCard ? `<div class="an-pair">${sqCard}${lpCard}</div>` : ''}
     ${dhCard}
+    ${dhMap}
   </div>`;
 }
 /* 年月を選ぶ窓（見出しの「2026年10月」を押すと開く）。各月には折れ線で選んでいる数字の合計を小さく出す */
@@ -6087,6 +6151,8 @@ if (PROD) {
     anDev(el) { anDev = el.dataset.v; render(); },
     anDp(el) { anDp = el.dataset.v; render(); },
     anSrc(el) { anSrc = el.dataset.v; render(); },
+    anLk(el) { anLk = el.dataset.v; render(); },
+    anPrev(el) { anPrev = el.dataset.v; render(); },
     anNr(el) { anNr = el.dataset.v; render(); },
     anCity(el) { anCity = el.dataset.v; render(); },
     anOs(el) { anOs = el.dataset.v; render(); },
