@@ -4227,7 +4227,7 @@ async function afterLogin(r) {
 }
 
 /* ── 新しい版が出たら自動で読み直す（ホーム画面に追加した神社くんも、開き直したときに新しくなる） ── */
-const BUILD = '20261217224230';
+const BUILD = '20261218103603';
 const REJI_PAGE = false;   // レジ専用の入口（reji.html）のとき true。build.py が書き換える
 const pageStamp = Date.parse(document.lastModified) || Date.now();   // 開いている画面ファイルの日付
 async function checkUpdate() {
@@ -5314,7 +5314,7 @@ if (PROD) {
    - 並びはマーケティングで大事な順（2026-11-02）。Search Console と「行動した数」は公式HP刷新まで欄だけ先に置く
    - 第一弾が実運用に乗るまでは管理者だけに見せる（2026-10-31 本人決定）
    ========================================================= */
-let AN = { data: null, loading: false, err: '' }, anMonth = ym(TODAY), anMetric = 'se', anRange = '1m', anArea = 'city', anSpan = 'm', anPicked = false;   // anSpan：m＝1か月、y＝1年（数字と表の集計の長さ）
+let AN = { data: null, loading: false, err: '' }, anMonth = ym(TODAY), anMetric = 'se', anRange = '1m', anArea = 'city', anDev = 'mobile', anGeo = 'country', anSpan = 'm', anPicked = false;   // anSpan：m＝1か月、y＝1年（数字と表の集計の長さ）
 /* 上の4つの数字と折れ線で追う数字。並びは上段＝閲覧の回数（ページ閲覧数・検索からの訪問数）、下段＝人（閲覧者数・新規閲覧者数）（2026-11-02 本人） */
 const AN_METRICS = [['pv', 'ページ閲覧数', '見られたページの合計'], ['se', '検索からの訪問数', 'Google・Yahoo!などの検索結果からHPに来た回数'], ['u', '閲覧者数', 'HPを見た人の数。週や月の数字は日ごとの人数の合計'], ['nu', '新規閲覧者数', '初めてHPに来た人の数']];
 /* HP側で計測を入れてもらうボタン（公式HP刷新のとき制作会社に頼むイベント名） */
@@ -5711,6 +5711,31 @@ function vAnalyticsProd() {
   const hrTot = hr.reduce((n, r) => n + r.v, 0), band = (a, b) => hr.slice(a, b).reduce((n, r) => n + r.v, 0);
   // 営業時間（9〜17時。2026-12-01 本人）で分ける。時間外に見ている割合がわかる
   const bands = [['開門前', '6〜9時', 6, 9], ['営業時間', '9〜17時', 9, 17], ['閉門後', '17〜24時', 17, 24], ['深夜', '0〜6時', 0, 6]].map(([l, t, a, b]) => `<span class="an-band"><b>${l}</b><span class="muted">${t}</span><b class="num">${pc(band(a, b), hrTot)}</b></span>`).join('');
+  // GA4の拡張計測機能から（2026-12-18 本人「これを神社くんに反映させたい」）：外へのリンク・ダウンロード・ページごとの読まれ方・端末別の人気ページ・国と言語・リピーター
+  const LINK_LABEL = { 'www.google.com': 'Googleマップ', 'maps.google.com': 'Googleマップ', 'goo.gl': 'Googleマップ', 'maps.app.goo.gl': 'Googleマップ', 'www.instagram.com': 'Instagram', 'www.facebook.com': 'Facebook', 'line.me': 'LINE', 'page.line.me': 'LINE', 'lin.ee': 'LINE', 'www.youtube.com': 'YouTube', 'youtu.be': 'YouTube', 'x.com': 'X', 'twitter.com': 'X', '10jinja.tokyo': '東京十社', 'www.tokyo-jinjacho.or.jp': '東京都神社庁' };
+  const linkLab = k => !k || k === '(not set)' ? null : LINK_LABEL[k] || k.replace(/^www\./, '');
+  const dlLab = k => { if (!k || k === '(not set)') return null; let s = String(k).split('/').pop(); try { s = decodeURIComponent(s); } catch (e) {} return s; };
+  const COUNTRY_LABEL = { Japan: '日本', 'United States': 'アメリカ', Taiwan: '台湾', China: '中国', 'South Korea': '韓国', 'Hong Kong': '香港', Singapore: 'シンガポール', Thailand: 'タイ', Australia: 'オーストラリア', 'United Kingdom': 'イギリス', France: 'フランス', Germany: 'ドイツ', Canada: 'カナダ', Philippines: 'フィリピン', Vietnam: 'ベトナム', Malaysia: 'マレーシア', Indonesia: 'インドネシア', India: 'インド', Italy: 'イタリア', Spain: 'スペイン', Netherlands: 'オランダ', Brazil: 'ブラジル' };
+  const LANG_LABEL = { Japanese: '日本語', English: '英語', Chinese: '中国語', Korean: '韓国語', Thai: 'タイ語', French: 'フランス語', German: 'ドイツ語', Spanish: 'スペイン語', Vietnamese: 'ベトナム語', Indonesian: 'インドネシア語', Italian: 'イタリア語', Portuguese: 'ポルトガル語', Russian: 'ロシア語' };
+  const geoLab = k => !k || k === '(not set)' ? null : (anGeo === 'lang' ? LANG_LABEL : COUNTRY_LABEL)[k] || k;
+  const hasK = kind => MONTHLY.some(r => r[1] === kind);
+  const totOf = kind => mon(curMs, kind).reduce((n, r) => n + r.v, 0);
+  const linkCard = card(`外へのリンク（${PL}）`, rankList('link', linkLab, 10, '', totOf('link')), 'HPから外のサイトへ押された回数（電話番号は入らない）');
+  const dlCard = card(`ダウンロード（${PL}）`, rankList('dl', dlLab, 10, '', totOf('dl')), 'PDFなどのファイルが開かれた回数');
+  const pqOf = ms => { const g = {}; MONTHLY.forEach(r => { if (!ms.includes(r[0])) return; if (/^pg[TUSER]$/.test(r[1])) { const o = g[r[2]] || (g[r[2]] = { T: 0, U: 0, S: 0, E: 0, R: 0, V: 0 }); o[r[1][2]] += r[4]; } }); MONTHLY.forEach(r => { if (ms.includes(r[0]) && r[1] === 'page' && g[r[2]]) g[r[2]].V += r[4]; }); return g; };
+  const pqA = pqOf(curMs), pqB = pqOf(lyMs), pqRows = Object.entries(pqA).filter(([k, o]) => o.V && pageLab(k) != null).sort((a, b) => b[1].V - a[1].V).slice(0, 15);
+  const pr = (a, b) => b ? Math.round(a / b * 100) : null;
+  const pqCard = `<div class="card card-p an-wide"><div class="card-h"><h3>ページごとの読まれ方（${PL}）</h3></div><div class="small muted" style="margin:-4px 0 8px">しっかり読まれた＝10秒以上いた・2ページ以上見た訪問の割合／最後まで＝ページの9割まで下に進んだ割合</div>
+    ${pqRows.length ? `<table class="tbl"><thead><tr><th>ページ</th><th class="num">閲覧数</th><th class="num">1人あたりの時間</th><th class="num">しっかり読まれた</th><th class="num">最後まで</th></tr></thead><tbody>${pqRows.map(([k, o]) => { const b = pqB[k], t = o.U ? o.T / o.U : 0, e = pr(o.E, o.S), r = Math.min(100, pr(o.R, o.V)), eb = b ? pr(b.E, b.S) : null;
+      return `<tr title="${esc(k)}"><td style="max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(pageLab(k))}</b></td><td class="num">${o.V.toLocaleString()}</td><td class="num">${t ? fmtSec(t) : '—'}</td><td class="num">${e == null ? '—' : e + '%'}${eb == null || partial ? '' : `<span class="small muted">（前年 ${eb}%）</span>`}</td><td class="num">${r == null ? '—' : r + '%'}</td></tr>`; }).join('')}</tbody></table>` : `<div class="empty small">${isY ? 'この期間' : 'この月'}の記録はありません</div>`}</div>`;
+  const devLab = k => { const [d, p] = String(k).split('|'); return d === anDev ? pageLab(p) : null; };
+  const devPageCard = `<div class="card card-p"><div class="card-h" style="flex-wrap:wrap;gap:8px"><h3>端末ごとの人気ページ（${PL}）</h3><span class="sp"></span><div class="seg">${[['mobile', 'スマホ'], ['desktop', 'PC']].map(([k, l]) => `<button class="${k === anDev ? 'on' : ''}" data-act="anDev" data-v="${k}">${l}</button>`).join('')}</div></div>
+    ${rankList('devpage', devLab, 10, '', mon(curMs, 'devpage', devLab).reduce((n, r) => n + r.v, 0))}</div>`;
+  const geoCard = `<div class="card card-p"><div class="card-h" style="flex-wrap:wrap;gap:8px"><h3>国・言語（${PL}）</h3><span class="sp"></span><div class="seg">${[['country', '国'], ['lang', '言語']].map(([k, l]) => `<button class="${k === anGeo ? 'on' : ''}" data-act="anGeo" data-v="${k}">${l}</button>`).join('')}</div></div>
+    ${rankList(anGeo === 'lang' ? 'lang' : 'country', geoLab, 10, '', mon(curMs, anGeo === 'lang' ? 'lang' : 'country', geoLab).reduce((n, r) => n + r.v, 0))}</div>`;
+  const usrOf = (ms, k) => MONTHLY.reduce((n, r) => ms.includes(r[0]) && r[1] === 'usr' && r[2] === k ? n + r[4] : n, 0);
+  const rpA = Math.max(0, usrOf(curMs, 'active') - usrOf(curMs, 'new')), rpB = Math.max(0, usrOf(lyMs, 'active') - usrOf(lyMs, 'new')), rpS = usrOf(curMs, 'active') ? Math.round(rpA / usrOf(curMs, 'active') * 100) : null;
+  const gaMore = hasK('usr') ? `<div class="an-pair">${linkCard}${dlCard}</div>${pqCard}<div class="an-pair">${devPageCard}${geoCard}</div>` : '';
   const dhCard = `<div class="card card-p an-wide"><div class="card-h"><h3>曜日・時間帯（${PL}）</h3></div>${dow.some(r => r.v) ? `<div class="an-dh"><div><div class="small muted" style="margin:0 0 10px">曜日：多いのは${peak(dow)}</div>${bars(dow, true)}</div><div><div class="small muted" style="margin:0 0 10px">時間帯：多いのは${peak(hr)}</div>${bars(hr)}<div class="an-bands">${bands}</div></div></div>` : `<div class="empty small">${isY ? 'この期間' : 'この月'}の記録はありません</div>`}</div>`;
   const later = t => `<div class="small muted" style="margin-top:10px">${t}</div>`;
   // 行動した数：HP側でボタンの計測が入ると、イベントとして自動で取り込まれる
@@ -5935,8 +5960,9 @@ function vAnalyticsProd() {
   <div class="row" style="margin-bottom:14px;gap:8px;flex-wrap:wrap">${periodBar}</div>
   <div class="grid4" style="margin-bottom:16px;grid-template-columns:repeat(2,minmax(0,1fr))">
     ${AN_METRICS.map(([k, l]) => { const a = sum(from, to, k), b = sum(lyFrom, lyTo, k); return kpi(`${l}（${PL}）`, a.toLocaleString(), pct(a, b), '前年の記録なし'); }).join('')}
-    ${kpi(`1人あたりページ閲覧数（${PL}）`, `${ppA.toFixed(1)}<span style="font-size:14px;font-weight:600;margin-left:2px">ページ</span>`, pct(ppA, ppB), '前年の記録なし')}
+    <div style="grid-column:1/-1;display:grid;gap:inherit;grid-template-columns:repeat(${hasK('usr') ? 3 : 2},minmax(0,1fr))">${kpi(`1人あたりページ閲覧数（${PL}）`, `${ppA.toFixed(1)}<span style="font-size:14px;font-weight:600;margin-left:2px">ページ</span>`, pct(ppA, ppB), '前年の記録なし')}
     ${kpi(`平均滞在時間（${PL}）`, etA ? fmtSec(etA) : '—', etA ? pct(etA, etB) : null, '前年の記録なし')}
+    ${hasK('usr') ? kpi(`リピーター（${PL}）`, `${rpA.toLocaleString()}<span style="font-size:14px;font-weight:600;margin-left:2px">人</span>${rpS == null ? '' : `<span style="font-size:13px;font-weight:600;margin-left:6px">（${rpS}%）</span>`}`, partial || !rpB ? null : pct(rpA, rpB), '閲覧者のうち前にも来た人') : ''}</div>
   </div>
   ${chartCard}
   <div class="grid2 an-grid">
@@ -5957,6 +5983,7 @@ function vAnalyticsProd() {
     <div class="card card-p"><div class="card-h" style="flex-wrap:wrap;gap:8px"><h3>地域（${PL}）</h3><span class="sp"></span><div class="seg">${[['city', '市区町村'], ['region', '都道府県']].map(([k, l]) => `<button class="${k === anArea ? 'on' : ''}" data-act="anArea" data-v="${k}">${l}</button>`).join('')}</div></div>
       ${anArea === 'city' ? rankList('city', cityLabel, 10, '上位10。訪問数（国内）。', mon(curMs, 'region', prefLabel).reduce((n, r) => n + r.v, 0)) : rankList('region', prefLabel, 10, '', mon(curMs, 'region', prefLabel).reduce((n, r) => n + r.v, 0))}</div>
     </div>
+    ${gaMore}
     ${dhCard}
   </div>`;
 }
@@ -6016,6 +6043,8 @@ if (PROD) {
     anSns(el) { anSns = el.dataset.v; render(); },
     anRange(el) { anRange = el.dataset.v; render(); },
     anArea(el) { anArea = el.dataset.v; render(); },
+    anDev(el) { anDev = el.dataset.v; render(); },
+    anGeo(el) { anGeo = el.dataset.v; render(); },
     anTab(el) { anTab = el.dataset.v; render(); },
     anRvMore() { anRvN += 10; render(); },
     anRvF(el) { anRvF = el.dataset.v; anRvN = 5; render(); },
