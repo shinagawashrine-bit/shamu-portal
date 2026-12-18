@@ -4227,7 +4227,7 @@ async function afterLogin(r) {
 }
 
 /* ── 新しい版が出たら自動で読み直す（ホーム画面に追加した神社くんも、開き直したときに新しくなる） ── */
-const BUILD = '20261217122418';
+const BUILD = '20261217224230';
 const REJI_PAGE = false;   // レジ専用の入口（reji.html）のとき true。build.py が書き換える
 const pageStamp = Date.parse(document.lastModified) || Date.now();   // 開いている画面ファイルの日付
 async function checkUpdate() {
@@ -4827,12 +4827,12 @@ async function loadSalesSummary(force) {
   finally { SUM.loading = false; if (route().r === 'juyo') render(); }
 }
 function vJuyoProd() {
-  const tab = ['stock', 'sales', 'items'].includes(S.ui.juyoTab) ? S.ui.juyoTab : 'stock';
-  const T = [['stock', '在庫'], ['sales', '出数と集計'], ['items', '授与品の登録']];
+  const tab = ['stock', 'items'].includes(S.ui.juyoTab) ? S.ui.juyoTab : 'stock';   // 出数と集計は分析へ移した（2026-12-17 本人）
+  const T = [['stock', '在庫'], ['items', '授与品の登録']];
   return `
   <div class="page-h"><h1>授与品</h1></div>
   <div class="tabs">${T.map(t => `<button class="${tab === t[0] ? 'on' : ''}" data-act="juyoTab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>
-  ${tab === 'stock' ? juyoStockProd() : tab === 'sales' ? juyoSalesProd() : juyoItemsProd()}`;
+  ${tab === 'stock' ? juyoStockProd() : juyoItemsProd()}`;
 }
 const activeItems = () => S.items.filter(i => i.active !== false);
 function juyoStockProd() {
@@ -5361,7 +5361,7 @@ async function loadAnalytics(force) {
     // 最初に開いたときは、取り込み済みの最後の日の月。月の初め（7日まで）は数字が少ないので前の月を出す
     const dl = a.data.daily, last = dl.length ? parse(dl[dl.length - 1][0]) : null;
     if (last && !anPicked) anMonth = ym(last.getDate() <= 7 ? new Date(last.getFullYear(), last.getMonth() - 1, 1) : last);
-    if (!a.tabSet) { a.tabSet = true; if (kgDays(a.data, 'p').length) anTab = 'kigan'; else if (nySeasons(a.data).length) anKg = 'ny'; }   // 最初に開くタブ：祈願の記録があれば祈願、なければHP
+    if (!a.tabSet) { a.tabSet = true; if (!kgDays(a.data, 'p').length && nySeasons(a.data).length) anKg = 'ny'; }   // 最初に開くタブは授与品
   } catch (e) { if (a !== AN) return; a.err = e.code === 'bad_action' ? '分析の受け口はまだ入っていません。次に受け口（Code.gs）を貼り直したときに使えるようになります。' : '読み込めませんでした（' + e.message + '）'; }
   finally { a.loading = false; a.at = Date.now(); if (a === AN && route().r === 'analytics') render(); }   // 失敗しても時刻を残す（続けて読み直さない）
 }
@@ -5382,8 +5382,9 @@ const cityLabel = k => k === '(not set)' ? null : CITY_LABEL[k.replace(/ City$/,
 const CAPITAL = ['Tokyo', 'Kanagawa', 'Saitama', 'Chiba'], prefLabel = k => k === '(not set)' ? null : CAPITAL.includes(k) ? PREF_LABEL[k] : 'その他';
 const fmtSec = s => s >= 60 ? `${Math.floor(s / 60)}分${pad(Math.round(s % 60))}秒` : `${Math.round(s)}秒`;
 /* 分析ページの上の見出しとタブ（祈願・HP・Googleマップ・SNS）。祈願はHPの前（2026-11-02 本人） */
-let anTab = 'hp';
-const AN_TABS = [['kigan', '祈願'], ['hp', 'HP'], ['map', 'Google'], ['sns', 'SNS'], ['task', 'タスク']];
+// 授与品の出数と集計も分析へ（2026-12-17 本人「授与品・祈願・HP・Google・SNS・タスク この順」）
+let anTab = 'juyo';
+const AN_TABS = [['juyo', '授与品'], ['kigan', '祈願'], ['hp', 'HP'], ['map', 'Google'], ['sns', 'SNS'], ['task', 'タスク']];
 function anHead() {
   return `<div class="page-h"><h1>分析</h1><span class="sp"></span></div>
   <div class="tabs" style="margin-bottom:14px">${AN_TABS.map(([k, l]) => `<button class="${k === anTab ? 'on' : ''}" data-act="anTab" data-v="${k}">${l}</button>`).join('')}</div>`;
@@ -5601,6 +5602,7 @@ function anSoon(title, items, note) {
   return `<div class="card card-p"><div class="card-h"><h3>${title}${AN_PRE}</h3></div><div class="an-tiles">${items.map(l => `<div class="an-tile"><div class="l">${l}</div><div class="v num">—</div></div>`).join('')}</div><div class="small muted" style="margin-top:10px">${note}</div></div>`;
 }
 function vAnalyticsProd() {
+  if (anTab === 'juyo') { if (!AN.data && !AN.loading && !AN.at) loadAnalytics(); return anHead() + juyoSalesProd(); }   // 授与品はレジの集計から
   if (anTab === 'task') return anTaskView();   // タスクは数字を使わない
   if (anTab === 'kigan' && AN.data && anKg === 'ny') return kgNyView(AN.data);   // 正月団体は予約サイトのCSVから
   if (anTab === 'kigan' && AN.data && !kgDays(AN.data, 'p').length) return anHead() + `<div style="margin:0 0 14px">${kgSel()}</div><div class="grid2 an-grid">
