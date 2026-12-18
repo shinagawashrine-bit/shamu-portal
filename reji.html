@@ -4227,7 +4227,7 @@ async function afterLogin(r) {
 }
 
 /* ── 新しい版が出たら自動で読み直す（ホーム画面に追加した神社くんも、開き直したときに新しくなる） ── */
-const BUILD = '20261218103603';
+const BUILD = '20261218135254';
 const REJI_PAGE = true;   // レジ専用の入口（reji.html）のとき true。build.py が書き換える
 const pageStamp = Date.parse(document.lastModified) || Date.now();   // 開いている画面ファイルの日付
 async function checkUpdate() {
@@ -5314,7 +5314,7 @@ if (PROD) {
    - 並びはマーケティングで大事な順（2026-11-02）。Search Console と「行動した数」は公式HP刷新まで欄だけ先に置く
    - 第一弾が実運用に乗るまでは管理者だけに見せる（2026-10-31 本人決定）
    ========================================================= */
-let AN = { data: null, loading: false, err: '' }, anMonth = ym(TODAY), anMetric = 'se', anRange = '1m', anArea = 'city', anDev = 'mobile', anGeo = 'country', anSpan = 'm', anPicked = false;   // anSpan：m＝1か月、y＝1年（数字と表の集計の長さ）
+let AN = { data: null, loading: false, err: '' }, anMonth = ym(TODAY), anMetric = 'se', anRange = '1m', anArea = 'city', anDev = 'mobile', anGeo = 'country', anDp = '', anSrc = '', anNr = 'new', anCity = '', anOs = 'os', HP_NOW = { data: null, loading: false, err: '' }, anSpan = 'm', anPicked = false;   // anSpan：m＝1か月、y＝1年（数字と表の集計の長さ）
 /* 上の4つの数字と折れ線で追う数字。並びは上段＝閲覧の回数（ページ閲覧数・検索からの訪問数）、下段＝人（閲覧者数・新規閲覧者数）（2026-11-02 本人） */
 const AN_METRICS = [['pv', 'ページ閲覧数', '見られたページの合計'], ['se', '検索からの訪問数', 'Google・Yahoo!などの検索結果からHPに来た回数'], ['u', '閲覧者数', 'HPを見た人の数。週や月の数字は日ごとの人数の合計'], ['nu', '新規閲覧者数', '初めてHPに来た人の数']];
 /* HP側で計測を入れてもらうボタン（公式HP刷新のとき制作会社に頼むイベント名） */
@@ -5601,6 +5601,13 @@ const AN_PRE = '<span class="an-pre">連携前</span>';
 function anSoon(title, items, note) {
   return `<div class="card card-p"><div class="card-h"><h3>${title}${AN_PRE}</h3></div><div class="an-tiles">${items.map(l => `<div class="an-tile"><div class="l">${l}</div><div class="v num">—</div></div>`).join('')}</div><div class="small muted" style="margin-top:10px">${note}</div></div>`;
 }
+/* 今HPを見ている人（直近30分）。HPタブを開いたときと「更新」で読む（2026-12-18 本人） */
+async function loadHpNow(force) {
+  if (HP_NOW.loading || (HP_NOW.data && !force && Date.now() - HP_NOW.data.at < 60e3)) return;
+  HP_NOW.loading = true;
+  try { HP_NOW.data = await api('hpNow'); HP_NOW.err = ''; } catch (e) { HP_NOW.err = e.code === 'bad_action' ? '受け口がまだ新しくなっていません' : '読み込めませんでした'; }
+  finally { HP_NOW.loading = false; if (route().r === 'analytics' && anTab === 'hp') render(); }
+}
 function vAnalyticsProd() {
   if (anTab === 'juyo') { if (!AN.data && !AN.loading && !AN.at) loadAnalytics(); return anHead() + juyoSalesProd(); }   // 授与品はレジの集計から
   if (anTab === 'task') return anTaskView();   // タスクは数字を使わない
@@ -5735,6 +5742,38 @@ function vAnalyticsProd() {
     ${rankList(anGeo === 'lang' ? 'lang' : 'country', geoLab, 10, '', mon(curMs, anGeo === 'lang' ? 'lang' : 'country', geoLab).reduce((n, r) => n + r.v, 0))}</div>`;
   const usrOf = (ms, k) => MONTHLY.reduce((n, r) => ms.includes(r[0]) && r[1] === 'usr' && r[2] === k ? n + r[4] : n, 0);
   const rpA = Math.max(0, usrOf(curMs, 'active') - usrOf(curMs, 'new')), rpB = Math.max(0, usrOf(lyMs, 'active') - usrOf(lyMs, 'new')), rpS = usrOf(curMs, 'active') ? Math.round(rpA / usrOf(curMs, 'active') * 100) : null;
+  // 2026-12-18 本人「ここらへんも実装しようか」
+  const segOf = (act, cur, opts) => `<div class="seg">${opts.map(([k, l]) => `<button class="${k === cur ? 'on' : ''}" data-act="${act}" data-v="${esc(k)}">${esc(l)}</button>`).join('')}</div>`;
+  const firstOf = (kind, lab, n) => mon(curMs, kind, k => { const a = String(k).split('|')[0]; return lab ? lab(a) : a; }).slice(0, n).map(r => [String(r.key).split('|')[0], r.label]);
+  const pairLab = (sel, lab) => k => { const i = String(k).indexOf('|'), a = String(k).slice(0, i), b = String(k).slice(i + 1); return a === sel ? (lab ? lab(b) : b) : null; };
+  const pairCard = (title, sub, kind, act, cur, opts, lab) => { const s = opts.some(o => o[0] === cur) ? cur : (opts[0] || [''])[0], L = pairLab(s, lab);
+    return `<div class="card card-p"><div class="card-h" style="flex-wrap:wrap;gap:8px"><h3>${title}（${PL}）</h3><span class="sp"></span>${opts.length ? segOf(act, s, opts) : ''}</div><div class="small muted" style="margin:-4px 0 8px">${sub}</div>${rankList(kind, L, 8, '', mon(curMs, kind, L).reduce((n, r) => n + r.v, 0))}</div>`; };
+  const srcLab = k => SRC_LABEL[k] || k;
+  const srcCard = pairCard('来た場所ごとの入口ページ', '訪問数', 'srcpage', 'anSrc', anSrc, firstOf('srcpage', srcLab, 5).filter(o => o[0] !== '(not set)'), pageLab);
+  const nrCard = pairCard('初めての人とリピーター', '見られたページ', 'nrpage', 'anNr', anNr, [['new', '初めて'], ['returning', 'リピーター']], pageLab);
+  const cityCard = pairCard('地域ごとの人気ページ', '見られたページ（国内）', 'citypage', 'anCity', anCity, firstOf('citypage', cityLabel, 5).filter(o => o[1]), pageLab);
+  const firstCard = card(`初めて知った経路（${PL}）`, rankList('first', k => k === '(not set)' ? null : srcLab(k), 10, '', totOf('first')), '新しく来た人が、最初にHPに来たときにいた場所');
+  const AGE_L = { '18-24': '18〜24歳', '25-34': '25〜34歳', '35-44': '35〜44歳', '45-54': '45〜54歳', '55-64': '55〜64歳', '65+': '65歳以上' }, GEN_L = { male: '男性', female: '女性' };
+  const ageCard = hasK('age') && mon(curMs, 'age', k => AGE_L[k] || null).length ? `<div class="card card-p"><div class="card-h"><h3>年齢・性別（${PL}）</h3></div>${rankList('age', k => AGE_L[k] || null, 6, '', mon(curMs, 'age', k => AGE_L[k] || null).reduce((n, r) => n + r.v, 0))}<div style="margin-top:12px">${donut(mon(curMs, 'gender', k => GEN_L[k] || null), mon(lyMs, 'gender', k => GEN_L[k] || null))}</div></div>` : '';
+  const campLab = k => ['(not set)', '(organic)', '(direct)', '(referral)', '(none)'].includes(k) ? null : k;
+  const campCard = mon(curMs, 'camp', campLab).length ? card(`投稿ごとの効果（${PL}）`, rankList('camp', campLab, 10, '', mon(curMs, 'camp', campLab).reduce((n, r) => n + r.v, 0)), 'リンクに目印を付けた投稿から来た訪問数') : '';
+  const OS_L = { iOS: 'iPhone・iPad', Android: 'Android', Windows: 'Windows', Macintosh: 'Mac', 'Chrome OS': 'Chromebook', Linux: 'Linux' };
+  const osCard = `<div class="card card-p"><div class="card-h" style="flex-wrap:wrap;gap:8px"><h3>OS・画面の大きさ（${PL}）</h3><span class="sp"></span>${segOf('anOs', anOs, [['os', 'OS'], ['screen', '画面']])}</div>${anOs === 'screen' ? rankList('screen', k => k === '(not set)' ? null : k.replace('x', '×'), 10, '', totOf('screen')) : rankList('os', k => k === '(not set)' ? null : OS_L[k] || k, 8, '', totOf('os'))}</div>`;
+  // 日ごとの人気ページ：期間の上位8ページから選び、日ごとの閲覧数を棒で出す。前年の同じ時期と比べる
+  const DP = D.dayPage || [], dpIn = (a, b) => DP.filter(r => r[0] >= a && r[0] <= b);
+  const dpTop = (() => { const g = {}; dpIn(from, to).forEach(r => { const l = pageLab(r[1]); if (l != null) g[l] = (g[l] || 0) + r[2]; }); return Object.entries(g).sort((a, b) => b[1] - a[1]).slice(0, 8).map(x => x[0]); })();
+  const dpSel = dpTop.includes(anDp) ? anDp : dpTop[0] || '';
+  const dpCard = (() => { if (!DP.length) return ''; const per = {}, perB = {}; dpIn(from, to).forEach(r => { if (pageLab(r[1]) === dpSel) per[r[0]] = (per[r[0]] || 0) + r[2]; }); dpIn(lyFrom, lyTo).forEach(r => { if (pageLab(r[1]) === dpSel) perB[r[0]] = (perB[r[0]] || 0) + r[2]; });
+    const days = []; for (let d = parse(from); key(d) <= to; d = addDays(d, 1)) days.push(key(d)); const mx = Math.max(1, ...days.map(d => per[d] || 0)), tA = days.reduce((n, d) => n + (per[d] || 0), 0), tB = Object.values(perB).reduce((n, v) => n + v, 0);
+    const pk = days.reduce((b, d) => (per[d] || 0) > (per[b] || 0) ? d : b, days[0]);
+    return `<div class="card card-p an-wide"><div class="card-h"><h3>日ごとの人気ページ（${PL}）</h3></div><div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px">${dpTop.map(l => `<button class="btn sm${l === dpSel ? ' pri' : ''}" data-act="anDp" data-v="${esc(l)}">${esc(l)}</button>`).join('')}</div>
+      ${dpTop.length ? `<div class="small muted" style="margin-bottom:8px">${esc(dpSel)}　${tA.toLocaleString()}回（${tB ? `前年の同じ時期 ${tB.toLocaleString()}回` : '前年の記録なし'}）${per[pk] ? `・いちばん多い日 ${md(pk)} ${per[pk].toLocaleString()}回` : ''}</div>
+      <div style="display:flex;align-items:flex-end;gap:${isY ? 0 : 2}px;height:120px">${days.map(d => `<div title="${md(d)} ${(per[d] || 0).toLocaleString()}回" style="flex:1;min-width:0;height:${(per[d] || 0) / mx * 100}%;background:var(--brand);opacity:${per[d] ? 1 : .15};${per[d] ? '' : 'height:2px;'}border-radius:2px 2px 0 0"></div>`).join('')}</div>
+      <div class="row small muted" style="justify-content:space-between;margin-top:4px"><span>${md(from)}</span><span>${md(to)}</span></div>` : `<div class="empty small">${isY ? 'この期間' : 'この月'}の記録はありません</div>`}</div>`; })();
+  const gaMore2 = hasK('srcpage') ? `${dpCard}<div class="an-pair">${srcCard}${nrCard}</div><div class="an-pair">${cityCard}${firstCard}</div><div class="an-pair">${osCard}${ageCard || campCard || ''}</div>${ageCard && campCard ? `<div class="an-pair">${campCard}</div>` : ''}` : '';
+  if (!HP_NOW.data && !HP_NOW.loading && !HP_NOW.err) loadHpNow();
+  const N = HP_NOW.data, nowCard = `<div class="card card-p an-wide"><div class="card-h"><h3>今見ている人</h3><span class="small muted" style="margin-left:8px">直近30分</span><span class="sp"></span><button class="btn sm" data-act="hpNowReload">更新</button></div>
+    ${N ? `<div class="row" style="gap:18px;align-items:baseline;flex-wrap:wrap"><div class="num" style="font-size:28px;font-weight:700">${N.total.toLocaleString()}<small style="font-size:14px;margin-left:2px">人</small></div><span class="small muted">${N.devices.map(([k, v]) => `${DEV_LABEL[k] || k} ${v}`).join('・')}</span></div>${N.pages.length ? `<div style="margin-top:8px">${N.pages.slice(0, 5).map(([k, v]) => `<div style="display:flex;gap:12px;padding:6px 0;border-top:1px solid var(--line)"><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(String(k).normalize('NFKC').replace(/\s*\|\s*品川神社$/, ''))}</b><span class="num">${v}人</span></div>`).join('')}</div>` : ''}` : `<div class="small muted">${HP_NOW.err ? esc(HP_NOW.err) : '読み込んでいます…'}</div>`}</div>`;
   const gaMore = hasK('usr') ? `<div class="an-pair">${linkCard}${dlCard}</div>${pqCard}<div class="an-pair">${devPageCard}${geoCard}</div>` : '';
   const dhCard = `<div class="card card-p an-wide"><div class="card-h"><h3>曜日・時間帯（${PL}）</h3></div>${dow.some(r => r.v) ? `<div class="an-dh"><div><div class="small muted" style="margin:0 0 10px">曜日：多いのは${peak(dow)}</div>${bars(dow, true)}</div><div><div class="small muted" style="margin:0 0 10px">時間帯：多いのは${peak(hr)}</div>${bars(hr)}<div class="an-bands">${bands}</div></div></div>` : `<div class="empty small">${isY ? 'この期間' : 'この月'}の記録はありません</div>`}</div>`;
   const later = t => `<div class="small muted" style="margin-top:10px">${t}</div>`;
@@ -5966,6 +6005,7 @@ function vAnalyticsProd() {
   </div>
   ${chartCard}
   <div class="grid2 an-grid">
+    ${nowCard}
     <div class="an-wide">${scCard}</div>
     ${actionsCard}
     ${resvCard}
@@ -5984,6 +6024,7 @@ function vAnalyticsProd() {
       ${anArea === 'city' ? rankList('city', cityLabel, 10, '上位10。訪問数（国内）。', mon(curMs, 'region', prefLabel).reduce((n, r) => n + r.v, 0)) : rankList('region', prefLabel, 10, '', mon(curMs, 'region', prefLabel).reduce((n, r) => n + r.v, 0))}</div>
     </div>
     ${gaMore}
+    ${gaMore2}
     ${dhCard}
   </div>`;
 }
@@ -6044,6 +6085,12 @@ if (PROD) {
     anRange(el) { anRange = el.dataset.v; render(); },
     anArea(el) { anArea = el.dataset.v; render(); },
     anDev(el) { anDev = el.dataset.v; render(); },
+    anDp(el) { anDp = el.dataset.v; render(); },
+    anSrc(el) { anSrc = el.dataset.v; render(); },
+    anNr(el) { anNr = el.dataset.v; render(); },
+    anCity(el) { anCity = el.dataset.v; render(); },
+    anOs(el) { anOs = el.dataset.v; render(); },
+    hpNowReload() { loadHpNow(true); render(); },
     anGeo(el) { anGeo = el.dataset.v; render(); },
     anTab(el) { anTab = el.dataset.v; render(); },
     anRvMore() { anRvN += 10; render(); },
