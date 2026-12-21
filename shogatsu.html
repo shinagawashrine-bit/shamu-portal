@@ -685,6 +685,7 @@ function fromRows(map) {
 }
 /* はんぺんを授与所の男性に入れる（2026-12-14 本人）。最初の1回だけ。日は固定（menJob）。次に何か直したときに一緒に保存される */
 function seedHelpers() {
+  if (!S.rules.eveMen) { S.rules.eveMen = 1; if (Number((S.rules.need || {}).eve) === 4) S.rules.need.eve = 7; }   // 12/31の必要人数に徹夜の男性3人を足す（2026-12-21 本人）。最初の1回だけ
   if (S.rules.helperIn) return; S.rules.helperIn = 1;
   HELPERS.forEach((name, i) => { if (S.goMembers.some(m => m.name === name)) return;
     const id = 'helper' + (i + 1);
@@ -1064,7 +1065,7 @@ const pairsOf = k => {
   return src.map(g => g.filter(id => all.includes(id))).filter(g => g.length);
 };
 function checkDay(d) {
-  const need = needOf(d).n, ids = assigned(d.k), ms = ids.map(id => S.members.find(m => m.id === id)).filter(Boolean), got = staffed(d.k), mikoNeed = Math.max(0, need - menIds(d.k, 'J').length);
+  const need = needOf(d).n, ids = assigned(d.k), ms = ids.map(id => S.members.find(m => m.id === id)).filter(Boolean), got = staffed(d.k), mikoNeed = Math.max(0, need - menCount(d.k));
   const rk = ms.map(rankOf), out = [];
   if (!need && !got) return out;
   if (got < need) out.push(`${need - got}人足りません`);
@@ -1091,7 +1092,7 @@ function draft() {
   Object.keys(S.menShift || {}).forEach(k => Object.entries(S.menShift[k]).forEach(([id, j]) => { if (j === 'J') setMenJob(k, id, ''); }));
   const cnt = {}; S.members.forEach(m => cnt[m.id] = 0);
   const can = (m, d) => S.avail[m.id]?.[d.k] === 'ok';
-  const order = DAYS.map(d => ({ d, need: needOf(d).n, pool: S.members.filter(m => can(m, d)).length })).filter(x => x.need > 0).sort((a, b) => a.pool / a.need - b.pool / b.need);
+  const order = DAYS.map(d => ({ d, need: Math.max(0, needOf(d).n - menIds(d.k, 'T').length), pool: S.members.filter(m => can(m, d)).length })).filter(x => x.need > 0).sort((a, b) => a.pool / a.need - b.pool / b.need);
   order.forEach(({ d, need }) => {
     const pick = [], cand = S.members.filter(m => can(m, d));
     // 出勤日数が少ない人を優先。同じなら、友達がもう入っている人を優先
@@ -1746,7 +1747,8 @@ const isHelper = m => !!m && m.team === 'men' && HELPERS.includes(m.name);
 const menAll = () => { const a = gTeam('men'); return a.filter(isHelper).concat(a.filter(m => !isHelper(m))); };   // はんぺんは一番上（2026-12-14 本人）
 const menJob = (k, id) => isHelper(gById(id)) ? (['eve', 'sanga'].includes((DAYS.find(d => d.k === k) || {}).kind) ? 'H' : '') : ((S.menShift || {})[k] || {})[id] || '';
 const menIds = (k, j) => menAll().filter(m => menJob(k, m.id) === j).map(m => m.id);
-const staffed = k => onFloor(k).length + menIds(k, 'J').length;   // 必要人数に数える人（巫女＋男性の奉。徹は別枠。AMの人は数えない：2026-11-24 本人）
+const menCount = k => menIds(k, 'J').length + menIds(k, 'T').length;   // 必要人数に数える男性：奉と徹（12/31の徹夜も数える。2026-12-21 本人）
+const staffed = k => onFloor(k).length + menCount(k);   // 必要人数に数える人（巫女＋男性。AMの人は数えない：2026-11-24 本人）
 const menDays = id => DAYS.filter(d => menJob(d.k, id)).length;
 const psJob = (k, m) => m.team === 'men' ? (MEN_JOBS[menJob(k, m.id)] || [''])[0] : gAs(k).includes(m.id) ? '朱' : '';   // PDFの印（男性・御朱印）
 const psDays = m => DAYS.filter(d => psJob(d.k, m)).length;
