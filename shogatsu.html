@@ -522,7 +522,7 @@ const KINDS = [
   ['weekend', 'その後の土日', ''],
 ];
 function buildDays() {
-  const out = [{ k: 'eve', label: '12/31', sub: '夜', kind: 'eve', wd: 4 }];
+  const out = [{ k: 'eve', label: '12/31', sub: '夜', kind: 'eve', wd: new Date(Y - 1, 11, 31).getDay() }];
   const sm = secondMonday(Y), satB = addD(sm, -2), end = thirdSunday(Y);
   for (let d = new Date(Y, 0, 1); d <= end; d = addD(d, 1)) {
     const k = key(d), dd = d.getDate(), w = d.getDay();

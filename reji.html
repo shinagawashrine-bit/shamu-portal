@@ -25,7 +25,7 @@
   --pink:#c2307a; --pink-soft:#fbe7f1; --pink-faint:#fef6fa;
   --violet:#7a4fc4; --violet-soft:#f1ebfa; --shu:#d4472b; --shu-soft:#fdebe6; --teal:#0f7f6e; --teal-soft:#e2f3f0;
   --red:#d70015; --sat:#2f6fd0;
-  --viz1:#9c545b; --bar-dim:.35; --viz2:#34588c; --viz3:#b8892f;   /* 円グラフの色（えんじ＝神社の色・藍・黄土の順。順番を変えない。2026-11-02 本人了承） */
+  --viz1:#9c545b; --bar-dim:.35; --viz2:#34588c; --viz3:#b8892f; --viz-ink:#fff;   /* 割合の帯の色（えんじ＝神社の色・藍・黄土の順。順番を変えない。2026-11-02 本人了承） */
   --sns-instagram:#e1306c; --sns-facebook:#1877f2; --sns-threads:#1a1a1a; --sns-youtube:#ff0000; --sns-tiktok:#12b5c0; --sns-line:#06c755;   /* SNSのイメージカラー（TikTokは黒がThreadsと重なるので水色） */
   --warn:#c26b00; --warn-soft:#fff3e0;
   --s-uke:#fdf1e4; --s-uke-b:#e89b4a;
@@ -50,7 +50,7 @@
     --honden:#e3a94e; --honden-soft:#3a2c15;
     --pink:#f07ab5; --pink-soft:#3b1a2b; --pink-faint:#24121b;
     --violet:#b79af0; --violet-soft:#2b2340; --shu:#ff7b5e; --shu-soft:#3b1f19; --teal:#4cc7b2; --teal-soft:#15302b;
-    --red:#ff6961; --sat:#6ea0ec; --warn:#ffb54d; --warn-soft:#3a2a12; --viz1:#c98088; --bar-dim:.5; --viz2:#7096cf; --viz3:#d9b25c; --sns-threads:#e6e6e6; --sns-youtube:#ff3b3b; --sns-tiktok:#25f4ee;
+    --red:#ff6961; --sat:#6ea0ec; --warn:#ffb54d; --warn-soft:#3a2a12; --viz1:#c98088; --bar-dim:.5; --viz2:#7096cf; --viz3:#d9b25c; --viz-ink:#231c1c; --sns-threads:#e6e6e6; --sns-youtube:#ff3b3b; --sns-tiktok:#25f4ee;
     --s-uke:#3a2a17; --s-uke-b:#c98543; --s-hou:#1b2738; --s-hou-b:#5b84bf;
     --s-nok:#2a2338; --s-nok-b:#8c76b5; --s-off:#232325; --s-off-b:#6e6e73;
     --nav:rgba(22,22,23,.82); --shadow:0 4px 24px rgba(0,0,0,.5); --shadow-2:0 12px 40px rgba(0,0,0,.6);
@@ -68,7 +68,7 @@
     --honden:#e3a94e; --honden-soft:#3a2c15;
     --pink:#f07ab5; --pink-soft:#3b1a2b; --pink-faint:#24121b;
     --violet:#b79af0; --violet-soft:#2b2340; --shu:#ff7b5e; --shu-soft:#3b1f19; --teal:#4cc7b2; --teal-soft:#15302b;
-    --red:#ff6961; --sat:#6ea0ec; --warn:#ffb54d; --warn-soft:#3a2a12; --viz1:#c98088; --bar-dim:.5; --viz2:#7096cf; --viz3:#d9b25c; --sns-threads:#e6e6e6; --sns-youtube:#ff3b3b; --sns-tiktok:#25f4ee;
+    --red:#ff6961; --sat:#6ea0ec; --warn:#ffb54d; --warn-soft:#3a2a12; --viz1:#c98088; --bar-dim:.5; --viz2:#7096cf; --viz3:#d9b25c; --viz-ink:#231c1c; --sns-threads:#e6e6e6; --sns-youtube:#ff3b3b; --sns-tiktok:#25f4ee;
     --s-uke:#3a2a17; --s-uke-b:#c98543; --s-hou:#1b2738; --s-hou-b:#5b84bf;
     --s-nok:#2a2338; --s-nok-b:#8c76b5; --s-off:#232325; --s-off-b:#6e6e73;
     --nav:rgba(22,22,23,.82); --shadow:0 4px 24px rgba(0,0,0,.5); --shadow-2:0 12px 40px rgba(0,0,0,.6);
@@ -275,7 +275,7 @@ img.mark{object-fit:cover;border-radius:50% !important;background:none !importan
 .yk table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;border:1px solid var(--hair);border-radius:10px;overflow:hidden}.yk th{font-size:12.5px;font-weight:700;padding:6px 0;text-align:center;color:var(--brand);background:color-mix(in srgb,var(--brand) 14%,var(--card))}.yk th.on{background:var(--brand);color:#fff}.yk td{text-align:center;padding:7px 2px;border-top:1px solid var(--hair)}.yk td+td,.yk th+th{border-left:1px solid var(--hair)}.yk td .ag{font-size:13px;font-weight:600;white-space:nowrap}.yk td b{font-size:18px;margin-right:4px}.yk td small{font-size:12px;font-weight:600}
 @media (max-width:640px){.yk{grid-template-columns:62px minmax(0,1fr)}.yk td b{display:block;margin:0;line-height:1.25}.yk td small{display:block;line-height:1.3}}   /* スマホでは人数を割合の下に置く */
 .tbl.an-yaku{width:100%}.tbl.an-yaku th,.tbl.an-yaku td{padding:8px 6px}.tbl.an-yaku th:first-child,.tbl.an-yaku td:first-child{padding-left:0;white-space:nowrap}.tbl.an-ageby{table-layout:fixed}.an-ageby tr.on td:first-child{color:var(--brand);box-shadow:inset 3px 0 0 var(--brand);padding-left:8px}.tbl.an-ageby th,.tbl.an-ageby td{text-align:center;padding:8px 0}.tbl.an-ageby th:first-child,.tbl.an-ageby td:first-child{width:5em;text-align:left;overflow:hidden;text-overflow:ellipsis}@media (max-width:640px){.tbl.an-ageby th,.tbl.an-ageby td{font-size:12px}}   /* 厄年の表・祈願内容ごとの年齢層 */
-@media (max-width:760px){.an-two>.an-col{display:contents !important}.an-two .an-sum{order:9}}   /* スマホは集計をいちばん最後に（2026-12-22 本人） */
+@media (max-width:760px){.an-two>.an-col{display:contents !important}.an-two>.an-col>*{min-width:0}.an-two .an-sum{order:9}}   /* スマホは集計をいちばん最後に（2026-12-22 本人） */
 @media (min-width:761px){.grid2.an-grid.an-two{grid-template-columns:repeat(2,minmax(0,1fr))}}   /* 祈願のタブは広い画面でも2列（右に空きを作らない。2026-12-22） */
 .an-grid .rank li{grid-template-columns:20px minmax(7em,1fr) minmax(40px,90px) 56px 46px}
 .grid4.an-k3{grid-template-columns:repeat(3,minmax(0,1fr))}   /* SNS全体の3つの数字 */
@@ -345,18 +345,14 @@ img.mark{object-fit:cover;border-radius:50% !important;background:none !importan
 .an-task .t{display:block;font-size:14px;line-height:1.5}
 .an-task .small{display:block;margin-top:2px;line-height:1.5}
 .an-who{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:700;color:var(--bg);white-space:nowrap}
-@media (max-width:640px){.an-pair{grid-template-columns:1fr}}   /* 2つ並びの枠はスマホではすべて縦に（流入経路の名前が消える・円グラフの凡例が1文字ずつ折れるため）。上の .an-pair より後に置く */
+@media (max-width:640px){.an-pair{grid-template-columns:1fr}}   /* 2つ並びの枠はスマホではすべて縦に（流入経路の名前が消えるため）。上の .an-pair より後に置く */
 .an-lr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:4px}.an-wide .an-lr .an-tiles{grid-template-columns:1fr}.an-lr .an-tile .v{font-size:28px}@media (max-width:640px){.an-lr{grid-template-columns:1fr}}   /* 小さな折れ線を2つ並べる（LINEの率） */
-.an-donut{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:center}
-.an-donut svg{width:104px;height:104px}
-.an-donut ul{list-style:none;margin:0;padding:0}
-.an-donut li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:6px;align-items:center;padding:4px 0;font-size:12.5px}
-.an-donut .sw{width:10px;height:10px;border-radius:3px}
-@media (max-width:640px){.an-donut{grid-template-columns:1fr;justify-items:center;gap:10px}.an-donut ul{width:100%}}
 .an-split{display:grid;grid-template-columns:minmax(0,1fr);gap:8px 10px;align-items:center}
 .an-split.two{grid-template-columns:auto minmax(0,1fr)}
 .an-split .sb{display:flex;gap:2px;height:30px}
-.an-split .sb i{display:flex;align-items:center;justify-content:center;min-width:3px;overflow:hidden;white-space:nowrap;font-style:normal;font-size:12px;font-weight:600;color:#fff}
+.an-split .sb i{display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;min-width:3px;height:30px;line-height:30px;overflow:hidden;white-space:nowrap;font-style:normal;font-size:12px;font-weight:600}
+.an-split .sb i::before{content:'';width:0;height:30px}.an-split .sb i span{flex:none;padding:0 5px}   /* 文字が入りきらない区切りでは、文字が次の行へ落ちて見えなくなる */
+.an-split .v1,.an-leg .v1{background:var(--viz1);color:var(--viz-ink)}.an-split .v2,.an-leg .v2{background:var(--viz2);color:var(--viz-ink)}.an-split .v3,.an-leg .v3{background:var(--viz3);color:#231c1c}.an-split .o,.an-leg .o{background:var(--text-3);color:var(--viz-ink)}
 .an-split .sb i:first-child{border-radius:4px 0 0 4px}.an-split .sb i:last-child{border-radius:0 4px 4px 0}.an-split .sb i:only-child{border-radius:4px}
 .an-leg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:12.5px}
 .an-leg>span{display:inline-flex;align-items:center;gap:6px}
@@ -2371,7 +2367,7 @@ function vDiary() {
       ${PROD ? '' : `<div class="note" style="margin-bottom:16px">${ICON.info}<span>「同じ曜日」は52週前（混み具合の比較向け）、「同じ日付」は例大祭など日付で決まる行事の比較向けです。</span></div>`}
       <div class="card card-p">
         <div class="row" style="margin-bottom:8px">${ICON.search.replace('<svg', '<svg width="16" height="16"')}<input class="input" id="dyQ" placeholder="過去の日報を検索（例：取材、雨、外祭）" value="${esc(diaryQ)}" data-enter="diarySearch"><button class="btn sm" data-act="diarySearch">検索</button></div>
-        ${diaryQ ? (results.length ? `<ul class="mini-list">${results.map(([kk, v]) => `<li style="cursor:pointer" data-act="diaryGo" data-k="${kk}"><b class="num" style="white-space:nowrap">${kk.replace(/-/g, '/')}</b><span class="small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(dyLine(v.text))}</span></li>`).join('')}</ul>` : '<div class="empty">見つかりませんでした</div>') : '<div class="small muted">キーワードで過去の日報を探せます</div>'}
+        ${diaryQ ? (results.length ? `<ul class="mini-list">${results.map(([kk, v]) => `<li style="cursor:pointer" data-act="diaryGo" data-k="${kk}"><b class="num" style="white-space:nowrap">${warekiDate(parse(kk))}</b><span class="small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(dyLine(v.text))}</span></li>`).join('')}</ul>` : '<div class="empty">見つかりませんでした</div>') : '<div class="small muted">キーワードで過去の日報を探せます</div>'}
       </div>
     </section>
   </div>`;
@@ -4255,7 +4251,7 @@ async function afterLogin(r) {
 }
 
 /* ── 新しい版が出たら自動で読み直す（ホーム画面に追加した神社くんも、開き直したときに新しくなる） ── */
-const BUILD = '20261222145221';
+const BUILD = '20261222182537';
 const REJI_PAGE = true;   // レジ専用の入口（reji.html）のとき true。build.py が書き換える
 const pageStamp = Date.parse(document.lastModified) || Date.now();   // 開いている画面ファイルの日付
 async function checkUpdate() {
@@ -4496,7 +4492,10 @@ const lsJson = (k, d) => { try { return JSON.parse(lsGet(k) || 'null') ?? d; } c
 let REGI = { cat: 'top', edit: false, view: null, drag: null, dirty: false, notes: [], on: false, label: '', items: [], cart: {}, recv: null, sending: false, err: '', imgs: {}, imgVer: '' };   // recv＝お預かり（null／'exact'／金額）
 
 const regDay = () => key(new Date());
-function regToday() { const t = lsJson(REG_TODAY_KEY, null), d = regDay(); return t && t.date === d ? t : { date: d, sales: [] }; }
+/* 0時をまたいだとき（大晦日の夜など）は、3時間以内の前の日の会計を prev に残す。今日の合計には入れず、履歴と「直前の会計」から直せるようにする（2026-12-22 年明けの点検） */
+const REG_PREV_MS = 3 * 3600000;
+function regToday() { const t = lsJson(REG_TODAY_KEY, null), d = regDay(), nw = s => Date.now() - s.ts < REG_PREV_MS; return t && t.date === d ? Object.assign(t, { prev: (t.prev || []).filter(nw) }) : { date: d, sales: [], prev: ((t && t.sales) || []).filter(nw) }; }
+const regAll = t => [...(t.prev || []), ...t.sales];
 function regQueue() { return lsJson(REG_QUEUE_KEY, []); }
 
 async function startReji(label) {
@@ -4674,7 +4673,7 @@ function regNotesModal() {
 }
 /* 会計を取り消す（まだ送っていなければ送る前に消し、送ったものは取り消しを送る） */
 function regUndoSale(id) {
-  const t = regToday(), s = t.sales.find(x => x.id === id); if (!s || s.undone) return false;
+  const t = regToday(), s = regAll(t).find(x => x.id === id); if (!s || s.undone) return false;
   s.undone = true; lsSet(REG_TODAY_KEY, JSON.stringify(t));
   const q = regQueue(), pending = q.some(x => x.id === id && !x.undo) && REGI.inflight !== id;
   lsSet(REG_QUEUE_KEY, JSON.stringify(pending ? q.filter(x => x.id !== id) : q.concat([{ id, undo: true }])));
@@ -4682,7 +4681,7 @@ function regUndoSale(id) {
 }
 /* 直前の会計（お会計が空のときに出す。押すとその会計を直せる） */
 function regLastHint() {
-  const s = [...regToday().sales].reverse().find(x => !x.undone && Date.now() - x.ts < 86400000);
+  const s = regAll(regToday()).reverse().find(x => !x.undone && Date.now() - x.ts < 86400000);
   const base = '<div class="empty small">品目を押すと、ここに入ります</div>';
   if (!s) return base;
   return base + `<div class="small" style="margin-top:10px;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;display:flex;align-items:center;gap:8px"><span class="muted" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">直前の会計：${esc(s.lines[0].name)}${s.lines.length > 1 ? 'ほか' : ''} ${yen(s.total)}円</span><button class="btn sm" data-act="regFix" data-id="${s.id}">直す</button></div>`;
@@ -4690,7 +4689,7 @@ function regLastHint() {
 function regHistoryModal() {
   const t = regToday();
   modal(`<div class="modal-h"><h3>履歴（この端末・今日）</h3><span class="sp"></span><button class="icon-btn" data-act="closeModal">${ICON.x}</button></div>
-  <div class="modal-b">${t.sales.length ? `<ul class="mini-list">${[...t.sales].reverse().map(s => `<li style="${s.undone ? 'opacity:.45;text-decoration:line-through' : ''}"><span class="num small">${new Date(s.ts).toTimeString().slice(0, 5)}</span><span style="flex:1;min-width:0">${s.lines.map(l => esc(l.name) + (l.qty > 1 ? '×' + l.qty : '')).join('、')}</span><b class="num">${yen(s.total)}円</b>${s.undone ? '<span class="small muted">取り消し済み</span>' : `<button class="btn sm" data-act="regFix" data-id="${s.id}">直す</button><button class="btn sm ghost" style="color:var(--red)" data-act="regUndo" data-id="${s.id}">取り消す</button>`}</li>`).join('')}</ul>` : '<div class="empty">今日はまだ記録がありません</div>'}
+  <div class="modal-b">${regAll(t).length ? `<ul class="mini-list">${regAll(t).reverse().map(s => `<li style="${s.undone ? 'opacity:.45;text-decoration:line-through' : ''}"><span class="num small">${key(new Date(s.ts)) === t.date ? '' : md(new Date(s.ts)) + ' '}${new Date(s.ts).toTimeString().slice(0, 5)}</span><span style="flex:1;min-width:0">${s.lines.map(l => esc(l.name) + (l.qty > 1 ? '×' + l.qty : '')).join('、')}</span><b class="num">${yen(s.total)}円</b>${s.undone ? '<span class="small muted">取り消し済み</span>' : `<button class="btn sm" data-act="regFix" data-id="${s.id}">直す</button><button class="btn sm ghost" style="color:var(--red)" data-act="regUndo" data-id="${s.id}">取り消す</button>`}</li>`).join('')}</ul>` : '<div class="empty">今日はまだ記録がありません</div>'}
   <div class="small muted" style="margin-top:10px">「直す」：その会計を取り消して、品をお会計に戻します。直して「記録する」を押し直してください。「取り消す」：会計をなかったことにします。どちらも、この端末で記録した24時間以内の会計だけです。</div></div>`);
 }
 if (PROD) Object.assign(ACT, {
@@ -4728,7 +4727,7 @@ if (PROD) Object.assign(ACT, {
     const id = el.dataset.id;
     if (Object.keys(REGI.cart).length) return toast('いまのお会計を「記録する」か「はじめから」にしてから直してください');
     askConfirm('この会計を取り消して、品をお会計に戻しますか？', () => {
-      const s = regToday().sales.find(x => x.id === id); if (!s || !regUndoSale(id)) return;
+      const s = regAll(regToday()).find(x => x.id === id); if (!s || !regUndoSale(id)) return;
       REGI.cart = {}; REGI.recv = null; let miss = 0;
       s.lines.forEach(l => { if (REGI.items.some(i => i.id === l.item)) REGI.cart[l.item] = (REGI.cart[l.item] || 0) + l.qty; else miss++; });
       closeModal(); render(); regFlush();
@@ -5284,7 +5283,7 @@ function vDiaryProd() {
       ${pastCardProd(p1, '1年前')}${pastCardProd(p2, '2年前')}
       <div class="card card-p">
         <div class="row" style="margin-bottom:8px">${ICON.search.replace('<svg', '<svg width="16" height="16"')}<input class="input" id="dyQ" placeholder="過去の日報を検索（例：取材、雨、外祭）" value="${esc(diaryQ)}" data-enter="diarySearch"><button class="btn sm" data-act="diarySearch">検索</button></div>
-        ${diaryQ ? (results.length ? `<ul class="mini-list">${results.map(([kk, v]) => `<li style="cursor:pointer" data-act="diaryGo" data-k="${esc(kk)}"><b class="num" style="white-space:nowrap">${kk.replace(/-/g, '/')}</b><span class="small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(dyLine(v.text))}</span></li>`).join('')}</ul>` : '<div class="small muted">見つかりませんでした</div>') : '<div class="small muted">キーワードで過去の日報を探せます</div>'}
+        ${diaryQ ? (results.length ? `<ul class="mini-list">${results.map(([kk, v]) => `<li style="cursor:pointer" data-act="diaryGo" data-k="${esc(kk)}"><b class="num" style="white-space:nowrap">${warekiDate(parse(kk))}</b><span class="small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(dyLine(v.text))}</span></li>`).join('')}</ul>` : '<div class="small muted">見つかりませんでした</div>') : '<div class="small muted">キーワードで過去の日報を探せます</div>'}
       </div>
     </section>
   </div>`;
@@ -5457,7 +5456,7 @@ const SNS_SRC = { 'instagram.com': 'instagram', 'l.instagram.com': 'instagram', 
 // あるSNSの毎日の数字（日付順）。フォロワーの増減は前の日との差
 const snsDays = (D, k) => { let prev = null; return ((D.sns || {}).daily || []).filter(r => r[1] === k).sort((a, b) => a[0] < b[0] ? -1 : 1).map(r => { const o = { f: r[2], v: r[3], p: r[4], r0: r[5] || 0, r1: r[6] || 0, r2: r[7] || 0, r3: r[8] || 0, wt: r[9] || 0, dl: r[10] || 0, fn: prev == null ? 0 : r[2] - prev }; o.e = o.r0 + o.r1 + o.r2 + o.r3; prev = r[2]; return [r[0], o]; }); };
 /* 祈願のタブ（予約台帳から集計。中を個人・団体・その他〔外祭（地鎮祭・上棟祭・竣工祭・家祓・新宅清祓・伐木祓・井戸祓）・結婚式・神葬祭など〕に分ける。2026-11-02 本人）。
-   1件は [日付, 開始時刻（10:00〜16:00の30分ごと）, 個人/団体/その他, 祈願内容（その他は地鎮祭・結婚式など）, 受付（電話・FAX・ネット・当日）, 都道府県, 市区町村（住所がわかるものだけ）, 前の年にも受けた団体なら1]。
+   1件は [日付, 開始時刻（10:00〜16:00の30分ごと）, 個人/団体/その他, 祈願内容（その他は地鎮祭・結婚式など）, 空（前は受付の方法。ほぼ電話なので割合は出さない。2026-12-22 本人）, 都道府県, 市区町村（住所がわかるものだけ）, 前の年にも受けた団体なら1]。
    名前・電話・初穂料などは分析に渡さない。取り消しになった予約と、取り込んだ日（last）より後の予約は数えない。数字は件数だけ（人数・初穂料は出さない。本人） */
 let KG_SUM = null, anKg = 'p', anKArea = 'city', anKAge = 'band', anKWk = 'm', anNyWho = 'all', anKgPick = '';   // anKgPick：祈願内容で押した品（月別がその内容だけになる。2026-12-17 本人）
 const KG_KIND = [['p', '個人', '個人'], ['g', '団体', '団体'], ['ny', '団体（正月）', '団体（正月）'], ['o', '外祭・結婚式', 'その他']];   // 並び：個人・団体・団体（正月）・外祭と結婚式（2026-12-17 本人）   // 3つめは記録の区分。その他＝外祭・結婚式（2026-12-17 本人）   // 正月（団体）は予約サイトのCSVから（kgNyView）。団体は正月以外（2026-11-02 本人）
@@ -5610,7 +5609,7 @@ const AN_TASKS = [
     ['数字を取り出す連携を設定する', '勝史', 0, 'Instagram・Facebook・ThreadsはMeta、YouTubeはGoogle、LINEはLINE公式アカウントの設定。TikTokは審査が必要'],
     ['受け口にSNSの取り込みを作る', 'Claude', 0, '取り込む数字の形は決めてある']]],
   ['6. 祈願タブを動かす', '予約台帳ができると、台帳の記録から自動で集計する', [
-    ['台帳から分析に渡す8項目を、予約台帳の仕様書に入れる', 'Claude', 0, '日付・開始時刻・個人/団体/その他・祈願内容・受付・都道府県・市区町村・前の年にも受けた団体か'],
+    ['台帳から分析に渡す7項目を、予約台帳の仕様書に入れる', 'Claude', 0, '日付・開始時刻・個人/団体/その他・祈願内容・都道府県・市区町村・前の年にも受けた団体か'],
     ['予約台帳を作る', '制作会社', 0, '公式HPの公開と同時の予定']]],
   ['7. 仕上げ', '本物の数字が入ってから', [
     ['本物の数字で見直す（言葉・グラフ・足りない数字）', '勝史', 0, 'Claude と一緒に'],
@@ -5668,11 +5667,12 @@ function vAnalyticsProd() {
   // 選んだ月（今月なら昨日まで）と、前年の同じ日付の範囲を比べる
   // 数字と表の期間：1か月＝選んだ月、1年＝その年の1月から（今年なら昨日まで）。前年は同じ日付の範囲
   const last = DAILY[DAILY.length - 1][0], isY = anSpan === 'y', mEnd = isY ? `${y}-12-31` : key(new Date(y, m, 0)), to = mEnd < last ? mEnd : last, from = isY ? `${y}-01-01` : `${anMonth}-01`;
-  const lyFrom = `${y - 1}${from.slice(4)}`, lyTo = `${y - 1}${to.slice(4)}`;
-  const PL = isY ? warekiYear(y) : `${m}月`, curMs = isY ? Array.from({ length: Number(to.slice(5, 7)) }, (_, i) => `${y}-${pad(i + 1)}`) : [anMonth], lyMs = curMs.map(k => `${y - 1}${k.slice(4)}`);
+  // 元日など、選んだ期間の数字がまだ1日もないとき（none）は、前年も0日分にする（去年1年分と比べて「前年比 -100%」と出ていた。2026-12-22 年明けの点検）
+  const none = to < from, lyFrom = `${y - 1}${from.slice(4)}`, lyTo = `${Number(to.slice(0, 4)) - 1}${to.slice(4)}`;
+  const PL = isY ? warekiYear(y) : `${m}月`, curMs = isY ? Array.from({ length: none ? 1 : Number(to.slice(5, 7)) }, (_, i) => `${y}-${pad(i + 1)}`) : [anMonth], lyMs = none ? [] : curMs.map(k => `${y - 1}${k.slice(4)}`);
   const pct = (a, b) => b ? Math.round((a / b - 1) * 100) : null;
   const pctTxt = p => p == null ? '—' : (p >= 0 ? '+' : '') + p + '%', pctCls = p => p == null ? 'muted' : p >= 0 ? 'up' : 'down';
-  const kpi = (l, v, p, sub, inv) => `<div class="card kpi"><div class="l">${l}</div><div class="v num">${v}</div><div class="small ${pctCls(inv && p != null ? -p : p)}">${p == null ? sub : `前年比 ${pctTxt(p)}`}</div></div>`;
+  const kpi = (l, v, p, sub, inv) => `<div class="card kpi"><div class="l">${l}</div><div class="v num">${v}</div><div class="small ${pctCls(inv && p != null ? -p : p)}">${none ? 'まだ数字がありません' : p == null ? sub : `前年比 ${pctTxt(p)}`}</div></div>`;
   const METS = isK ? kgMets(anKg) : isG ? GB_METRICS : isS ? (anSns === 'all' ? SNS_ALL_METS : snsMets(anSns)) : SC ? [...AN_METRICS, ...SC_METRICS] : AN_METRICS, mk = METS.find(x => x[0] === (isK ? 'n' : isG ? anGMetric : isS ? anSMetric : anMetric)) || METS[isG || isS || isK ? 0 : 1], f = mk[0];
   const C_NOW = isS && anSns !== 'all' ? `var(--sns-${anSns})` : 'var(--brand)',   // SNSごとのタブは、今の線をそのSNSの色に
     C_LY = isS && anSns !== 'all' ? C_NOW : 'var(--text-3)',   // 前年の点線も同じSNSの色
@@ -5724,25 +5724,18 @@ function vAnalyticsProd() {
   const rankList = (kind, lab, n, note, tot) => { const rs = mon(curMs, kind, lab).slice(0, n), ly = {}; mon(lyMs, kind, lab).forEach(r => ly[r.label] = r.v); const max = rs[0] ? rs[0].v : 1;
     return rs.length ? `<ul class="rank${tot ? ' with-share' : ''}">${rs.map((r, i) => { const p = partial ? null : pct(r.v, ly[r.label]); return `<li title="${esc(r.key)}"><span class="n">${i + 1}</span><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(r.label)}</b></span><span class="bar"><i style="width:${r.v / max * 100}%"></i></span><span class="r num">${r.v.toLocaleString()}</span>${tot ? `<span class="r num small muted">${r.v / tot < 0.005 ? '&lt;1' : Math.round(r.v / tot * 100)}%</span>` : ''}<span class="r num small ${pctCls(p)}">${pctTxt(p)}</span></li>`; }).join('')}</ul>${partial ? `<div class="small muted" style="margin-top:8px">${isY ? '年' : '月'}の途中なので、前年比は出していません</div>` : ''}` : `<div class="empty small">${isY ? 'この期間' : 'この月'}の記録はありません</div>`; };
   const share = (kind, lab) => { const rs = mon(curMs, kind, lab), tot = rs.reduce((s, r) => s + r.v, 0) || 1; return rs.map(r => ({ label: r.label, v: r.v, p: Math.round(r.v / tot * 100) })); };
-  // 割合は円グラフ（ドーナツ）。項目が2〜3つのものだけに使う（4つ目からは「その他」）。渡された順に決まった色をつけ、ly を渡すと前年の割合も添える
-  const donut = (rows, ly) => { rows = rows.filter(r => r.v); if (!rows.length) return `<div class="empty small">${isY ? 'この期間' : 'この月'}の記録はありません</div>`;
-    const top = rows.slice(0, 3), rest = rows.slice(3), tot = rows.reduce((s, r) => s + r.v, 0) || 1, lt = (ly || []).reduce((s, r) => s + r.v, 0);
-    top.forEach(r => { if (r.p == null) r.p = Math.round(r.v / tot * 100); });
-    const lyP = l => { const r = (ly || []).find(x => x.label === l); return lt && r ? Math.round(r.v / lt * 100) : null; };
-    if (rest.length) top.push({ label: 'その他', v: rest.reduce((s, r) => s + r.v, 0), p: Math.round(rest.reduce((s, r) => s + r.v, 0) / tot * 100), other: true });
-    const R = 52, C = 2 * Math.PI * R, col = (r, i) => r.other ? 'var(--text-3)' : `var(--viz${i + 1})`;
-    let off = 0, seg = '';
-    top.forEach((r, i) => { const len = r.v / tot * C; seg += `<circle r="${R}" cx="66" cy="66" fill="none" stroke="${col(r, i)}" stroke-width="22" stroke-dasharray="${Math.max(len - 2, 0.5).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 66 66)"><title>${esc(r.label)}：${r.p}%（${r.v.toLocaleString()}）</title></circle>`; off += len; });
-    return `<div class="an-donut"><svg viewBox="0 0 132 132" role="img" aria-label="円グラフ">${seg}<text x="66" y="62" text-anchor="middle" font-size="10" fill="var(--text-3)">合計</text><text x="66" y="78" text-anchor="middle" font-size="15" font-weight="700" fill="var(--text)">${tot.toLocaleString()}</text></svg>
-      <ul>${top.map((r, i) => `<li><span class="sw" style="background:${col(r, i)}"></span><span><b>${esc(r.label)}</b></span><span class="r num" title="${r.v.toLocaleString()}">${r.p}%${lyP(r.label) == null ? '' : `<span class="small muted" style="margin-left:8px">前年 ${lyP(r.label)}%</span>`}</span></li>`).join('')}</ul></div>`; };
-  // 割合の帯（2026-12-18 本人「1〜5を直して」：項目が2〜3つの割合は円でなく帯に）。bars に [行の名前, 行] を渡すと帯を縦に並べる（今年と前年など）。色は1本目の並びで決め、ほかの帯も同じ名前に同じ色
-  const splitBar = (list, empty) => { list = list.map(([n, rows]) => [n, (rows || []).filter(r => r.v)]).filter(([, rows]) => rows.length); if (!list.length) return empty === false ? '' : `<div class="empty small">${isY ? 'この期間' : 'この月'}の記録はありません</div>`;
-    const fold = rows => { const top = rows.slice(0, 3), rest = rows.slice(3); if (rest.length) top.push({ label: 'その他', v: rest.reduce((n, r) => n + r.v, 0), other: true }); return top; };
-    const order = fold(list[0][1]).map(r => r.label), col = l => l === 'その他' ? 'var(--text-3)' : `var(--viz${(order.indexOf(l) + 1) || 4})`;
-    const one = rows => { const t = rows.reduce((n, r) => n + r.v, 0) || 1; return `<div class="sb">${fold(rows).map(r => { const p = Math.round(r.v / t * 100); return `<i style="flex:${r.v} 0 0;background:${col(r.label)}" title="${esc(r.label)}：${p}%（${r.v.toLocaleString()}）">${p >= 12 ? `${esc(r.label)} ${p}%` : ''}</i>`; }).join('')}</div>`; };
+  // 割合の帯（2026-12-18 本人「1〜5を直して」、2026-12-22「円グラフを棒に」：割合はすべて円でなく帯に）。[行の名前, 行] を渡すと帯を縦に並べる（今年と前年など）。
+  // 色は名前ごとに同じ。keys に決まった名前の順を渡すと、0のものがある月でも色が変わらない。4つ目からは「その他」。帯の中の文字は、入りきるときだけ出る（CSS）
+  const splitBar = (list, empty, keys) => { list = list.map(([n, rows]) => [n, (rows || []).filter(r => r.v)]); const none = `<div class="empty small">${isY ? 'この期間' : 'この月'}の記録はありません</div>`;
+    if (!list.length || !list[0][1].length) return empty === false ? '' : none;
+    list = list.filter(([, rows]) => rows.length);
+    const all = [...new Set(list.flatMap(([, rows]) => rows.map(r => r.label)))], order = (keys ? keys.filter(k => all.includes(k)) : all).slice(0, 3), OT = 'その他';
+    const val = (rows, l) => l === OT && !order.includes(OT) ? rows.filter(r => !order.includes(r.label)).reduce((n, r) => n + r.v, 0) : (rows.find(r => r.label === l) || { v: 0 }).v;
+    const names = list.some(([, rows]) => !order.includes(OT) && val(rows, OT)) ? [...order, OT] : order, tot = rows => rows.reduce((n, r) => n + r.v, 0) || 1, pcs = (v, t) => Math.round(v / t * 100);
+    const cl = l => { const i = (keys || order).indexOf(l); return i < 0 || i > 2 ? 'o' : `v${i + 1}`; };
+    const one = rows => `<div class="sb">${names.filter(l => val(rows, l)).map(l => { const v = val(rows, l), t = tot(rows); return `<i class="${cl(l)}" style="flex:${v} 0 0" title="${esc(l)}：${pcs(v, t)}%（${v.toLocaleString()}）"><span>${esc(l)} ${pcs(v, t)}%</span></i>`; }).join('')}</div>`;
     return `<div class="an-split${list.length > 1 ? ' two' : ''}">${list.map(([n, rows]) => `${list.length > 1 ? `<span class="small muted">${esc(n)}</span>` : ''}${one(rows)}`).join('')}</div>
-      <div class="an-leg">${order.map(l => { const r = list[0][1], t = r.reduce((n, x) => n + x.v, 0) || 1, v = l === 'その他' ? r.filter(x => !order.slice(0, -1).includes(x.label)).reduce((n, x) => n + x.v, 0) : (r.find(x => x.label === l) || { v: 0 }).v; const b = list[1] ? list[1][1] : null, bt = b ? b.reduce((n, x) => n + x.v, 0) : 0, bv = !b ? 0 : l === 'その他' ? b.filter(x => !order.slice(0, -1).includes(x.label)).reduce((n, x) => n + x.v, 0) : (b.find(x => x.label === l) || { v: 0 }).v;
-        return `<span><span class="sw" style="background:${col(l)}"></span>${esc(l)}<b class="num">${Math.round(v / t * 100)}%</b>${bt ? `<span class="muted">${esc(list[1][0])} ${Math.round(bv / bt * 100)}%</span>` : ''}</span>`; }).join('')}</div>`; };
+      <div class="an-leg">${names.map(l => `<span><span class="sw ${cl(l)}"></span>${esc(l)}<b class="num">${pcs(val(list[0][1], l), tot(list[0][1]))}%</b>${list[1] ? `<span class="muted">${esc(list[1][0])} ${pcs(val(list[1][1], l), tot(list[1][1]))}%</span>` : ''}</span>`).join('')}</div>`; };
   const card = (title, body, sub) => `<div class="card card-p"><div class="card-h"><h3>${title}</h3></div>${sub ? `<div class="small muted" style="margin:-4px 0 8px">${sub}</div>` : ''}${body}</div>`;
   const tiles = list => `<div class="an-tiles">${list.map(([l, v, p, sub]) => `<div class="an-tile"><div class="l">${l}</div><div class="v num">${v}</div>${sub != null ? `<div class="small muted">${sub}</div>` : p === undefined ? '' : `<div class="small ${pctCls(p)}">前年比 ${pctTxt(p)}</div>`}</div>`).join('')}</div>`;
   // 曜日・時間帯（訪問数の合計）。いちばん多い棒を濃く、棒に触れると訪問数が出る
@@ -5871,7 +5864,7 @@ function vAnalyticsProd() {
     <div class="small muted" style="margin:0 0 6px">${esc(mk[2])}</div>
     ${lineChart(chLabels, chSeries, chMarks ? { marks: chMarks, markColor: C_NOW, markName: chMarkName } : {})}
   </div>`;
-  // 割合（円グラフ）用：0のものを除いて多い順に、割合をつける
+  // 割合用：0のものを除いて多い順に、割合をつける
   const part = rows => { const t = rows.reduce((n, r) => n + r.v, 0) || 1; return rows.filter(r => r.v).sort((a, b) => b.v - a.v).map(r => Object.assign(r, { p: Math.round(r.v / t * 100) })); };
   if (isK) {
     // 選んだ期間と前年の同じ期間。件数で数える
@@ -5881,8 +5874,6 @@ function vAnalyticsProd() {
     // 横棒（多い順・割合・前年比）。記録のあるものだけ並ぶので、0件の祈願内容は出ない
     const kRank = (f, n, act) => { const g = cnt(A, f), b = cnt(B, f), t = Object.values(g).reduce((x, v) => x + v, 0), a = Object.entries(g).map(([label, v]) => ({ label, v })).sort((x, z) => z.v - x.v).slice(0, n), max = a[0] ? a[0].v : 1;
       return a.length ? `<ul class="rank with-share">${a.map((r, i) => { const p = pct(r.v, b[r.label]); return `<li title="${esc(r.label)}"${act ? ` data-act="${act}" data-v="${esc(r.label)}" style="cursor:pointer${r.label === anKgPick ? ';background:var(--brand-soft);border-radius:8px' : ''}"` : ''}><span class="n">${i + 1}</span><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(r.label)}</b></span><span class="bar"><i style="width:${r.v / max * 100}%"></i></span><span class="r num">${r.v.toLocaleString()}</span><span class="r num small muted">${r.v / t < 0.005 ? '&lt;1' : Math.round(r.v / t * 100)}%</span><span class="r num small ${pctCls(p)}">${pctTxt(p)}</span></li>`; }).join('')}</ul>` : none; };
-    // 受付（円グラフ。決まった順に、前年の割合も添える）
-    const via = isGr ? ['FAX', '電話', 'ネット'] : isO ? ['電話', 'FAX', 'ネット'] : ['電話', 'ネット', '当日'], vA = cnt(A, r => r[4]), vB = cnt(B, r => r[4]);
     // 曜日と開始時刻（10:00〜16:00の30分ごと。2026-11-02 本人。その他は時刻がまちまちなので曜日だけ）
     // 曜日・時間も、押した祈願内容だけにする（2026-12-22 本人「曜日・時間も揃えて」）。開始時刻は予約の画面と同じ9:30〜16:00（前は10:00からで、9:30の分が抜けていた）
     const Aw = A.filter(r => !anKgPick || String(r[3] || '').split('・').includes(anKgPick)), hm = r => String(r[1] || '').padStart(5, '0');
@@ -5976,7 +5967,7 @@ function vAnalyticsProd() {
   <div class="row" style="margin:0 0 14px;gap:12px;flex-wrap:wrap">${isGr ? `<span class="small muted">前の年にも受けた団体 <b class="num" style="color:var(--text);font-size:15px">${rt(A, r => r[7])}</b>（前年 ${rt(B, r => r[7])}）</span>` : ''}</div>
   <div class="grid2 an-grid an-two">
     ${(side => `<div class="an-col ${side ? '' : 'an-wide'}" style="min-width:0;display:flex;flex-direction:column;gap:16px"><div class="card card-p"><div class="card-h"><h3>${isO ? '内容' : '祈願内容'}（${PL}）</h3><span class="sp"></span>${anKgPick ? `<button class="btn sm" data-act="anKgPick" data-v="${esc(anKgPick)}">戻す</button>` : ''}</div><div class="small muted" style="margin:-4px 0 8px">件数・割合・${isY ? '前年比' : '前年同月比'}</div>${kRank(r => String(r[3] || '').split('・').filter(Boolean), 30, 'anKgPick')}</div>${sumCard}</div>${side ? `<div class="an-col" style="display:flex;flex-direction:column;gap:16px;min-width:0">${side}</div>` : ''}`)(
-      monthCard + wxCard + kgAreaCard + kgAgeCard + (!A.some(r => r[4]) ? '' : card(`受付（${PL}）`, donut(via.map(label => ({ label, v: vA[label] || 0 })), via.map(label => ({ label, v: vB[label] || 0 }))), isGr || isO ? '申し込みの方法' : '申し込みの方法（当日＝予約なしの日の受付順）')))}
+      monthCard + wxCard + kgAreaCard + kgAgeCard)}
     <div class="card card-p an-wide"><div class="card-h"><h3>${isO ? '曜日' : '曜日・時間'}（${anKgPick ? esc(anKgPick) + '・' : ''}${PL}）</h3></div>${!Aw.length ? none : isO ? `<div style="max-width:420px"><div class="small muted" style="margin:0 0 10px">多いのは${peak(dw)}</div>${bars(dw, true)}</div>` : `<div class="an-dh"><div><div class="small muted" style="margin:0 0 10px">曜日：多いのは${peak(dw)}</div>${bars(dw, true)}</div><div><div class="small muted" style="margin:0 0 10px">開始時刻：多いのは${peak(sl)}</div>${bars(sl)}</div></div>`}</div>
   </div>`;
   }
@@ -6069,7 +6060,7 @@ function vAnalyticsProd() {
   ${heatSCard}`;
   }
   if (isG) {
-    // 割合（円グラフ）：どこで表示されたか・どの端末か
+    // 割合の帯：どこで表示されたか・どの端末か
     const gs = k => sum(from, to, k), gl = k => sum(lyFrom, lyTo, k);
     // 口コミ：[日付, 星, 本文]。投稿者の名前は取り込まない（神社は返信していないので、返信の有無も見ない）
     const rv = D.gbp.reviews || [], rvAvg = rv.length ? rv.reduce((n, r) => n + r[1], 0) / rv.length : 0, inR = (a, b) => rv.filter(r => r[0] >= a && r[0] <= b).length;
@@ -6088,8 +6079,8 @@ function vAnalyticsProd() {
   ${chartCard}
   <div class="grid2 an-grid">
     <div class="an-pair">
-      ${card(`表示された場所（${PL}）`, donut([{ label: 'Googleマップ', v: gs('maps') }, { label: 'Google検索', v: gs('search') }], [{ label: 'Googleマップ', v: gl('maps') }, { label: 'Google検索', v: gl('search') }]), '表示回数の割合')}
-      ${card(`端末（${PL}）`, donut([{ label: 'スマホ', v: gs('mobile') }, { label: 'PC', v: gs('desktop') }], [{ label: 'スマホ', v: gl('mobile') }, { label: 'PC', v: gl('desktop') }]), '表示回数の割合')}
+      ${card(`表示された場所（${PL}）`, splitBar([[PL, [{ label: 'Googleマップ', v: gs('maps') }, { label: 'Google検索', v: gs('search') }]], ['前年', [{ label: 'Googleマップ', v: gl('maps') }, { label: 'Google検索', v: gl('search') }]]], undefined, ['Googleマップ', 'Google検索']), '表示回数の割合')}
+      ${card(`端末（${PL}）`, splitBar([[PL, [{ label: 'スマホ', v: gs('mobile') }, { label: 'PC', v: gs('desktop') }]], ['前年', [{ label: 'スマホ', v: gl('mobile') }, { label: 'PC', v: gl('desktop') }]]], undefined, ['スマホ', 'PC']), '表示回数の割合')}
     </div>
     ${card(`よく検索された言葉（${PL}）`, rankList('kw', null, 10, '', mon(curMs, 'kw').reduce((n, r) => n + r.v, 0)), '品川神社が表示されたときに検索されていた言葉')}
     ${rvCard}
@@ -6216,7 +6207,7 @@ if (PROD) {
    - 見られるのは宮司・職員・臨時職員（2026-11-12 本人）。助勤のログインには出さない
    ========================================================= */
 const SG_PAGE = PROD ? 'shogatsu.html' : 'shogatsu-demo.html';
-const SG_VER = 'b393178aff';   // 正月の画面の版（build.py が中身から作る）。URLに付けて、古い画面がブラウザに残らないようにする（2026-11-15）
+const SG_VER = '2c4a7e5b17';   // 正月の画面の版（build.py が中身から作る）。URLに付けて、古い画面がブラウザに残らないようにする（2026-11-15）
 const sgFrame = () => document.getElementById('sgFrame');
 const SG_BOOK = { tok: undefined, d: null, p: null, cbs: [] };   // 正月の団体予約の読み込み（ログインごと）
 window.SG_HOST = {
