@@ -1641,7 +1641,7 @@ const PHASE1_HIDE = ['tasks', 'analytics', 'ujiko'];
 /* 分析は宮司・職員・臨時職員に見せる（2026-11-02 本人「職員にも出していいよ」。受け口も同じ3つに許可） */
 const hiddenRoutes = () => PHASE1_HIDE.filter(r => !(r === 'analytics' && typeof P !== 'undefined' && P.me && ['guji', 'staff', 'temp'].includes(P.me.role)))
   .concat(typeof P !== 'undefined' && P.me && !['guji', 'staff', 'temp'].includes(P.me.role) ? ['shogatsu'] : [])   // 正月は宮司・職員・臨時職員（2026-11-12 本人：臨時職員も）
-  .concat(kmShown() ? [] : ['kigan'])   // 祈願（用紙の登録）は、保存先ができるまで管理者だけ
+  .concat(kmShown() ? [] : ['kigan'])   // 祈願（用紙の登録と確認）は、宮司・職員・臨時職員の全員（2026-12-22 本人）
   .concat(typeof P !== 'undefined' && P.me && !['staff', 'temp'].includes(P.me.role) ? ['keihi'] : []);   // 経費は職員・臨時職員（宮司は精算しない。2026-12-02 本人）
 function navItems() {
   if (!PROD) return NAV;
@@ -4226,7 +4226,7 @@ async function afterLogin(r) {
 }
 
 /* ── 新しい版が出たら自動で読み直す（ホーム画面に追加した神社くんも、開き直したときに新しくなる） ── */
-const BUILD = '20261222190709';
+const BUILD = '20261222191601';
 const REJI_PAGE = false;   // レジ専用の入口（reji.html）のとき true。build.py が書き換える
 const pageStamp = Date.parse(document.lastModified) || Date.now();   // 開いている画面ファイルの日付
 async function checkUpdate() {
@@ -6261,11 +6261,11 @@ function khKeep() { return !!document.getElementById('khFrame'); }
    祈願（2026-12-22 本人「祈願のところはさっきの用紙を登録するページ」「授与品の下に」）
    - 祈願用紙を撮って登録する画面。別ページ kigan.html（祈願者名簿の見本）を埋め込む。正月・経費と同じ形
    - 名前や住所は神社くん（S）には入れない。保存先は神社くんと分けた祈願者名簿（../20261217_祈願用紙の読み取り_仕様書.md）
-   - 名簿の保存先ができるまでは見本。本物の用紙を撮らないように、管理者（勝史）だけに見せる
+   - 名簿の保存先ができるまでは見本（撮影・読み取り・保存は動かない）。用紙の確認は全員ができる（2026-12-22 本人）ので、宮司・職員・臨時職員に出す
    ========================================================= */
 const KM_VER = 'f8c764ef7b';   // 祈願の画面の版（build.py が中身から作る）
 window.KM_HOST = { theme() { return document.documentElement.getAttribute('data-theme') || ''; } };
-const kmShown = () => !PROD || !!(typeof P !== 'undefined' && P.me && P.me.isAdmin);
+const kmShown = () => !PROD || !!(typeof P !== 'undefined' && P.me && ['guji', 'staff', 'temp'].includes(P.me.role));
 function vKigan() {
   return `<div class="sg-wrap"><iframe id="kmFrame" class="sg-frame" src="kigan.html${KM_VER ? '?v=' + KM_VER : ''}" title="祈願"></iframe></div>`;
 }
