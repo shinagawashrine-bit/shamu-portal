@@ -1641,7 +1641,7 @@ const PHASE1_HIDE = ['tasks', 'analytics', 'ujiko'];
 /* 分析は宮司・職員・臨時職員に見せる（2026-11-02 本人「職員にも出していいよ」。受け口も同じ3つに許可） */
 const hiddenRoutes = () => PHASE1_HIDE.filter(r => !(r === 'analytics' && typeof P !== 'undefined' && P.me && ['guji', 'staff', 'temp'].includes(P.me.role)))
   .concat(typeof P !== 'undefined' && P.me && !['guji', 'staff', 'temp'].includes(P.me.role) ? ['shogatsu'] : [])   // 正月は宮司・職員・臨時職員（2026-11-12 本人：臨時職員も）
-  .concat(canKigan() ? [] : ['kigan'])   // 祈願は予約を入れられる人（宮司・職員・臨時職員）
+  .concat(kmShown() ? [] : ['kigan'])   // 祈願（用紙の登録）は、保存先ができるまで管理者だけ
   .concat(typeof P !== 'undefined' && P.me && !['staff', 'temp'].includes(P.me.role) ? ['keihi'] : []);   // 経費は職員・臨時職員（宮司は精算しない。2026-12-02 本人）
 function navItems() {
   if (!PROD) return NAV;
@@ -1654,7 +1654,7 @@ function shell(route, body) {
   const nav = navItems().map(n => {
     if (n[0] === 'g') return `<div class="nav-g">${n[1]}</div>`;
     const on = route === n[0];
-    const badge = n[0] === 'board' && ub ? `<span class="badge">${ub}</span>` : n[0] === 'ujiko' ? '<span class="ext">別システム</span>' : '';
+    const badge = n[0] === 'board' && ub ? `<span class="badge">${ub}</span>` : n[0] === 'ujiko' ? '<span class="ext">別システム</span>' : n[0] === 'kigan' ? '<span class="ext">見本</span>' : '';
     return `<a href="#/${n[0]}" class="${on ? 'on' : ''}${n[0] === 'board' && ub ? ' has-badge' : ''}" title="${n[1]}">${n[2]}<span class="lbl">${n[1]}</span>${badge}</a>`;
   }).join('');
   // スマホの下の並び：ホーム・掲示板・経費・その他（2026-12-02 本人：日報はPC、経費はスマホで申請する）。経費を使わない人は日報
@@ -2224,18 +2224,7 @@ function kgActModal(id) {
   <div class="modal-f"><span class="sp"></span><button class="btn kg-btn" data-act="kgOpen" data-k="${r.date}">戻る</button></div>`);
 }
 function kgDayModal(k, move) {
-  if (!move && route().r === 'kigan') { kgPageDay = k; KG_MOVE = null; closeModal(); return render(); }   // 祈願の画面では、表は画面に出ているので重ねて開かない
   const mv = move ? S.res.find(r => r.id === move && r.date === k) : null; KG_MOVE = mv ? mv.id : null;
-  const p = kgDayParts(k, mv);
-  modal(`<div class="modal-h kg-head"><h3><span class="${p.hol ? 'sun' : p.d.getDay() === 6 ? 'sat' : ''}">${mdw(p.d)}</span><small class="${p.roku === '大安' ? 'taian' : ''}">${p.roku}</small></h3><span class="sp"></span>${p.cnt}<button class="icon-btn" data-act="closeModal" aria-label="閉じる">${ICON.x}</button></div>
-  <div class="modal-b">
-    ${mv ? `<div class="kg-mvbar"><span><b>${esc(kgName(mv))}</b>　${t0(mv.start)} から何時へ？</span><button class="btn" data-act="kgOpen" data-k="${k}">やめる</button></div>` : p.tools}
-    ${p.table}
-    ${p.etc}</div>
-  <div class="modal-f"><span class="sp"></span><button class="btn kg-btn" data-act="addEvent" data-k="${k}">＋ 予定を追加</button><button class="btn kg-btn" data-act="kgClose">閉じる</button></div>`, 'wide');
-}
-/* 予約表の部品：件数・道具のボタン・表・ほかの予定 */
-function kgDayParts(k, mv) {
   const d = parse(k), roku = KOYOMI.get(d).roku, hol = HOLIDAYS[k] || d.getDay() === 0, all = kgOn(k);
   const hour = t => Math.floor(tmin(t) / 60), hs = [...KG_SLOTS, ...all.map(r => r.start)].map(hour), h0 = Math.min(...hs), h1 = Math.max(...hs);
   const cell = (h, half) => {
@@ -2256,29 +2245,12 @@ function kgDayParts(k, mv) {
   // 紙の下の「☆8:00 富士講…」のところ：祭典・外祭・結婚式・来訪・外出など
   const etc = [...ritualsOn(k).filter(r => r.allDay).map(r => ({ kind: 'sai', id: r.id, start: '終日', title: r.name, sub: '' })),
     ...eventsOn(k).filter(e => e.kind !== 'kigan')];
-  return { d, roku, hol,
-    cnt: `<span class="small muted kg-cnt"><span>祈願 ${all.length}件</span>${all.some(kgUke) ? ` <span>受付 ${all.filter(kgUke).length}件</span>` : ''}</span>`,
-    tools: `<div class="row" style="margin-bottom:10px;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="btn sm" data-act="kgFind" data-k="${k}">名前で探す</button><button class="btn sm" data-act="kgList" data-k="${k}">この日の一覧</button>${canKgCap() ? `<button class="btn sm" data-act="kgCap" data-k="${k}">祈願の上限と停止</button>` : ''}</div>`,
-    table: `<table class="kg-tb${mv ? ' mv' : ''}"><thead><tr><th></th><th scope="col">0分〜</th><th scope="col">30分〜</th></tr></thead><tbody>${rows}</tbody></table>`,
-    etc: etc.length ? `<div class="kg-etc"><h4>ほかの予定</h4>${etc.map(e => `<button class="kg-ent ${e.kind}" data-act="evDetail" data-kind="${e.kind}" data-id="${e.id}"><b>${e.start.replace(/^0/, '')}</b> ${esc(e.title)}${e.sub && e.sub !== '祭典' ? `<span class="small muted">　${esc(e.sub)}</span>` : ''}</button>`).join('')}</div>` : '' };
-}
-/* 祈願の画面（2026-12-22 本人「授与品の下に祈願の欄を配置して」）。日付を送って、その日の予約表をそのまま使う。過ぎた日と、予約を受けない日（受付順・法人のみなど）は一覧だけ */
-let kgPageDay = TK;
-function vKigan() {
-  const k = kgPageDay, p = kgDayParts(k, null), no = kgClosed(k), open = k >= TK && !no;
-  return `
-  <div class="page-h"><h1>祈願</h1></div>
-  <section class="card card-p kg-page">
-    <div class="row diary-h" style="margin-bottom:12px">
-      ${warekiField(k, { change: 'kgPageDate', label: '祈願の日付', heading: true, tone: p.hol ? 'hol' : p.d.getDay() === 6 ? 'sat' : '' })}
-      <span class="tag gray">${p.roku}</span>${HOLIDAYS[k] ? `<span class="tag red">${HOLIDAYS[k]}</span>` : ''}
-      <span class="sp"></span>
-      <div class="cal-nav"><button class="btn sm" data-act="kgPageMove" data-n="-1">${ICON.left}<span>前の日</span></button><button class="btn sm" data-act="kgPageToday" ${k === TK ? 'disabled' : ''}>今日</button><button class="btn sm" data-act="kgPageMove" data-n="1"><span>次の日</span>${ICON.right}</button></div>
-    </div>
-    <div class="row" style="gap:8px;flex-wrap:wrap;align-items:baseline">${p.cnt}<span class="sp"></span>${p.tools}</div>
-    ${no ? `<div class="note" style="margin-bottom:10px">${ICON.info}<span>${no}</span></div>` : ''}
-    ${open ? p.table + p.etc : kgListHtml(k, true)}
-  </section>`;
+  modal(`<div class="modal-h kg-head"><h3><span class="${hol ? 'sun' : d.getDay() === 6 ? 'sat' : ''}">${mdw(d)}</span><small class="${roku === '大安' ? 'taian' : ''}">${roku}</small></h3><span class="sp"></span><span class="small muted kg-cnt"><span>祈願 ${all.length}件</span>${all.some(kgUke) ? ` <span>受付 ${all.filter(kgUke).length}件</span>` : ''}</span><button class="icon-btn" data-act="closeModal" aria-label="閉じる">${ICON.x}</button></div>
+  <div class="modal-b">
+    ${mv ? `<div class="kg-mvbar"><span><b>${esc(kgName(mv))}</b>　${t0(mv.start)} から何時へ？</span><button class="btn" data-act="kgOpen" data-k="${k}">やめる</button></div>` : `<div class="row" style="margin-bottom:10px;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="btn sm" data-act="kgFind" data-k="${k}">名前で探す</button><button class="btn sm" data-act="kgList" data-k="${k}">この日の一覧</button>${canKgCap() ? `<button class="btn sm" data-act="kgCap" data-k="${k}">祈願の上限と停止</button>` : ''}</div>`}
+    <table class="kg-tb${mv ? ' mv' : ''}"><thead><tr><th></th><th scope="col">0分〜</th><th scope="col">30分〜</th></tr></thead><tbody>${rows}</tbody></table>
+    ${etc.length ? `<div class="kg-etc"><h4>ほかの予定</h4>${etc.map(e => `<button class="kg-ent ${e.kind}" data-act="evDetail" data-kind="${e.kind}" data-id="${e.id}"><b>${e.start.replace(/^0/, '')}</b> ${esc(e.title)}${e.sub && e.sub !== '祭典' ? `<span class="small muted">　${esc(e.sub)}</span>` : ''}</button>`).join('')}</div>` : ''}</div>
+  <div class="modal-f"><span class="sp"></span><button class="btn kg-btn" data-act="addEvent" data-k="${k}">＋ 予定を追加</button><button class="btn kg-btn" data-act="kgClose">閉じる</button></div>`, 'wide');
 }
 function kgCapModal(k, f, t) {
   f = f || k; t = t || f;
@@ -2339,16 +2311,12 @@ function kgFindModal(k) {
   setTimeout(() => { const i = document.getElementById('kgQ'); if (i) i.focus(); }, 50);
 }
 /* その日の一覧：祈願・外祭・結婚式を時間順に。そのまま印刷できる（2026-11-17） */
-function kgListHtml(k, link) {   // link：名前を押すと詳細が開く（祈願の画面）。印刷する一覧では付けない
-  const rs = resOn(k).slice().sort((a, b) => tmin(a.start) - tmin(b.start));
-  const rows = rs.map(r => `<tr><td style="white-space:nowrap">${t0(r.start)}</td><td>${link ? `<button class="kg-p" data-act="evDetail" data-kind="${kgKindOf(r)}" data-id="${r.id}"><b>${esc(kgName(r))}</b></button>` : `<b>${esc(kgName(r))}</b>`}</td><td>${esc(kgLabel(r))}</td><td>${r.people ? r.people + '名' : ''}${r.memo ? ' ' + esc(r.memo) : ''}</td></tr>`).join('');
-  return rs.length ? `<table class="kg-table"><thead><tr><th>時間</th><th>名前</th><th>内容</th><th>メモ</th></tr></thead><tbody>${rows}</tbody></table>` : '<div class="small muted">この日の予約はありません。</div>';
-}
 function kgListModal(k) {
-  const rs = resOn(k), n = rs.filter(kgInd).length;
+  const rs = resOn(k).slice().sort((a, b) => tmin(a.start) - tmin(b.start)), n = rs.filter(kgInd).length;
+  const rows = rs.map(r => `<tr><td style="white-space:nowrap">${t0(r.start)}</td><td><b>${esc(kgName(r))}</b></td><td>${esc(kgLabel(r))}</td><td>${r.people ? r.people + '名' : ''}${r.memo ? ' ' + esc(r.memo) : ''}</td></tr>`).join('');
   modal(`<div class="modal-h"><h3>この日の一覧</h3><span class="sp"></span><button class="icon-btn" data-act="closeModal">${ICON.x}</button></div>
   <div class="modal-b"><h3 style="margin:0 0 4px">${ymdw(parse(k))}　祈願・外祭・結婚式</h3><div class="small muted" style="margin-bottom:10px">祈願 ${n}件${rs.length - n ? '・ほか ' + (rs.length - n) + '件' : ''}${kgStopText(k) ? '　／　祈願停止 ' + kgStopText(k) + (kgStopMemo(k) ? '（' + esc(kgStopMemo(k)) + '）' : '') : ''}</div>
-    ${kgListHtml(k)}</div>
+    ${rs.length ? `<table class="kg-table"><thead><tr><th>時間</th><th>名前</th><th>内容</th><th>メモ</th></tr></thead><tbody>${rows}</tbody></table>` : '<div class="small muted">この日の予約はありません。</div>'}</div>
   <div class="modal-f">${rs.length ? '<button class="btn kg-btn" data-act="print">印刷する</button>' : ''}<span class="sp"></span><button class="btn kg-btn" data-act="kgCapBack" data-k="${k}">戻る</button></div>`, 'wide');
 }
 function autoInfo(k) {
@@ -3366,6 +3334,7 @@ function render() {
   if (PROD && hiddenRoutes().includes(r)) { location.hash = '#/home'; return; }
   const V = { admin: () => typeof vAdmin === 'function' ? vAdmin() : '', home: vHome, diary: vDiary, board: vBoard, manual: vManual, kigan: vKigan, juyo: () => vJuyo(p), baito: vBaito, shogatsu: vShogatsu, keihi: vKeihi, tasks: vTasks, analytics: vAnalytics, seasons: vSeasons, ujiko: vUjiko };
   if (r === 'shogatsu' && sgKeep()) return;   // 正月を開いたままなら埋め込みはそのまま
+  if (r === 'kigan' && kmKeep()) return;      // 祈願（用紙の登録）も同じ
   if (r === 'keihi' && khKeep()) return;      // 経費も同じ（入力中の内容を消さない）
   const y = window.scrollY;
   root.innerHTML = shell(r, (V[r] || vHome)());
@@ -3422,8 +3391,6 @@ const ACT = {
   },
   kgClose() { closeModal(); if (window.innerWidth <= 1080) document.getElementById('dayPanel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
   kgOpen(el) { kgDayModal(el.dataset.k); },
-  kgPageMove(el) { kgPageDay = key(addDays(parse(kgPageDay), +el.dataset.n)); render(); },
-  kgPageToday() { kgPageDay = TK; render(); },
   kgAct(el) { kgActModal(el.dataset.id); },
   kgEdit(el) { kgDetailModal(S.res.find(r => r.id === el.dataset.id)); },
   kgUke(el) {
@@ -3895,7 +3862,6 @@ const CHG = {
   kgFindGo() { ACT.kgFindGo(); },
   kgcFrom(el) { const f = el.value; let t = val('kgcTo'); if (!t || t < f) t = f; kgCapModal(KG_CAP_K, f, t); },   // はじめの日を変えたら、その日の上限・停止中を出し直す
   kgDate(el) { const s = document.getElementById('kgTime'); if (KG_CTX) KG_CTX.date = el.value; if (s && (!KG_CTX || kgLike(KG_CTX.kind))) s.innerHTML = kgTimeOpts(el.value, s.value); },   // 予定を追加で日付を変えたら、満員の時間を出し直す
-  kgPageDate(el) { if (el.value) { kgPageDay = el.value; render(); } },
   diaryDate(el) { if (el.value) location.hash = '#/diary/' + el.value; },
   orderQty(el) { S.order = S.order || {}; S.order[el.dataset.id] = Math.max(0, parseInt(el.value, 10) || 0); save(); render(); },
   rule(el) { S.rules[el.dataset.t][el.dataset.f] = Math.max(0, parseInt(el.value, 10) || 0); save(); },
@@ -4260,7 +4226,7 @@ async function afterLogin(r) {
 }
 
 /* ── 新しい版が出たら自動で読み直す（ホーム画面に追加した神社くんも、開き直したときに新しくなる） ── */
-const BUILD = '20261222183859';
+const BUILD = '20261222190709';
 const REJI_PAGE = false;   // レジ専用の入口（reji.html）のとき true。build.py が書き換える
 const pageStamp = Date.parse(document.lastModified) || Date.now();   // 開いている画面ファイルの日付
 async function checkUpdate() {
@@ -6290,6 +6256,20 @@ function vKeihi() {
   return `<div class="sg-wrap"><iframe id="khFrame" class="sg-frame" src="${KH_PAGE}${KH_VER ? '?v=' + KH_VER : ''}" title="経費"></iframe></div>`;
 }
 function khKeep() { return !!document.getElementById('khFrame'); }
+
+/* =========================================================
+   祈願（2026-12-22 本人「祈願のところはさっきの用紙を登録するページ」「授与品の下に」）
+   - 祈願用紙を撮って登録する画面。別ページ kigan.html（祈願者名簿の見本）を埋め込む。正月・経費と同じ形
+   - 名前や住所は神社くん（S）には入れない。保存先は神社くんと分けた祈願者名簿（../20261217_祈願用紙の読み取り_仕様書.md）
+   - 名簿の保存先ができるまでは見本。本物の用紙を撮らないように、管理者（勝史）だけに見せる
+   ========================================================= */
+const KM_VER = 'f8c764ef7b';   // 祈願の画面の版（build.py が中身から作る）
+window.KM_HOST = { theme() { return document.documentElement.getAttribute('data-theme') || ''; } };
+const kmShown = () => !PROD || !!(typeof P !== 'undefined' && P.me && P.me.isAdmin);
+function vKigan() {
+  return `<div class="sg-wrap"><iframe id="kmFrame" class="sg-frame" src="kigan.html${KM_VER ? '?v=' + KM_VER : ''}" title="祈願"></iframe></div>`;
+}
+function kmKeep() { return !!document.getElementById('kmFrame'); }
 
 boot();
 </script>
