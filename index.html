@@ -271,6 +271,12 @@ img.mark{object-fit:cover;border-radius:50% !important;background:none !importan
 .hv-item.mine-day{border:1px solid var(--hair);border-radius:10px;padding:8px 10px;margin-bottom:6px}
 .rank.share li{grid-template-columns:minmax(0,1fr) 90px 44px 64px}
 .grid2.an-grid{grid-template-columns:repeat(auto-fit,minmax(360px,1fr));align-items:start}
+.yk{display:grid;grid-template-columns:72px minmax(0,1fr);gap:6px;margin-top:10px}.yk-s{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid var(--hair);border-radius:10px;background:var(--fill)}.yk-s b{font-size:15px;color:var(--brand)}.yk-s span{font-size:20px;font-weight:700}.yk-s small{font-size:12px}
+.yk table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;border:1px solid var(--hair);border-radius:10px;overflow:hidden}.yk th{font-size:12.5px;font-weight:700;padding:6px 0;text-align:center;color:var(--brand);background:color-mix(in srgb,var(--brand) 14%,var(--card))}.yk th.on{background:var(--brand);color:#fff}.yk td{text-align:center;padding:7px 2px;border-top:1px solid var(--hair)}.yk td+td,.yk th+th{border-left:1px solid var(--hair)}.yk td .ag{font-size:13px;font-weight:600;white-space:nowrap}.yk td b{font-size:18px;margin-right:4px}.yk td small{font-size:12px;font-weight:600}
+@media (max-width:640px){.yk{grid-template-columns:62px minmax(0,1fr)}.yk td b{display:block;margin:0;line-height:1.25}.yk td small{display:block;line-height:1.3}}   /* スマホでは人数を割合の下に置く */
+.tbl.an-yaku{width:100%}.tbl.an-yaku th,.tbl.an-yaku td{padding:8px 6px}.tbl.an-yaku th:first-child,.tbl.an-yaku td:first-child{padding-left:0;white-space:nowrap}.tbl.an-ageby{table-layout:fixed}.an-ageby tr.on td:first-child{color:var(--brand);box-shadow:inset 3px 0 0 var(--brand);padding-left:8px}.tbl.an-ageby th,.tbl.an-ageby td{text-align:center;padding:8px 0}.tbl.an-ageby th:first-child,.tbl.an-ageby td:first-child{width:5em;text-align:left;overflow:hidden;text-overflow:ellipsis}@media (max-width:640px){.tbl.an-ageby th,.tbl.an-ageby td{font-size:12px}}   /* 厄年の表・祈願内容ごとの年齢層 */
+@media (max-width:760px){.an-two>.an-col{display:contents !important}.an-two .an-sum{order:9}}   /* スマホは集計をいちばん最後に（2026-12-22 本人） */
+@media (min-width:761px){.grid2.an-grid.an-two{grid-template-columns:repeat(2,minmax(0,1fr))}}   /* 祈願のタブは広い画面でも2列（右に空きを作らない。2026-12-22） */
 .an-grid .rank li{grid-template-columns:20px minmax(7em,1fr) minmax(40px,90px) 56px 46px}
 .grid4.an-k3{grid-template-columns:repeat(3,minmax(0,1fr))}   /* SNS全体の3つの数字 */
 @media (max-width:640px){.grid4.an-k3{grid-template-columns:1fr}}
@@ -306,7 +312,8 @@ img.mark{object-fit:cover;border-radius:50% !important;background:none !importan
 @media (min-width:761px){.an-ny .rank.with-share li{grid-template-columns:20px minmax(6em,1fr) minmax(30px,80px) 64px 44px 46px}}
 .an-bars{display:flex;align-items:stretch;gap:3px;height:160px;border-bottom:1px solid var(--hair);margin-bottom:22px}
 .an-bar{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;position:relative;outline:none;cursor:default}
-.an-bar .c{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.an-bar .c{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;box-sizing:border-box;padding-top:20px}   /* 上の20pxは数字の分。棒の高さを数字に正しく比例させる（2026-12-22） */
+.an-bar .c>*{flex-shrink:0}
 .an-bar i{display:block;width:100%;max-width:32px;min-height:2px;background:var(--brand);opacity:var(--bar-dim,.35);border-radius:4px 4px 0 0}
 .an-bar.top i,.an-bar:hover i,.an-bar:focus i{opacity:1}
 .an-bar em{font-style:normal;font-size:11px;font-weight:600;color:var(--text-2);margin-bottom:3px}
@@ -4248,7 +4255,7 @@ async function afterLogin(r) {
 }
 
 /* ── 新しい版が出たら自動で読み直す（ホーム画面に追加した神社くんも、開き直したときに新しくなる） ── */
-const BUILD = '20261221101501';
+const BUILD = '20261222145221';
 const REJI_PAGE = false;   // レジ専用の入口（reji.html）のとき true。build.py が書き換える
 const pageStamp = Date.parse(document.lastModified) || Date.now();   // 開いている画面ファイルの日付
 async function checkUpdate() {
@@ -5452,7 +5459,7 @@ const snsDays = (D, k) => { let prev = null; return ((D.sns || {}).daily || []).
 /* 祈願のタブ（予約台帳から集計。中を個人・団体・その他〔外祭（地鎮祭・上棟祭・竣工祭・家祓・新宅清祓・伐木祓・井戸祓）・結婚式・神葬祭など〕に分ける。2026-11-02 本人）。
    1件は [日付, 開始時刻（10:00〜16:00の30分ごと）, 個人/団体/その他, 祈願内容（その他は地鎮祭・結婚式など）, 受付（電話・FAX・ネット・当日）, 都道府県, 市区町村（住所がわかるものだけ）, 前の年にも受けた団体なら1]。
    名前・電話・初穂料などは分析に渡さない。取り消しになった予約と、取り込んだ日（last）より後の予約は数えない。数字は件数だけ（人数・初穂料は出さない。本人） */
-let KG_SUM = null, anKUj = 'all', anKg = 'p', anKArea = 'city', anNyWho = 'all', anKgPick = '';   // anKgPick：祈願内容で押した品（月別がその内容だけになる。2026-12-17 本人）
+let KG_SUM = null, anKg = 'p', anKArea = 'city', anKAge = 'band', anKWk = 'm', anNyWho = 'all', anKgPick = '';   // anKgPick：祈願内容で押した品（月別がその内容だけになる。2026-12-17 本人）
 const KG_KIND = [['p', '個人', '個人'], ['g', '団体', '団体'], ['ny', '団体（正月）', '団体（正月）'], ['o', '外祭・結婚式', 'その他']];   // 並び：個人・団体・団体（正月）・外祭と結婚式（2026-12-17 本人）   // 3つめは記録の区分。その他＝外祭・結婚式（2026-12-17 本人）   // 正月（団体）は予約サイトのCSVから（kgNyView）。団体は正月以外（2026-11-02 本人）
 const kgMets = k => [k === 'o' ? ['n', '件数', '地鎮祭などの外祭・結婚式・神葬祭の数'] : ['n', '祈願数', k === 'g' ? '祈願を受けた団体の数' : '祈願の数（1組で1件）']];
 const kgAll = (D, k) => { const K = D.kigan || {}, c = (KG_KIND.find(x => x[0] === k) || KG_KIND[0])[2]; return (K.rows || []).filter(r => r[2] === c && r[0] <= K.last); };   // キャンセル・受付なしも入れた予約
@@ -5877,8 +5884,10 @@ function vAnalyticsProd() {
     // 受付（円グラフ。決まった順に、前年の割合も添える）
     const via = isGr ? ['FAX', '電話', 'ネット'] : isO ? ['電話', 'FAX', 'ネット'] : ['電話', 'ネット', '当日'], vA = cnt(A, r => r[4]), vB = cnt(B, r => r[4]);
     // 曜日と開始時刻（10:00〜16:00の30分ごと。2026-11-02 本人。その他は時刻がまちまちなので曜日だけ）
-    const dw = [1, 2, 3, 4, 5, 6, 0].map(i => ({ t: `${WD[i]}曜日`, l: WD[i], red: i === 0, v: A.filter(r => parse(r[0]).getDay() === i).length }));
-    const sl = Array.from({ length: 13 }, (_, i) => `${pad(10 + Math.floor(i / 2))}:${i % 2 ? '30' : '00'}`).map(t => ({ t: t.replace(/^0/, ''), l: t.endsWith('00') ? `${Number(t.slice(0, 2))}時` : '', v: A.filter(r => r[1] === t).length }));
+    // 曜日・時間も、押した祈願内容だけにする（2026-12-22 本人「曜日・時間も揃えて」）。開始時刻は予約の画面と同じ9:30〜16:00（前は10:00からで、9:30の分が抜けていた）
+    const Aw = A.filter(r => !anKgPick || String(r[3] || '').split('・').includes(anKgPick)), hm = r => String(r[1] || '').padStart(5, '0');
+    const dw = [1, 2, 3, 4, 5, 6, 0].map(i => ({ t: `${WD[i]}曜日`, l: WD[i], red: i === 0, v: Aw.filter(r => parse(r[0]).getDay() === i).length }));
+    const sl = KG_SLOTS.map(t => ({ t: t.replace(/^0/, ''), l: t.endsWith('00') ? `${Number(t.slice(0, 2))}時` : '', v: Aw.filter(r => hm(r) === t).length }));
     const areaCard = `<div class="card card-p"><div class="card-h" style="flex-wrap:wrap;gap:8px"><h3>地域（${PL}）</h3><span class="sp"></span><div class="seg">${[['city', '市区町村'], ['pref', '都道府県']].map(([k, l]) => `<button class="${k === anKArea ? 'on' : ''}" data-act="anKArea" data-v="${k}">${l}</button>`).join('')}</div></div><div class="small muted" style="margin:-4px 0 8px">件数と割合（住所がわかるものだけ）</div>${kRank(r => anKArea === 'pref' ? r[5] : r[6], 10)}</div>`;
     // 上の3つ：個人・団体・外祭と結婚式。前年と比べ、キャンセル（来なかった組も含む）を小さく添える。外祭・結婚式はキャンセルを数えず、内訳を添える（2026-12-17 本人）
     const LY = isY ? '前年' : '前年同月', inP = r => r[0] >= from && r[0] <= to, inB = r => r[0] >= lyFrom && r[0] <= lyTo;
@@ -5892,10 +5901,18 @@ function vAnalyticsProd() {
     const nOn = f => allR.filter(f).length, mDays = isY ? [] : Array.from({ length: Number(mEnd.slice(8)) }, (_, i) => `${anMonth}-${pad(i + 1)}`);
     const cols = isY ? Array.from({ length: 12 }, (_, i) => { const a = `${y}-${pad(i + 1)}`, b = `${y - 1}-${pad(i + 1)}`; return { l: `${i + 1}月`, t: `${i + 1}月`, v: nOn(r => r[0].slice(0, 7) === a), w: nOn(r => r[0].slice(0, 7) === b), red: false }; })
       : mDays.map(k => { const d = parse(k), b = `${y - 1}${k.slice(4)}`; return { l: String(d.getDate()), t: `${d.getMonth() + 1}/${d.getDate()}（${WD[d.getDay()]}）`, v: nOn(r => r[0] === k), w: nOn(r => r[0] === b), red: d.getDay() === 0 || !!HOLIDAYS[k] }; });
+    // 週別（年間のときだけ。月曜〜日曜で区切り、土日を同じ週に入れる。前年は同じ曜日の並びになる364日前の週と比べる。七五三は9〜12月だけ。2026-12-22 本人「七五三は月別だけじゃなくて週別とかも知りたい」）
+    const isWk = isY && anKWk === 'w', wk753 = anKgPick === '七五三', md = k => `${Number(k.slice(5, 7))}/${Number(k.slice(8))}`, weeks = [];
+    if (isWk) { const y0 = `${y}-${wk753 ? '09' : '01'}-01`, y1 = `${y}-12-31`; let d = parse(y0); d = addDays(d, -((d.getDay() + 6) % 7));
+      for (let pm = ''; key(d) <= y1; d = addDays(d, 7)) { const a = key(d) < y0 ? y0 : key(d), b = key(addDays(d, 6)) > y1 ? y1 : key(addDays(d, 6)), pa = key(addDays(parse(a), -364)), pb = key(addDays(parse(b), -364)), mo = b.slice(5, 7);
+        weeks.push({ l: mo !== pm ? `${Number(mo)}月` : '', t: `${md(a)}〜${md(b)}`, v: nOn(r => r[0] >= a && r[0] <= b), w: nOn(r => r[0] >= pa && r[0] <= pb), pt: `${md(pa)}〜${md(pb)}` }); pm = mo; } }
+    const wMax = Math.max(1, ...weeks.map(c => c.v)), wOut = isWk && wk753 ? nOn(r => r[0].slice(0, 4) === String(y) && r[0].slice(5, 7) < '09') : 0;
+    // 七五三（18週）は棒ごとに数字を出し、1年分（53週）は幅に収めて、いちばん多い週だけ数字を出す（ほかは棒に触れると出る）
+    const weekBars = () => `<div class="an-bars"${wk753 ? '' : ' style="gap:1px"'}>${weeks.map((c, i) => `<div class="an-bar${c.v && c.v === wMax ? ' top' : ''}" tabindex="0"><span class="tip"${i < weeks.length / 3 ? ' style="left:0;transform:none"' : i > weeks.length * 2 / 3 ? ' style="left:auto;right:0;transform:none"' : ''}>${c.t} ${c.v}件（前年 ${c.pt} ${c.w}件）</span><div class="c"><em style="font-size:10px">${c.v && (wk753 || c.v === wMax) ? c.v : ''}</em><i style="height:${c.v / wMax * 100}%"></i></div><span class="ax"${wk753 ? '' : ' style="font-size:10px"'}>${c.l}</span></div>`).join('')}</div>`;
     const cMax = Math.max(1, ...cols.map(c => c.v)), tA = cols.reduce((n, c) => n + c.v, 0), tB = allR.filter(r => r[0] >= lyFrom && r[0] <= lyTo).length;
-    const monthCard = `<div class="card card-p"><div class="card-h"><h3>${isY ? '月別' : '日別'}${anKgPick ? `（${esc(anKgPick)}）` : ''}</h3><span class="sp"></span></div>
-      <div class="small muted" style="margin:-4px 0 10px">${PL} ${tA}件（${isY ? '前年' : '前年同月'}${isCur ? 'の同じ時期' : ''} ${tB}件）</div>
-      <div class="an-bars">${cols.map(c => `<div class="an-bar${c.v && c.v === cMax ? ' top' : ''}" tabindex="0"><span class="tip">${c.t} ${c.v}件（前年 ${c.w}件）</span><div class="c"><em${isY ? '' : ' style="font-size:10px"'}>${c.v || ''}</em><i style="height:${c.v / cMax * 100}%"></i></div><span class="ax"${c.red ? ' style="color:var(--red)"' : ''}>${isY || c.red ? c.l : ''}</span></div>`).join('')}</div></div>`;
+    const monthCard = `<div class="card card-p"><div class="card-h"><h3>${isWk ? '週別' : isY ? '月別' : '日別'}${anKgPick ? `（${esc(anKgPick)}）` : ''}</h3><span class="sp"></span>${isY ? `<div class="seg">${[['m', '月別'], ['w', '週別']].map(([k, l]) => `<button class="${k === anKWk ? 'on' : ''}" data-act="anKWk" data-v="${k}">${l}</button>`).join('')}</div>` : ''}</div>
+      <div class="small muted" style="margin:-4px 0 10px">${PL} ${tA}件（${isY ? '前年' : '前年同月'}${isCur ? 'の同じ時期' : ''} ${tB}件）${wOut ? `<br>9〜12月の週だけ（ほかの月 ${wOut}件）` : ''}</div>
+      ${isWk ? weekBars() : `<div class="an-bars">${cols.map(c => `<div class="an-bar${c.v && c.v === cMax ? ' top' : ''}" tabindex="0"><span class="tip">${c.t} ${c.v}件（前年 ${c.w}件）</span><div class="c"><em${isY ? '' : ' style="font-size:10px"'}>${c.v || ''}</em><i style="height:${c.v / cMax * 100}%"></i></div><span class="ax"${c.red ? ' style="color:var(--red)"' : ''}>${isY || c.red ? c.l : ''}</span></div>`).join('')}</div>`}</div>`;
     // 天気と曜日（授与品と同じ形。2026-12-17 本人）。祈願のない日も0件の日として入れて、1日あたりの件数で比べる
     const pDays = []; for (let d = parse(from); key(d) <= to; d = addDays(d, 1)) pDays.push(key(d));
     const perD = {}; pDays.forEach(k => perD[k] = 0); allR.forEach(r => { if (r[0] in perD) perD[r[0]]++; });
@@ -5913,29 +5930,54 @@ function vAnalyticsProd() {
     const cxR = isO ? [] : kgAll(D, anKg).filter(r => hasW(r) && (r[8] === 'cx' || r[8] === 'no'));
     const sumRows = sumK.map(k => { const w = isY ? null : wxOf(k), n = allR.filter(r => inK(r, k)).length, x = cxR.filter(r => inK(r, k)).length; return { k, w, n, x, sub: isO ? ['外祭', '結婚式'].map(t => allR.filter(r => inK(r, k) && (t === '結婚式') === (r[3] === '結婚式')).length) : null }; });
     // 地域（2026-12-17 本人「氏子内と氏子外、あとは何区とかを集計したい。団体（正月）みたいな区切り方。祈願ごとのデータも」）。
-    // 1件の 6〜7番目＝都道府県・市区町村、10番目＝氏子（内／外）、11番目＝町名。住所がわかる組だけ。祈願内容を押すとその内容だけ
-    const aA = allR.filter(r => inP(r) && (r[5] || r[6])), aB = allR.filter(r => inB(r) && (r[5] || r[6])), ujOk = r => anKUj === 'all' || r[9] === (anKUj === 'in' ? '内' : '外');
+    // 1件の 6〜7番目＝都道府県・市区町村、10番目＝氏子（内／外）、11番目＝町名。住所がわかる組だけ。祈願内容を押すとその内容だけ。氏子内／外は件数だけ出し、切り替えは付けない（2026-12-22 本人「氏子は品川区しかないので氏子内外のタブは不要」）
+    const aA = allR.filter(r => inP(r) && (r[5] || r[6])), aB = allR.filter(r => inB(r) && (r[5] || r[6]));
     const ujN = (xs, v) => xs.filter(r => r[9] === v).length, ujP = (xs, v) => xs.length ? Math.round(ujN(xs, v) / xs.length * 100) : null;
     const ujTile = (v, l) => { const a = ujN(aA, v), b = ujN(aB, v), q = b ? pct(a, b) : null; return `<div class="an-tile"><div class="l">${l}</div><div class="v num">${a}<small style="font-size:13px;font-weight:600"> 件（${ujP(aA, v) ?? '—'}%）</small></div><div class="small ${q == null ? 'muted' : pctCls(q)}">${q == null ? '前年の記録なし' : `${LY} ${pctTxt(q)}（${b}）`}</div></div>`; };
-    const aCol = r => anKArea === 'pref' ? r[5] : anKArea === 'town' ? r[10] : r[6];
-    const aRank = (() => { const g = cnt(aA.filter(ujOk), aCol), b = cnt(aB.filter(ujOk), aCol), t = Object.values(g).reduce((x, v) => x + v, 0), a = Object.entries(g).sort((x, z) => z[1] - x[1]).slice(0, 15), mx = a[0] ? a[0][1] : 1;
+    const aCol = r => anKArea === 'pref' ? r[5] : anKArea === 'town' ? (r[6] === '品川区' ? r[10] : '') : r[6];   // 町名は品川区内だけ（2026-12-22 本人）。割合は品川区内の中で
+    const aRank = (() => { const g = cnt(aA, aCol), b = cnt(aB, aCol), t = Object.values(g).reduce((x, v) => x + v, 0), a = Object.entries(g).sort((x, z) => z[1] - x[1]).slice(0, 15), mx = a[0] ? a[0][1] : 1;
       return a.length ? `<ul class="rank with-share">${a.map(([l, v], i) => { const q = pct(v, b[l]); return `<li><span class="n">${i + 1}</span><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(l)}</b></span><span class="bar"><i style="width:${v / mx * 100}%"></i></span><span class="r num">${v}</span><span class="r num small muted">${Math.round(v / t * 100)}%</span><span class="r num small ${pctCls(q)}">${pctTxt(q)}</span></li>`; }).join('')}</ul>` : none; })();
     const kgAreaCard = `<div class="card card-p"><div class="card-h" style="flex-wrap:wrap;gap:8px"><h3>地域${anKgPick ? `（${esc(anKgPick)}）` : ''}</h3><span class="sp"></span><span class="small muted">住所のわかる組 ${aA.length}件</span></div>
       ${aA.length ? `<div class="an-tiles" style="margin-bottom:12px">${ujTile('内', '氏子内')}${ujTile('外', '氏子外')}</div>
-      <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><div class="seg">${[['all', '全体'], ['in', '氏子内'], ['out', '氏子外']].map(([k, l]) => `<button class="${k === anKUj ? 'on' : ''}" data-act="anKUj" data-v="${k}">${l}</button>`).join('')}</div><div class="seg">${[['city', '市区町村'], ['pref', '都道府県'], ...(anKUj === 'out' ? [] : [['town', '町名']])].map(([k, l]) => `<button class="${k === anKArea ? 'on' : ''}" data-act="anKArea" data-v="${k}">${l}</button>`).join('')}</div></div>
-      <div class="small muted" style="margin:0 0 8px">件数・割合・${isY ? '前年比' : '前年同月比'}</div>${aRank}` : none}</div>`;
+      <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><div class="seg">${[['city', '市区町村'], ['pref', '都道府県'], ['town', '町名']].map(([k, l]) => `<button class="${k === anKArea ? 'on' : ''}" data-act="anKArea" data-v="${k}">${l}</button>`).join('')}</div></div>
+      <div class="small muted" style="margin:0 0 8px">${anKArea === 'town' ? '品川区内・' : ''}件数・割合・${isY ? '前年比' : '前年同月比'}</div>${aRank}` : none}</div>`;
+    // 年齢（2026-12-22 本人「年齢などの情報が出るように」）。1件の12番目＝祈願の日の年齢（きょうだいなど何人かなら「3・5」）。個人だけ。祈願内容を押すとその内容だけ
+    const ages = xs => xs.filter(r => !String(r[3] || '').split('・').includes('初宮')).flatMap(r => String(r[11] ?? '').split('・').filter(x => /^\d{1,3}$/.test(x)).map(Number)), gA = ages(allR.filter(inP)), gB = ages(allR.filter(inB));
+    const AGE_B = [['〜9', 0, 9], ['10代', 10, 19], ['20代', 20, 29], ['30代', 30, 39], ['40代', 40, 49], ['50代', 50, 59], ['60代', 60, 69], ['70代〜', 70, 999]];
+    const ageBar = () => { const n = (xs, b) => xs.filter(v => v >= b[1] && v <= b[2]).length, c = AGE_B.map(b => ({ l: b[0], v: n(gA, b), w: n(gB, b) })), mx = Math.max(1, ...c.map(x => x.v));
+      return `<div class="an-bars">${c.map(x => `<div class="an-bar${x.v && x.v === mx ? ' top' : ''}" tabindex="0"><span class="tip">${x.l} ${x.v}人（前年 ${x.w}人）</span><div class="c"><em>${x.v || ''}</em><i style="height:${x.v / mx * 100}%"></i></div><span class="ax">${x.l}</span></div>`).join('')}</div>`; };
+    const ageOne = () => { const g = {}, b = {}; gA.forEach(v => g[v] = (g[v] || 0) + 1); gB.forEach(v => b[v] = (b[v] || 0) + 1); const a = Object.entries(g).sort((x, z) => z[1] - x[1] || x[0] - z[0]).slice(0, 15), mx = a[0][1];
+      return `<div class="small muted" style="margin:0 0 8px">人数・割合・${isY ? '前年比' : '前年同月比'}</div><ul class="rank with-share">${a.map(([l, v], i) => { const q = pct(v, b[l]); return `<li><span class="n">${i + 1}</span><span><b>${l}歳</b></span><span class="bar"><i style="width:${v / mx * 100}%"></i></span><span class="r num">${v}</span><span class="r num small muted">${Math.round(v / gA.length * 100)}%</span><span class="r num small ${pctCls(q)}">${pctTxt(q)}</span></li>`; }).join('')}</ul>`; };
+    // 初宮は年齢がないので出さない（全体にも入れない）。七五三は3歳・5歳・7歳の3つだけ（2026-12-22 本人「初宮には年齢とかないし、七五三は３種類しかないし」）
+    const is753 = anKgPick === '七五三', age753 = () => { const n = (xs, v) => xs.filter(x => x === v).length, c = [3, 5, 7].map(v => [v, n(gA, v), n(gB, v)]), sm = Math.max(1, c.reduce((x, v) => x + v[1], 0)), mx = Math.max(1, ...c.map(v => v[1]));
+      return `<div class="small muted" style="margin:0 0 8px">人数・割合・${isY ? '前年比' : '前年同月比'}</div><ul class="rank with-share">${c.map(([v, a, b]) => { const q = pct(a, b); return `<li><span class="n"></span><span><b>${v}歳</b></span><span class="bar"><i style="width:${a / mx * 100}%"></i></span><span class="r num">${a}</span><span class="r num small muted">${Math.round(a / sm * 100)}%</span><span class="r num small ${pctCls(q)}">${pctTxt(q)}</span></li>`; }).join('')}</ul>`; };
+    // 厄祓は厄年の表（男女ごとに前厄・本厄・後厄。数え年）。1件の13番目＝性別（男／女）。年齢は一般的な厄年で、品川神社の決まりは本人に確かめる（2026-12-22 本人「厄年も年齢決まってるよね」）
+    // 形は本人が送った厄年表のとおり：女性・男性に分け、前厄・本厄・後厄のマスに歳・割合・前年比（人数は、本人「人数より昨年比のほうが欲しい」で外した。パソコンでマスに触れると出る）。割合は厄祓の全員を100%とする。61歳の段（60・61・62）は一度抜く（本人「60歳は一回抜いて」）。戻すときは YAKU に 61 を足す（2026-12-22 本人「こんな感じの表に割合が書いてあるとわかりやすい」）
+    const YAKU = [['女', '女性', [19, 33, 37]], ['男', '男性', [25, 42]]], isYaku = ['厄祓', '厄年祓'].includes(anKgPick);
+    const yakuTbl = () => { const one = f => allR.filter(r => f(r) && /^\d{1,3}$/.test(String(r[11] ?? ''))).map(r => [r[12] || '', Number(r[11])]), a = one(inP), b = one(inB), n = (xs, s, v) => xs.filter(x => x[0] === s && x[1] === v).length, p = v => a.length ? Math.round(v / a.length * 100) : 0;
+      const mx = Math.max(1, ...YAKU.flatMap(([s, , vs]) => vs.flatMap(v => [-1, 0, 1].map(i => n(a, s, v + i))))), sum = (xs, s, vs) => vs.reduce((x, v) => x + n(xs, s, v - 1) + n(xs, s, v) + n(xs, s, v + 1), 0);
+      const cell = (s, v) => { const c = n(a, s, v), l = n(b, s, v), g = pct(c, l), q = Math.round(4 + c / mx * 46); return `<td title="${c}人（前年 ${l}人）" style="background:color-mix(in srgb,var(--brand) ${c ? q : 0}%,var(--card))"><div class="ag">${v}歳</div><b class="num">${p(c)}%</b><small class="num ${g == null ? 'muted' : pctCls(g)}">${g == null ? '—' : pctTxt(g)}</small></td>`; };
+      const blk = ([s, nm, vs]) => { const c = sum(a, s, vs), q = pct(c, sum(b, s, vs)); return `<div class="yk"><div class="yk-s"><b>${nm}</b><span class="num">${p(c)}%</span><small class="num ${q == null ? 'muted' : pctCls(q)}">${q == null ? '' : pctTxt(q)}</small></div><table><thead><tr><th>前厄</th><th class="on">本厄</th><th>後厄</th></tr></thead><tbody>${vs.map(v => `<tr>${cell(s, v - 1)}${cell(s, v)}${cell(s, v + 1)}</tr>`).join('')}</tbody></table></div>`; };
+      const ot = xs => xs.length - YAKU.reduce((x, [s, , vs]) => x + sum(xs, s, vs), 0), oth = ot(a), othQ = pct(oth, ot(b));
+      return `<div class="small muted" style="margin:0 0 8px">数え年・割合・${isY ? '前年比' : '前年同月比'}</div>${YAKU.map(blk).join('')}${oth ? `<div class="small" style="margin-top:10px">ほかの歳 <b class="num">${p(oth)}%</b> <span class="num ${othQ == null ? 'muted' : pctCls(othQ)}">${othQ == null ? '—' : pctTxt(othQ)}</span></div>` : ''}`; };
+    // 祈願内容ごとの年齢層（色の濃さは、その内容の中での割合）。年齢が決まっている初宮・七五三・厄祓は入れない（2026-12-22 本人「身体健全とかの年齢層とか気になる。家内安全とか」）。ボタンは「年代・年齢・祈願内容」の3つ（本人）。祈願内容を押しているときも全部を並べ、その行に印を付ける
+    const ageBy = () => { const g = {}; rs.filter(inP).forEach(r => { const as = String(r[11] ?? '').split('・').filter(x => /^\d{1,3}$/.test(x)).map(Number); String(r[3] || '').split('・').filter(w => w && !['初宮', '七五三', '厄祓', '厄年祓'].includes(w)).forEach(w => (g[w] = g[w] || []).push(...as)); });
+      const ws = Object.entries(g).filter(x => x[1].length).sort((x, z) => z[1].length - x[1].length); if (!ws.length) return none;
+      return `<div class="small muted" style="margin:0 0 8px">その内容の中での割合（%）</div><table class="tbl an-yaku an-ageby"><thead><tr><th></th>${AGE_B.map(b => `<th class="r">${b[0].replace('代〜', '〜')}</th>`).join('')}</tr></thead><tbody>${ws.map(([w, xs]) => { const s = AGE_B.map(b => xs.filter(v => v >= b[1] && v <= b[2]).length / xs.length), m = Math.max(...s); return `<tr${w === anKgPick ? ' class="on"' : ''}><td><b>${esc(w)}</b><div class="small muted">${xs.length}人</div></td>${s.map(v => `<td class="r num" style="background:color-mix(in srgb,var(--brand) ${v ? Math.round(6 + v * 90) : 0}%,transparent);${v > .55 ? 'color:#fff' : ''}">${v ? (v === m ? `<b>${Math.round(v * 100)}</b>` : Math.round(v * 100)) : ''}</td>`).join('')}</tr>`; }).join('')}</tbody></table>`; };
+    const kgAgeCard = isGr || isO || anKgPick === '初宮' ? '' : `<div class="card card-p"><div class="card-h" style="flex-wrap:wrap;gap:8px"><h3>年齢${anKgPick ? `（${esc(anKgPick)}）` : ''}</h3><span class="sp"></span><span class="small muted">年齢のわかる人 ${gA.length}人</span></div>
+      ${gA.length && is753 ? age753() : gA.length && isYaku ? yakuTbl() : gA.length ? `<div class="seg" style="margin-bottom:12px">${[['band', '年代'], ['one', '年齢'], ['by', '祈願内容']].map(([k, l]) => `<button class="${k === anKAge ? 'on' : ''}" data-act="anKAge" data-v="${k}">${l}</button>`).join('')}</div>${anKAge === 'by' ? ageBy() : anKAge === 'one' ? ageOne() : ageBar()}` : none}</div>`;
     KG_SUM = { name: `祈願_${(KG_KIND.find(x => x[0] === anKg) || [])[1]}${anKgPick ? '_' + anKgPick : ''}_${isY ? y : anMonth}`, isY, isO, rows: sumRows };
-    const sumCard = `<div class="card"><div class="card-h card-p" style="margin:0;padding-bottom:6px"><h3>集計${anKgPick ? `（${esc(anKgPick)}）` : ''}</h3><span class="sp"></span><button class="btn sm" data-act="kgSumCsv">集計をCSVで保存</button></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>${isY ? '月' : '日付'}</th>${isY ? '' : '<th>天気</th>'}${isO ? '<th class="r">外祭</th><th class="r">結婚式</th>' : `<th class="r">${nm}</th><th class="r">キャンセル</th>`}</tr></thead><tbody>
+    const sumCard = `<div class="card an-sum"><div class="card-h card-p" style="margin:0;padding-bottom:6px"><h3>集計${anKgPick ? `（${esc(anKgPick)}）` : ''}</h3><span class="sp"></span><button class="btn sm" data-act="kgSumCsv">集計をCSVで保存</button></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>${isY ? '月' : '日付'}</th>${isY ? '' : '<th>天気</th>'}${isO ? '<th class="r">外祭</th><th class="r">結婚式</th>' : `<th class="r">${nm}</th><th class="r">キャンセル</th>`}</tr></thead><tbody>
       ${sumRows.map(s => `<tr><td${!isY && (parse(s.k).getDay() === 0 || HOLIDAYS[s.k]) ? ' style="color:var(--red)"' : ''}>${isY ? Number(s.k.slice(5)) + '月' : mdw(parse(s.k))}</td>${isY ? '' : `<td>${s.w ? WX_ICON[s.w.kind] : ''}</td>`}${isO ? s.sub.map(v => `<td class="r num">${v}件</td>`).join('') : `<td class="r num">${s.n}件</td><td class="r num">${s.x ? s.x + '組' : '—'}</td>`}</tr>`).join('')}</tbody></table></div></div>`;
     return head + `
   <div class="row" style="margin-bottom:14px;gap:8px;flex-wrap:wrap">${periodBar}</div>
   <div style="margin:0 0 14px">${kgSel()}</div>
   <div class="grid4 an-k3 an-kg" style="margin-bottom:16px">${KG_KIND.filter(x => x[0] !== 'ny').map(topCard).join('')}</div>
   <div class="row" style="margin:0 0 14px;gap:12px;flex-wrap:wrap">${isGr ? `<span class="small muted">前の年にも受けた団体 <b class="num" style="color:var(--text);font-size:15px">${rt(A, r => r[7])}</b>（前年 ${rt(B, r => r[7])}）</span>` : ''}</div>
-  <div class="grid2 an-grid">
-    ${(side => `<div class="${side ? '' : 'an-wide'}" style="min-width:0;display:flex;flex-direction:column;gap:16px"><div class="card card-p"><div class="card-h"><h3>${isO ? '内容' : '祈願内容'}（${PL}）</h3><span class="sp"></span>${anKgPick ? `<button class="btn sm" data-act="anKgPick" data-v="${esc(anKgPick)}">戻す</button>` : ''}</div><div class="small muted" style="margin:-4px 0 8px">件数・割合・${isY ? '前年比' : '前年同月比'}</div>${kRank(r => String(r[3] || '').split('・').filter(Boolean), 30, 'anKgPick')}</div>${sumCard}</div>${side ? `<div style="display:flex;flex-direction:column;gap:16px;min-width:0">${side}</div>` : ''}`)(
-      monthCard + wxCard + kgAreaCard + (!A.some(r => r[4]) ? '' : card(`受付（${PL}）`, donut(via.map(label => ({ label, v: vA[label] || 0 })), via.map(label => ({ label, v: vB[label] || 0 }))), isGr || isO ? '申し込みの方法' : '申し込みの方法（当日＝予約なしの日の受付順）')))}
-    <div class="card card-p an-wide"><div class="card-h"><h3>${isO ? '曜日' : '曜日・時間'}（${PL}）</h3></div>${!A.length ? none : isO ? `<div style="max-width:420px"><div class="small muted" style="margin:0 0 10px">多いのは${peak(dw)}</div>${bars(dw, true)}</div>` : `<div class="an-dh"><div><div class="small muted" style="margin:0 0 10px">曜日：多いのは${peak(dw)}</div>${bars(dw, true)}</div><div><div class="small muted" style="margin:0 0 10px">開始時刻：多いのは${peak(sl)}</div>${bars(sl)}</div></div>`}</div>
+  <div class="grid2 an-grid an-two">
+    ${(side => `<div class="an-col ${side ? '' : 'an-wide'}" style="min-width:0;display:flex;flex-direction:column;gap:16px"><div class="card card-p"><div class="card-h"><h3>${isO ? '内容' : '祈願内容'}（${PL}）</h3><span class="sp"></span>${anKgPick ? `<button class="btn sm" data-act="anKgPick" data-v="${esc(anKgPick)}">戻す</button>` : ''}</div><div class="small muted" style="margin:-4px 0 8px">件数・割合・${isY ? '前年比' : '前年同月比'}</div>${kRank(r => String(r[3] || '').split('・').filter(Boolean), 30, 'anKgPick')}</div>${sumCard}</div>${side ? `<div class="an-col" style="display:flex;flex-direction:column;gap:16px;min-width:0">${side}</div>` : ''}`)(
+      monthCard + wxCard + kgAreaCard + kgAgeCard + (!A.some(r => r[4]) ? '' : card(`受付（${PL}）`, donut(via.map(label => ({ label, v: vA[label] || 0 })), via.map(label => ({ label, v: vB[label] || 0 }))), isGr || isO ? '申し込みの方法' : '申し込みの方法（当日＝予約なしの日の受付順）')))}
+    <div class="card card-p an-wide"><div class="card-h"><h3>${isO ? '曜日' : '曜日・時間'}（${anKgPick ? esc(anKgPick) + '・' : ''}${PL}）</h3></div>${!Aw.length ? none : isO ? `<div style="max-width:420px"><div class="small muted" style="margin:0 0 10px">多いのは${peak(dw)}</div>${bars(dw, true)}</div>` : `<div class="an-dh"><div><div class="small muted" style="margin:0 0 10px">曜日：多いのは${peak(dw)}</div>${bars(dw, true)}</div><div><div class="small muted" style="margin:0 0 10px">開始時刻：多いのは${peak(sl)}</div>${bars(sl)}</div></div>`}</div>
   </div>`;
   }
   if (isS) {
@@ -6128,7 +6170,8 @@ if (PROD) {
       const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv' }), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = s.name + '.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); },
     anKgPick(el) { anKgPick = anKgPick === el.dataset.v ? '' : el.dataset.v; render(); },
     anKArea(el) { anKArea = el.dataset.v; render(); },
-    anKUj(el) { anKUj = el.dataset.v; if (anKUj === 'out' && anKArea === 'town') anKArea = 'city'; render(); },
+    anKAge(el) { anKAge = el.dataset.v; render(); },
+    anKWk(el) { anKWk = el.dataset.v; render(); },
     anNyWho(el) { anNyWho = el.dataset.v; render(); },
     // 予約サイトのCSVを選ぶ → 端末の中で読んで、分析に要る数字だけを受け口に送る（管理者だけ）
     anNyImport() {
