@@ -4226,7 +4226,7 @@ async function afterLogin(r) {
 }
 
 /* ── 新しい版が出たら自動で読み直す（ホーム画面に追加した神社くんも、開き直したときに新しくなる） ── */
-const BUILD = '20261222191601';
+const BUILD = '20261223083729';
 const REJI_PAGE = false;   // レジ専用の入口（reji.html）のとき true。build.py が書き換える
 const pageStamp = Date.parse(document.lastModified) || Date.now();   // 開いている画面ファイルの日付
 async function checkUpdate() {
@@ -4464,13 +4464,15 @@ if (PROD) Object.assign(CHG, {
    ========================================================= */
 const REG_QUEUE_KEY = 'shamu-reg-queue', REG_TODAY_KEY = 'shamu-reg-today', REG_ITEMS_KEY = 'shamu-reg-items', REG_IMG_KEY = 'shamu-reg-imgs', REG_NOTES_KEY = 'shamu-reg-notes', REG_BD_KEY = 'shamu-reg-bd', REG_BDSEEN_KEY = 'shamu-reg-bdseen';
 const lsJson = (k, d) => { try { return JSON.parse(lsGet(k) || 'null') ?? d; } catch (e) { return d; } };
-let REGI = { cat: 'top', edit: false, view: null, drag: null, dirty: false, notes: [], on: false, label: '', items: [], cart: {}, recv: null, sending: false, err: '', imgs: {}, imgVer: '' };   // recv＝お預かり（null／'exact'／金額）
+let REGI = { cat: 'top', edit: false, view: null, drag: null, dirty: false, notes: [], on: false, label: '', items: [], cart: {}, recv: null, fix: null, sending: false, err: '', imgs: {}, imgVer: '' };   // recv＝お預かり（null／'exact'／金額）。fix＝「直す」で戻した会計の元の時刻
 
 const regDay = () => key(new Date());
-/* 0時をまたいだとき（大晦日の夜など）は、3時間以内の前の日の会計を prev に残す。今日の合計には入れず、履歴と「直前の会計」から直せるようにする（2026-12-22 年明けの点検） */
-const REG_PREV_MS = 3 * 3600000;
+/* 0時をまたいだとき（大晦日の夜など）は、前の日の会計を prev に残す。今日の合計には入れず、履歴から直せるようにする（2026-12-22 年明けの点検）。
+   受け口の取り消しの決まりと画面の説明に合わせて24時間（2026-12-23 本人の指摘。3時間だった）。「直前の会計」に出すのは3時間以内だけ（翌朝に前の日の会計を出さない） */
+const REG_PREV_MS = 86400000, REG_HINT_MS = 3 * 3600000;
 function regToday() { const t = lsJson(REG_TODAY_KEY, null), d = regDay(), nw = s => Date.now() - s.ts < REG_PREV_MS; return t && t.date === d ? Object.assign(t, { prev: (t.prev || []).filter(nw) }) : { date: d, sales: [], prev: ((t && t.sales) || []).filter(nw) }; }
 const regAll = t => [...(t.prev || []), ...t.sales];
+function regEmpty() { REGI.cart = {}; REGI.recv = null; REGI.fix = null; }   // お会計を空にする（直している会計の時刻も必ず忘れる。次の人の会計が前の日に入らないように）
 function regQueue() { return lsJson(REG_QUEUE_KEY, []); }
 
 async function startReji(label) {
@@ -4565,7 +4567,8 @@ async function regFlush() {
   try {
     while (q.length) {
       const it = q[0]; REGI.inflight = it.undo ? null : it.id;
-      if (it.undo) await api('regUndo', { id: it.id }); else await api('regSale', { sale: it });
+      try { if (it.undo) await api('regUndo', { id: it.id }); else await api('regSale', { sale: it }); }
+      catch (e) { if (!it.undo || e.code !== 'denied') throw e; toast('取り消しが24時間を過ぎて通りませんでした。職員に伝えてください'); }   // 断られた取り消しで、後ろの会計が詰まらないように（2026-12-23）
       REGI.inflight = null;
       q = regQueue().filter(x => !(x.id === it.id && !!x.undo === !!it.undo)); lsSet(REG_QUEUE_KEY, JSON.stringify(q));
     }
@@ -4600,6 +4603,7 @@ function vReji() {
         : '<div class="empty" style="grid-column:1/-1">授与品がまだ登録されていません。<br>神社くんの「授与品 → 授与品の登録」で登録すると、ここに出ます。</div>'}</div></div>
       <aside class="reji-cart card">
         <div class="reji-lines">${cart.length ? cart.map(([id, n]) => { const it = byId(id); return `<div class="reji-line"><div style="flex:1;min-width:0"><b>${esc(it.name || '')}</b><div class="small muted">${yen(it.price || 0)}円</div></div><button class="reji-qb" data-act="regQty" data-id="${id}" data-n="-1" aria-label="減らす">−</button><b class="num" style="min-width:24px;text-align:center">${n}</b><button class="reji-qb" data-act="regQty" data-id="${id}" data-n="1" aria-label="増やす">＋</button></div>`; }).join('') : regLastHint()}</div>
+        ${REGI.fix && key(new Date(REGI.fix)) !== regDay() ? `<div class="small" style="padding:6px 0"><span class="tag warn">${md(new Date(REGI.fix))} ${new Date(REGI.fix).toTimeString().slice(0, 5)} の会計</span></div>` : ''}
         <div class="reji-total"><span>${count}体</span><b>${yen(total)}<small>円</small></b></div>
         <div class="reji-cash"><div class="small muted">お預かり（押さなくても記録できます）</div>
           <div class="reji-cash-b">${[['exact', 'ちょうど'], [1000, '1,000円'], [5000, '5,000円'], [10000, '10,000円']].map(([v, l]) => `<button class="${String(REGI.recv) === String(v) ? 'on' : ''}" data-act="regRecv" data-v="${v}" ${cart.length ? '' : 'disabled'}>${l}</button>`).join('')}</div>
@@ -4656,39 +4660,40 @@ function regUndoSale(id) {
 }
 /* 直前の会計（お会計が空のときに出す。押すとその会計を直せる） */
 function regLastHint() {
-  const s = regAll(regToday()).reverse().find(x => !x.undone && Date.now() - x.ts < 86400000);
+  const s = regAll(regToday()).reverse().find(x => !x.undone && (key(new Date(x.ts)) === regDay() || Date.now() - x.ts < REG_HINT_MS));
   const base = '<div class="empty small">品目を押すと、ここに入ります</div>';
   if (!s) return base;
   return base + `<div class="small" style="margin-top:10px;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;display:flex;align-items:center;gap:8px"><span class="muted" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">直前の会計：${esc(s.lines[0].name)}${s.lines.length > 1 ? 'ほか' : ''} ${yen(s.total)}円</span><button class="btn sm" data-act="regFix" data-id="${s.id}">直す</button></div>`;
 }
 function regHistoryModal() {
   const t = regToday();
-  modal(`<div class="modal-h"><h3>履歴（この端末・今日）</h3><span class="sp"></span><button class="icon-btn" data-act="closeModal">${ICON.x}</button></div>
+  modal(`<div class="modal-h"><h3>履歴（この端末・24時間以内）</h3><span class="sp"></span><button class="icon-btn" data-act="closeModal">${ICON.x}</button></div>
   <div class="modal-b">${regAll(t).length ? `<ul class="mini-list">${regAll(t).reverse().map(s => `<li style="${s.undone ? 'opacity:.45;text-decoration:line-through' : ''}"><span class="num small">${key(new Date(s.ts)) === t.date ? '' : md(new Date(s.ts)) + ' '}${new Date(s.ts).toTimeString().slice(0, 5)}</span><span style="flex:1;min-width:0">${s.lines.map(l => esc(l.name) + (l.qty > 1 ? '×' + l.qty : '')).join('、')}</span><b class="num">${yen(s.total)}円</b>${s.undone ? '<span class="small muted">取り消し済み</span>' : `<button class="btn sm" data-act="regFix" data-id="${s.id}">直す</button><button class="btn sm ghost" style="color:var(--red)" data-act="regUndo" data-id="${s.id}">取り消す</button>`}</li>`).join('')}</ul>` : '<div class="empty">今日はまだ記録がありません</div>'}
-  <div class="small muted" style="margin-top:10px">「直す」：その会計を取り消して、品をお会計に戻します。直して「記録する」を押し直してください。「取り消す」：会計をなかったことにします。どちらも、この端末で記録した24時間以内の会計だけです。</div></div>`);
+  <div class="small muted" style="margin-top:10px">「直す」：その会計を取り消して、品をお会計に戻します。直して「記録する」を押し直してください。「取り消す」：会計をなかったことにします。どちらも、この端末で記録した24時間以内の会計だけです。日付が変わってから直しても、元の日の売上に入ります。</div></div>`);
 }
 if (PROD) Object.assign(ACT, {
   regAdd(el) {   // 押すと1体入る。もう一度押すと外す（2026-11-16 本人：同じ品を何体も受けるのは珍しい。2体以上は右の＋で増やす）
     if (REGI.edit || REGI.lp) return; const id = el.dataset.id;
-    if (REGI.cart[id]) { delete REGI.cart[id]; if (!Object.keys(REGI.cart).length) REGI.recv = null; return render(); }
+    if (REGI.cart[id]) { delete REGI.cart[id]; if (!Object.keys(REGI.cart).length) regEmpty(); return render(); }
     REGI.cart[id] = 1; render(); const nb = document.querySelector(`.reji-item[data-id="${id}"]`); if (nb) nb.classList.add('flash'); },
   regCat(el) { if (REGI.edit) return; REGI.cat = el.dataset.v; render(); },
   regEdit() { if (REGI.edit) regEditDone(); else { REGI.edit = true; REGI.view = null; REGI.dirty = false; render(); } },
-  regQty(el) { const id = el.dataset.id; REGI.cart[id] = Math.max(0, (REGI.cart[id] || 0) + +el.dataset.n); if (!REGI.cart[id]) delete REGI.cart[id]; if (!Object.keys(REGI.cart).length) REGI.recv = null; render(); },
-  regClear() { REGI.cart = {}; REGI.recv = null; render(); },
+  regQty(el) { const id = el.dataset.id; REGI.cart[id] = Math.max(0, (REGI.cart[id] || 0) + +el.dataset.n); if (!REGI.cart[id]) delete REGI.cart[id]; if (!Object.keys(REGI.cart).length) regEmpty(); render(); },
+  regClear() { regEmpty(); render(); },
   regRecv(el) { const v = el.dataset.v === 'exact' ? 'exact' : +el.dataset.v; REGI.recv = String(REGI.recv) === String(v) ? null : v; render(); },
   regCommit() {
     const lines = Object.entries(REGI.cart).filter(([, q]) => q > 0).map(([id, qty]) => { const it = REGI.items.find(i => i.id === id); return { item: id, name: it.name, price: it.price, qty }; });
     if (!lines.length) return;
-    const sale = { id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ts: Date.now(), lines, total: lines.reduce((a, l) => a + l.price * l.qty, 0) };
-    const t = regToday(); t.sales.push(sale); lsSet(REG_TODAY_KEY, JSON.stringify(t));
+    const sale = { id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ts: REGI.fix || Date.now(), lines, total: lines.reduce((a, l) => a + l.price * l.qty, 0) };
+    const t = regToday(); (key(new Date(sale.ts)) === t.date ? t.sales : t.prev).push(sale);   // 直した会計は元の日のまま（大晦日の会計を年明けに直しても、大晦日の売上に入る。2026-12-23 本人の指摘）
+    lsSet(REG_TODAY_KEY, JSON.stringify(t));
     lsSet(REG_QUEUE_KEY, JSON.stringify(regQueue().concat([sale])));
     if (!regQueue().some(x => x.id === sale.id)) {   // 端末に残せなかったとき（容量不足など）は、その場で送り、送れたときだけ会計を消す
-      api('regSale', { sale }).then(() => { REGI.cart = {}; REGI.recv = null; render(); toast(`記録しました（${yen(sale.total)}円）`); })
+      api('regSale', { sale }).then(() => { regEmpty(); render(); toast(`記録しました（${yen(sale.total)}円）`); })
         .catch(() => toast('記録できませんでした。電波を確かめて、もう一度「記録する」を押してください'));
       return;
     }
-    REGI.cart = {}; REGI.recv = null; render(); toast(`記録しました（${yen(sale.total)}円）`);
+    regEmpty(); render(); toast(`記録しました（${yen(sale.total)}円）`);
     regFlush();
   },
   regHistory() { regHistoryModal(); },
@@ -4703,8 +4708,9 @@ if (PROD) Object.assign(ACT, {
     if (Object.keys(REGI.cart).length) return toast('いまのお会計を「記録する」か「はじめから」にしてから直してください');
     askConfirm('この会計を取り消して、品をお会計に戻しますか？', () => {
       const s = regAll(regToday()).find(x => x.id === id); if (!s || !regUndoSale(id)) return;
-      REGI.cart = {}; REGI.recv = null; let miss = 0;
+      regEmpty(); REGI.fix = s.ts; let miss = 0;
       s.lines.forEach(l => { if (REGI.items.some(i => i.id === l.item)) REGI.cart[l.item] = (REGI.cart[l.item] || 0) + l.qty; else miss++; });
+      if (!Object.keys(REGI.cart).length) regEmpty();
       closeModal(); render(); regFlush();
       toast(miss ? '品を戻しました（レジに出ていない品は戻せませんでした）。直して「記録する」を押してください' : '品を戻しました。直して「記録する」を押してください');
     }, '直す');
