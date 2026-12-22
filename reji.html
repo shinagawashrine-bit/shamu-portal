@@ -1634,13 +1634,14 @@ const ICON = {
    ========================================================= */
 const NAV = [
   ['g', '毎日'], ['home', 'ホーム', ICON.home], ['diary', '日報', ICON.diary],   // 掲示板は「業務」へ（2026-12-09 本人）
-  ['g', '業務'], ['board', '掲示板', ICON.board], ['juyo', '授与品', ICON.juyo], ['keihi', '経費', ICON.keihi], ['baito', '助勤', ICON.baito], ['analytics', '分析', ICON.chart], ['shogatsu', '正月', ICON.shogatsu], ['manual', 'マニュアル', ICON.manual], ['kigan', '祈願予約', ICON.kigan], ['tasks', 'タスク', ICON.task],   // 並び（2026-12-09 本人）：掲示板・授与品・経費・助勤・分析・正月・（例大祭は今後）・マニュアル
+  ['g', '業務'], ['board', '掲示板', ICON.board], ['juyo', '授与品', ICON.juyo], ['kigan', '祈願', ICON.kigan], ['keihi', '経費', ICON.keihi], ['baito', '助勤', ICON.baito], ['analytics', '分析', ICON.chart], ['shogatsu', '正月', ICON.shogatsu], ['manual', 'マニュアル', ICON.manual], ['tasks', 'タスク', ICON.task],   // 並び（2026-12-09 本人。祈願は2026-12-22 本人「授与品の下に」）：掲示板・授与品・祈願・経費・助勤・分析・正月・（例大祭は今後）・マニュアル
   ['g', '設定'], ['seasons', '祭典の設定', ICON.season], ['ujiko', '氏子名簿', ICON.lock]
 ];
-const PHASE1_HIDE = ['kigan', 'tasks', 'analytics', 'ujiko'];
+const PHASE1_HIDE = ['tasks', 'analytics', 'ujiko'];
 /* 分析は宮司・職員・臨時職員に見せる（2026-11-02 本人「職員にも出していいよ」。受け口も同じ3つに許可） */
 const hiddenRoutes = () => PHASE1_HIDE.filter(r => !(r === 'analytics' && typeof P !== 'undefined' && P.me && ['guji', 'staff', 'temp'].includes(P.me.role)))
   .concat(typeof P !== 'undefined' && P.me && !['guji', 'staff', 'temp'].includes(P.me.role) ? ['shogatsu'] : [])   // 正月は宮司・職員・臨時職員（2026-11-12 本人：臨時職員も）
+  .concat(canKigan() ? [] : ['kigan'])   // 祈願は予約を入れられる人（宮司・職員・臨時職員）
   .concat(typeof P !== 'undefined' && P.me && !['staff', 'temp'].includes(P.me.role) ? ['keihi'] : []);   // 経費は職員・臨時職員（宮司は精算しない。2026-12-02 本人）
 function navItems() {
   if (!PROD) return NAV;
@@ -1653,7 +1654,7 @@ function shell(route, body) {
   const nav = navItems().map(n => {
     if (n[0] === 'g') return `<div class="nav-g">${n[1]}</div>`;
     const on = route === n[0];
-    const badge = n[0] === 'board' && ub ? `<span class="badge">${ub}</span>` : n[0] === 'ujiko' ? '<span class="ext">別システム</span>' : n[0] === 'kigan' ? '<span class="ext">準備中</span>' : '';
+    const badge = n[0] === 'board' && ub ? `<span class="badge">${ub}</span>` : n[0] === 'ujiko' ? '<span class="ext">別システム</span>' : '';
     return `<a href="#/${n[0]}" class="${on ? 'on' : ''}${n[0] === 'board' && ub ? ' has-badge' : ''}" title="${n[1]}">${n[2]}<span class="lbl">${n[1]}</span>${badge}</a>`;
   }).join('');
   // スマホの下の並び：ホーム・掲示板・経費・その他（2026-12-02 本人：日報はPC、経費はスマホで申請する）。経費を使わない人は日報
@@ -2223,7 +2224,18 @@ function kgActModal(id) {
   <div class="modal-f"><span class="sp"></span><button class="btn kg-btn" data-act="kgOpen" data-k="${r.date}">戻る</button></div>`);
 }
 function kgDayModal(k, move) {
+  if (!move && route().r === 'kigan') { kgPageDay = k; KG_MOVE = null; closeModal(); return render(); }   // 祈願の画面では、表は画面に出ているので重ねて開かない
   const mv = move ? S.res.find(r => r.id === move && r.date === k) : null; KG_MOVE = mv ? mv.id : null;
+  const p = kgDayParts(k, mv);
+  modal(`<div class="modal-h kg-head"><h3><span class="${p.hol ? 'sun' : p.d.getDay() === 6 ? 'sat' : ''}">${mdw(p.d)}</span><small class="${p.roku === '大安' ? 'taian' : ''}">${p.roku}</small></h3><span class="sp"></span>${p.cnt}<button class="icon-btn" data-act="closeModal" aria-label="閉じる">${ICON.x}</button></div>
+  <div class="modal-b">
+    ${mv ? `<div class="kg-mvbar"><span><b>${esc(kgName(mv))}</b>　${t0(mv.start)} から何時へ？</span><button class="btn" data-act="kgOpen" data-k="${k}">やめる</button></div>` : p.tools}
+    ${p.table}
+    ${p.etc}</div>
+  <div class="modal-f"><span class="sp"></span><button class="btn kg-btn" data-act="addEvent" data-k="${k}">＋ 予定を追加</button><button class="btn kg-btn" data-act="kgClose">閉じる</button></div>`, 'wide');
+}
+/* 予約表の部品：件数・道具のボタン・表・ほかの予定 */
+function kgDayParts(k, mv) {
   const d = parse(k), roku = KOYOMI.get(d).roku, hol = HOLIDAYS[k] || d.getDay() === 0, all = kgOn(k);
   const hour = t => Math.floor(tmin(t) / 60), hs = [...KG_SLOTS, ...all.map(r => r.start)].map(hour), h0 = Math.min(...hs), h1 = Math.max(...hs);
   const cell = (h, half) => {
@@ -2244,12 +2256,29 @@ function kgDayModal(k, move) {
   // 紙の下の「☆8:00 富士講…」のところ：祭典・外祭・結婚式・来訪・外出など
   const etc = [...ritualsOn(k).filter(r => r.allDay).map(r => ({ kind: 'sai', id: r.id, start: '終日', title: r.name, sub: '' })),
     ...eventsOn(k).filter(e => e.kind !== 'kigan')];
-  modal(`<div class="modal-h kg-head"><h3><span class="${hol ? 'sun' : d.getDay() === 6 ? 'sat' : ''}">${mdw(d)}</span><small class="${roku === '大安' ? 'taian' : ''}">${roku}</small></h3><span class="sp"></span><span class="small muted kg-cnt"><span>祈願 ${all.length}件</span>${all.some(kgUke) ? ` <span>受付 ${all.filter(kgUke).length}件</span>` : ''}</span><button class="icon-btn" data-act="closeModal" aria-label="閉じる">${ICON.x}</button></div>
-  <div class="modal-b">
-    ${mv ? `<div class="kg-mvbar"><span><b>${esc(kgName(mv))}</b>　${t0(mv.start)} から何時へ？</span><button class="btn" data-act="kgOpen" data-k="${k}">やめる</button></div>` : `<div class="row" style="margin-bottom:10px;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="btn sm" data-act="kgFind" data-k="${k}">名前で探す</button><button class="btn sm" data-act="kgList" data-k="${k}">この日の一覧</button>${canKgCap() ? `<button class="btn sm" data-act="kgCap" data-k="${k}">祈願の上限と停止</button>` : ''}</div>`}
-    <table class="kg-tb${mv ? ' mv' : ''}"><thead><tr><th></th><th scope="col">0分〜</th><th scope="col">30分〜</th></tr></thead><tbody>${rows}</tbody></table>
-    ${etc.length ? `<div class="kg-etc"><h4>ほかの予定</h4>${etc.map(e => `<button class="kg-ent ${e.kind}" data-act="evDetail" data-kind="${e.kind}" data-id="${e.id}"><b>${e.start.replace(/^0/, '')}</b> ${esc(e.title)}${e.sub && e.sub !== '祭典' ? `<span class="small muted">　${esc(e.sub)}</span>` : ''}</button>`).join('')}</div>` : ''}</div>
-  <div class="modal-f"><span class="sp"></span><button class="btn kg-btn" data-act="addEvent" data-k="${k}">＋ 予定を追加</button><button class="btn kg-btn" data-act="kgClose">閉じる</button></div>`, 'wide');
+  return { d, roku, hol,
+    cnt: `<span class="small muted kg-cnt"><span>祈願 ${all.length}件</span>${all.some(kgUke) ? ` <span>受付 ${all.filter(kgUke).length}件</span>` : ''}</span>`,
+    tools: `<div class="row" style="margin-bottom:10px;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="btn sm" data-act="kgFind" data-k="${k}">名前で探す</button><button class="btn sm" data-act="kgList" data-k="${k}">この日の一覧</button>${canKgCap() ? `<button class="btn sm" data-act="kgCap" data-k="${k}">祈願の上限と停止</button>` : ''}</div>`,
+    table: `<table class="kg-tb${mv ? ' mv' : ''}"><thead><tr><th></th><th scope="col">0分〜</th><th scope="col">30分〜</th></tr></thead><tbody>${rows}</tbody></table>`,
+    etc: etc.length ? `<div class="kg-etc"><h4>ほかの予定</h4>${etc.map(e => `<button class="kg-ent ${e.kind}" data-act="evDetail" data-kind="${e.kind}" data-id="${e.id}"><b>${e.start.replace(/^0/, '')}</b> ${esc(e.title)}${e.sub && e.sub !== '祭典' ? `<span class="small muted">　${esc(e.sub)}</span>` : ''}</button>`).join('')}</div>` : '' };
+}
+/* 祈願の画面（2026-12-22 本人「授与品の下に祈願の欄を配置して」）。日付を送って、その日の予約表をそのまま使う。過ぎた日と、予約を受けない日（受付順・法人のみなど）は一覧だけ */
+let kgPageDay = TK;
+function vKigan() {
+  const k = kgPageDay, p = kgDayParts(k, null), no = kgClosed(k), open = k >= TK && !no;
+  return `
+  <div class="page-h"><h1>祈願</h1></div>
+  <section class="card card-p kg-page">
+    <div class="row diary-h" style="margin-bottom:12px">
+      ${warekiField(k, { change: 'kgPageDate', label: '祈願の日付', heading: true, tone: p.hol ? 'hol' : p.d.getDay() === 6 ? 'sat' : '' })}
+      <span class="tag gray">${p.roku}</span>${HOLIDAYS[k] ? `<span class="tag red">${HOLIDAYS[k]}</span>` : ''}
+      <span class="sp"></span>
+      <div class="cal-nav"><button class="btn sm" data-act="kgPageMove" data-n="-1">${ICON.left}<span>前の日</span></button><button class="btn sm" data-act="kgPageToday" ${k === TK ? 'disabled' : ''}>今日</button><button class="btn sm" data-act="kgPageMove" data-n="1"><span>次の日</span>${ICON.right}</button></div>
+    </div>
+    <div class="row" style="gap:8px;flex-wrap:wrap;align-items:baseline">${p.cnt}<span class="sp"></span>${p.tools}</div>
+    ${no ? `<div class="note" style="margin-bottom:10px">${ICON.info}<span>${no}</span></div>` : ''}
+    ${open ? p.table + p.etc : kgListHtml(k, true)}
+  </section>`;
 }
 function kgCapModal(k, f, t) {
   f = f || k; t = t || f;
@@ -2310,12 +2339,16 @@ function kgFindModal(k) {
   setTimeout(() => { const i = document.getElementById('kgQ'); if (i) i.focus(); }, 50);
 }
 /* その日の一覧：祈願・外祭・結婚式を時間順に。そのまま印刷できる（2026-11-17） */
+function kgListHtml(k, link) {   // link：名前を押すと詳細が開く（祈願の画面）。印刷する一覧では付けない
+  const rs = resOn(k).slice().sort((a, b) => tmin(a.start) - tmin(b.start));
+  const rows = rs.map(r => `<tr><td style="white-space:nowrap">${t0(r.start)}</td><td>${link ? `<button class="kg-p" data-act="evDetail" data-kind="${kgKindOf(r)}" data-id="${r.id}"><b>${esc(kgName(r))}</b></button>` : `<b>${esc(kgName(r))}</b>`}</td><td>${esc(kgLabel(r))}</td><td>${r.people ? r.people + '名' : ''}${r.memo ? ' ' + esc(r.memo) : ''}</td></tr>`).join('');
+  return rs.length ? `<table class="kg-table"><thead><tr><th>時間</th><th>名前</th><th>内容</th><th>メモ</th></tr></thead><tbody>${rows}</tbody></table>` : '<div class="small muted">この日の予約はありません。</div>';
+}
 function kgListModal(k) {
-  const rs = resOn(k).slice().sort((a, b) => tmin(a.start) - tmin(b.start)), n = rs.filter(kgInd).length;
-  const rows = rs.map(r => `<tr><td style="white-space:nowrap">${t0(r.start)}</td><td><b>${esc(kgName(r))}</b></td><td>${esc(kgLabel(r))}</td><td>${r.people ? r.people + '名' : ''}${r.memo ? ' ' + esc(r.memo) : ''}</td></tr>`).join('');
+  const rs = resOn(k), n = rs.filter(kgInd).length;
   modal(`<div class="modal-h"><h3>この日の一覧</h3><span class="sp"></span><button class="icon-btn" data-act="closeModal">${ICON.x}</button></div>
   <div class="modal-b"><h3 style="margin:0 0 4px">${ymdw(parse(k))}　祈願・外祭・結婚式</h3><div class="small muted" style="margin-bottom:10px">祈願 ${n}件${rs.length - n ? '・ほか ' + (rs.length - n) + '件' : ''}${kgStopText(k) ? '　／　祈願停止 ' + kgStopText(k) + (kgStopMemo(k) ? '（' + esc(kgStopMemo(k)) + '）' : '') : ''}</div>
-    ${rs.length ? `<table class="kg-table"><thead><tr><th>時間</th><th>名前</th><th>内容</th><th>メモ</th></tr></thead><tbody>${rows}</tbody></table>` : '<div class="small muted">この日の予約はありません。</div>'}</div>
+    ${kgListHtml(k)}</div>
   <div class="modal-f">${rs.length ? '<button class="btn kg-btn" data-act="print">印刷する</button>' : ''}<span class="sp"></span><button class="btn kg-btn" data-act="kgCapBack" data-k="${k}">戻る</button></div>`, 'wide');
 }
 function autoInfo(k) {
@@ -3044,33 +3077,6 @@ function newTaskModal() {
 }
 
 /* =========================================================
-   祈願予約（準備中）
-   ========================================================= */
-function vKigan() {
-  const up = S.res.filter(r => r.date >= TK && r.date <= key(addDays(TODAY, 6))).sort((a, b) => (a.date + a.start) < (b.date + b.start) ? -1 : 1);
-  return `
-  <div class="page-h"><h1>祈願予約</h1><span class="tag warn">次の段階で作ります</span></div>
-  <div class="grid2" style="align-items:start">
-    <div class="card card-p">
-      <h3 style="margin-bottom:10px">予約台帳で決まっていること</h3>
-      <ul class="mini-list">
-        <li>9:30〜16:00、30分刻みの14枠。所要時間は祈願30分・外祭1時間（初期値）</li>
-        <li>受付区分は4種類：通常／予約なし（受付順）／法人のみ／祈願なし。日付は「時期の設定」で登録</li>
-        <li>区分：個人祈祷・企業団体・工事安全・外祭・七五三・結婚式。選ぶと初穂料の目安を表示</li>
-        <li>申込者と祈願者を分ける。ふりがな必須。札の体数と追加料金を自動計算</li>
-        <li>FAX申込書を入力欄と同じ並びに作り直し、転記を「上から打つだけ」に</li>
-        <li>外祭は別の項目（現場住所・施主・出発時刻・道具・担当神職）</li>
-      </ul>
-      <div class="row" style="margin-top:14px"><a class="btn" href="../品川神社_御祈願予約デモ/index.html" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">以前の予約デモを開く ↗</a></div>
-      <div class="note" style="margin-top:14px">${ICON.info}<span>台帳ができると、ここで入力した予約がホームのカレンダー・日報・分析に自動で反映されます。いま表示しているのは仮のデータです。</span></div>
-    </div>
-    <div class="card"><div class="card-h card-p" style="margin:0;padding-bottom:4px"><h3>これから7日間の予約（仮）</h3></div>
-      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>日時</th><th>種類</th><th>お名前</th><th>受付</th></tr></thead>
-      <tbody>${up.map(r => `<tr><td class="num" style="white-space:nowrap">${md(parse(r.date))}（${WD[parse(r.date).getDay()]}）${r.start}</td><td><span class="tag ${r.type === '外祭' ? 'brand' : 'gray'}">${esc(r.type)}</span> <span class="small">${esc(r.sub)}</span></td><td class="small">${esc(r.name)}</td><td class="small muted">${r.route}</td></tr>`).join('')}</tbody></table></div></div>
-  </div>`;
-}
-
-/* =========================================================
    時期の設定
    ========================================================= */
 let paintType = 'shichigosan', seasonYear = TODAY.getFullYear();
@@ -3416,6 +3422,8 @@ const ACT = {
   },
   kgClose() { closeModal(); if (window.innerWidth <= 1080) document.getElementById('dayPanel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
   kgOpen(el) { kgDayModal(el.dataset.k); },
+  kgPageMove(el) { kgPageDay = key(addDays(parse(kgPageDay), +el.dataset.n)); render(); },
+  kgPageToday() { kgPageDay = TK; render(); },
   kgAct(el) { kgActModal(el.dataset.id); },
   kgEdit(el) { kgDetailModal(S.res.find(r => r.id === el.dataset.id)); },
   kgUke(el) {
@@ -3887,6 +3895,7 @@ const CHG = {
   kgFindGo() { ACT.kgFindGo(); },
   kgcFrom(el) { const f = el.value; let t = val('kgcTo'); if (!t || t < f) t = f; kgCapModal(KG_CAP_K, f, t); },   // はじめの日を変えたら、その日の上限・停止中を出し直す
   kgDate(el) { const s = document.getElementById('kgTime'); if (KG_CTX) KG_CTX.date = el.value; if (s && (!KG_CTX || kgLike(KG_CTX.kind))) s.innerHTML = kgTimeOpts(el.value, s.value); },   // 予定を追加で日付を変えたら、満員の時間を出し直す
+  kgPageDate(el) { if (el.value) { kgPageDay = el.value; render(); } },
   diaryDate(el) { if (el.value) location.hash = '#/diary/' + el.value; },
   orderQty(el) { S.order = S.order || {}; S.order[el.dataset.id] = Math.max(0, parseInt(el.value, 10) || 0); save(); render(); },
   rule(el) { S.rules[el.dataset.t][el.dataset.f] = Math.max(0, parseInt(el.value, 10) || 0); save(); },
@@ -4251,7 +4260,7 @@ async function afterLogin(r) {
 }
 
 /* ── 新しい版が出たら自動で読み直す（ホーム画面に追加した神社くんも、開き直したときに新しくなる） ── */
-const BUILD = '20261222182537';
+const BUILD = '20261222183859';
 const REJI_PAGE = true;   // レジ専用の入口（reji.html）のとき true。build.py が書き換える
 const pageStamp = Date.parse(document.lastModified) || Date.now();   // 開いている画面ファイルの日付
 async function checkUpdate() {
