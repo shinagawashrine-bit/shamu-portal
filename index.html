@@ -241,12 +241,12 @@ a{color:var(--brand)}
   .wk-h{padding:6px 2px;min-height:0;text-align:center}
   .wk-h > .row{flex-direction:column;gap:0 !important;align-items:center}
   .wk-h .offs,.wk-h .season,.wk-h .sp,.wk-full{display:none}
-  .wk-h .rokuyo{font-size:9px}
+  .wk-h .rokuyo{font-size:12px}
   .wk-h .dots{justify-content:center}
   .wk-mini{display:flex;flex-wrap:wrap;justify-content:center;gap:1px;margin-top:2px;min-height:14px}
-  .wk-mini i{font-style:normal;font-size:9px;font-weight:700;line-height:13px;padding:0 2px;border-radius:3px}
+  .wk-mini i{font-style:normal;font-size:12px;font-weight:700;line-height:16px;padding:0 3px;border-radius:3px}
   .m-leave{color:var(--blue);background:var(--blue-soft)}.m-temp{color:var(--teal);background:var(--teal-soft)}.m-shuin{color:var(--green);background:var(--green-soft)}.m-honden{color:var(--honden);background:var(--honden-soft)}.m-sai{color:var(--shu);background:var(--shu-soft)}
-  .wk-t{font-size:9px;padding-right:3px}
+  .week .wk-t{font-size:11px;padding-right:2px;letter-spacing:-.03em}
   .week .ev{padding:0;left:1px;right:1px}
   .week .ev .ev-tx{display:none}
   .week .ev .ev-ic{display:grid;place-items:center;height:100%;min-height:14px;font-size:12px;font-weight:800;line-height:1}
@@ -866,12 +866,15 @@ button.kg-gitem{cursor:pointer}
   .grid4{grid-template-columns:repeat(2,1fr)}
 }
 @media (max-width:1080px){
-  .app{grid-template-columns:68px 1fr}
-  .side{padding:14px 8px}
+  .app{grid-template-columns:88px minmax(0,1fr)}   /* 絵の下に名前を出す（2026-12-24 本人「絵だけが並び、名前が出ない」） */
+  .side{padding:14px 6px}
   .brand{justify-content:center;padding-bottom:12px}
-  .brand div,.nav-g,.nav a .lbl,.nav a .badge,.nav a .ext,.side-foot .me select,.side-foot .me .nm,.linkbtn .lbl{display:none}
-  .nav a{justify-content:center;position:relative}
-  .nav a.has-badge::after{content:"";position:absolute;top:6px;right:12px;width:8px;height:8px;border-radius:50%;background:var(--brand)}
+  .side .brand div,.side .nav-g,.side .nav a .ext,.side-foot .me .nm{display:none}
+  .side .nav a{flex-direction:column;justify-content:center;gap:3px;padding:7px 2px;font-size:12px;font-weight:600;line-height:1.2;text-align:center;position:relative}
+  .side .nav a svg{width:20px;height:20px}
+  .side .nav a .badge{position:absolute;top:2px;left:calc(50% + 6px);height:17px;min-width:17px}
+  .side-foot .me{justify-content:center;padding:6px 0}
+  .side-foot .linkbtn{text-align:center;padding:7px 0}
   .home{grid-template-columns:1fr}
   .day{position:static}
   .diary{grid-template-columns:1fr}
@@ -884,30 +887,37 @@ button.kg-gitem{cursor:pointer}
   .topbar{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:50;padding:calc(env(safe-area-inset-top) + 8px) 16px 8px;background:var(--nav);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--hair)}
   .topbar b{font-size:15px}
   .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--nav);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--hair);padding-bottom:env(safe-area-inset-bottom)}
-  .tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 6px;font-size:10px;font-weight:600;color:var(--text-2);text-decoration:none;position:relative}
+  .tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 6px;font-size:12px;font-weight:600;color:var(--text-2);text-decoration:none;position:relative}
   .tabbar a svg{width:22px;height:22px}
   .tabbar a.on{color:var(--brand)}
-  .tabbar a .badge{position:absolute;top:2px;left:calc(50% + 6px);height:16px;min-width:16px;font-size:10px}
+  .tabbar a .badge{position:absolute;top:2px;left:calc(50% + 6px);height:17px;min-width:17px;font-size:11px}
   .main{padding:14px 16px 96px}
   .page-h h1{font-size:21px}
   .home{display:flex;flex-direction:column;gap:14px;align-items:stretch}   /* スマホは月が上、日の予定が下（2026-11-02 本人。日付を押すと下の予定へ自動で動く） */
-  .cell{min-height:66px;padding:4px 3px}
-  .d-num{width:22px;height:22px;font-size:12.5px}
-  .rokuyo{font-size:9px}
-  .kd{width:13px;height:13px;font-size:8px;border-width:1px}
+  /* スマホのカレンダーの字：小さくて読みにくかったので12px前後に（前は8〜9px。2026-12-24 本人） */
+  .cell{min-height:80px;padding:4px 2px}
+  .cal,.cal.week-wrap{margin:0 -11px;max-width:none}   /* 左右に少し広げて、日付と六曜の間を空ける */
+  .d-num{width:20px;height:20px;font-size:14px}
+  .rokuyo{font-size:12px;letter-spacing:-.03em}
+  .kd{width:18px;height:18px;font-size:11px;border-width:1px}
   .hol-name,.wx-mini{display:none}
   .lines .ln span,.cell .season{display:none}
   .day{width:100%}
   .lines{flex-direction:row;flex-wrap:wrap;gap:2px}
-  .ln{padding:0 3px;font-size:9px;border-radius:1px}
-  .cell .top{flex-wrap:wrap;justify-content:flex-start;gap:1px;min-height:0}
+  .ln{padding:0 3px;font-size:12px;border-radius:2px}
+  .ln i{font-size:12px}
+  .cell .top{flex-wrap:wrap;justify-content:flex-start;gap:2px 0;min-height:0}
+  .cell .top .offs,.cell .top .dots.in-top{flex-wrap:wrap}
   .cell .top .sp{display:none}
-  .cell .top{min-height:36px;align-content:flex-start}   /* 日付の段の高さをそろえて、祭・臨などの印の位置をどのマスでも同じにする（2026-12-04 本人） */
+  .cell .top{min-height:41px;align-content:flex-start}   /* 日付の段の高さをそろえて、祭・臨などの印の位置をどのマスでも同じにする（2026-12-04 本人） */
   .cell .top .dots.m-only{display:inline-flex}
   .cell .top .d-num{order:0}.cell .top .rokuyo{order:1;margin-left:auto}.cell .top .dots.in-top{order:2;flex-basis:100%}.cell .top .offs{order:3;flex-basis:100%;justify-content:flex-start}   /* 1段目：日付と六曜（右）／2段目：暦の丸／その下：公休の名前。どのマスも同じ位置にそろえる（2026-12-04 本人） */
   .row2{display:none}
   .row2{justify-content:flex-end}
-  .off-b{height:13px;font-size:8px;padding:0 2px;border-radius:3px}
+  .off-b{height:17px;font-size:12px;padding:0 3px;border-radius:4px}
+  .cal-head div,.legend,.leave-left,.day-sec h4{font-size:12px}
+  .tl-row span,.ev-dep,.ev-back,.mini-btn,.autotag{font-size:11.5px}
+  .season,.tag,.badge,.av.sm,.ev,.ev b,.tl .ev.kigan > span{font-size:12px}
   .offs{flex:0 1 auto;justify-content:center}
   .day-names{display:none}
   .leave-box{align-items:flex-start}
@@ -987,6 +997,7 @@ button.kg-gitem{cursor:pointer}
 @media (max-width:760px){ .leave-left{position:static;white-space:normal;margin-top:2px} .cal-bar{margin-bottom:12px} }
 .modal-bg{grid-template-columns:minmax(0,1fr);justify-items:center}
 .modal{min-width:0}
+@media (max-width:350px){.d-num{width:17px;height:17px;font-size:12.5px}.cell .top .rokuyo{font-size:11px}}
 @media (max-width:400px){
   .bv-cal{gap:4px}
   .bv-d{border-radius:9px;min-width:0;overflow:hidden}
@@ -1185,6 +1196,7 @@ const KOYOMI = (() => {
 
 /* ── 天気（Open-Meteo, 北品川付近） ── */
 const LAT = 35.6187, LON = 139.7403;
+let WX_FC = null;    // この端末が取ってきた天気（記録の抜けを埋めるときに使う）
 const WX = {};       // key -> {code,tmax,tmin,prec,cloud,real}
 const wxKind = w => !w ? null : (w.prec >= 1 ? (w.code >= 71 && w.code <= 77 ? 'snow' : 'rain') : (w.cloud != null ? (w.cloud >= 70 ? 'cloud' : 'sun') : (w.code <= 2 ? 'sun' : 'cloud')));
 const WX_LABEL = { sun: '晴れ', cloud: 'くもり', rain: '雨', snow: '雪' };
@@ -1195,6 +1207,7 @@ async function loadWeather() {
     const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&past_days=45&forecast_days=16&${p}`);
     const j = await r.json();
     j.daily.time.forEach((t, i) => { WX[t] = { code: j.daily.weather_code[i], tmax: j.daily.temperature_2m_max[i], tmin: j.daily.temperature_2m_min[i], prec: j.daily.precipitation_sum[i] ?? 0, cloud: j.daily.cloud_cover_mean[i], real: true }; });
+    WX_FC = {}; j.daily.time.forEach(t => { const w = WX[t]; WX_FC[t] = [t, w.code, w.tmax, w.tmin, w.prec, w.cloud]; });
     return true;
   } catch (e) { return false; }
 }
@@ -1641,7 +1654,7 @@ const PHASE1_HIDE = ['tasks', 'analytics', 'ujiko'];
 /* 分析は宮司・職員・臨時職員に見せる（2026-11-02 本人「職員にも出していいよ」。受け口も同じ3つに許可） */
 const hiddenRoutes = () => PHASE1_HIDE.filter(r => !(r === 'analytics' && typeof P !== 'undefined' && P.me && ['guji', 'staff', 'temp'].includes(P.me.role)))
   .concat(typeof P !== 'undefined' && P.me && !['guji', 'staff', 'temp'].includes(P.me.role) ? ['shogatsu'] : [])   // 正月は宮司・職員・臨時職員（2026-11-12 本人：臨時職員も）
-  .concat(kmShown() ? [] : ['kigan'])   // 祈願（用紙の登録と確認）は、宮司・職員・臨時職員の全員（2026-12-22 本人）
+  .concat(kmShown() ? [] : ['kigan'])   // 祈願（用紙の登録と確認）は、動くようになるまで管理者だけ（2026-12-24 本人）。動いたら全員に
   .concat(typeof P !== 'undefined' && P.me && !['staff', 'temp'].includes(P.me.role) ? ['keihi'] : []);   // 経費は職員・臨時職員（宮司は精算しない。2026-12-02 本人）
 function navItems() {
   if (!PROD) return NAV;
@@ -4007,6 +4020,7 @@ function fromServer(d, me) {
   st.res = (d.kigan || []).map(r => { const kind = KT[r.kind] ? r.kind : 'kigan'; return { id: r.id, date: r.date, start: tm(r.start), dur: num(r.dur) || (kind === 'kigan' || kind === 'dantai' ? 30 : 60), type: KT[kind], kind, sub: r.wish || '', name: r.name || '', name2: r.name2 || '', memo: r.memo || '', by: r.by || '', at: num(r.at) || 0, manual: true }; });
   st.rituals = (d.rituals || []).map(r => ({ id: r.id, name: r.name, rank: RITUAL_RANKS.includes(r.rank) ? r.rank : '', repeat: r.repeat, day: num(r.day), month: num(r.month), nth: num(r.nth), wd: num(r.wd), date: r.repeat === 'monthly' ? undefined : r.date || undefined, skip: r.repeat === 'monthly' ? String(r.date || '').split(',').filter(Boolean).map(Number) : undefined, start: tm(r.start) || '00:00', dur: num(r.dur) || 0, allDay: yes(r.allDay), note: r.note || '' }));
   st.seasons = {}; (d.seasons || []).forEach(r => st.seasons[r.id] = r.type);
+  if (d.weather) WX_SAVED = new Set(d.weather.map(r => r[0]));
   (d.weather || []).forEach(([t, code, tmax, tmin, prec, cloud]) => { if (!WX[t]) WX[t] = { code, tmax, tmin, prec, cloud, real: true }; });   // 受け口に記録した天気
   const reads = {}; (d.reads || []).forEach(r => { (reads[r.post] = reads[r.post] || {})[r.user] = num(r.at); });
   st.board = (d.board || []).map(r => ({ id: r.id, title: r.title, body: r.body || '', by: r.by, at: num(r.at), target: r.target || [], reads: reads[r.id] || {} }));
@@ -4222,11 +4236,11 @@ async function afterLogin(r) {
   if (lsGet(pendKey()) && await sendPending()) { try { r = Object.assign(r, await api('data')); } catch (e) { } }   // 前回送れなかった入力を先に送る
   S = fromServer(r.data, r.me); P.last = snap(S); P.msg = ''; P.screen = 'app'; keepCache(r);
   if (S.session.role === 'staff' && (!location.hash || location.hash === '#/')) location.hash = '#/home';
-  render();
+  render(); wxFill();
 }
 
 /* ── 新しい版が出たら自動で読み直す（ホーム画面に追加した神社くんも、開き直したときに新しくなる） ── */
-const BUILD = '20261224184449';
+const BUILD = '20261224190030';
 const REJI_PAGE = false;   // レジ専用の入口（reji.html）のとき true。build.py が書き換える
 const pageStamp = Date.parse(document.lastModified) || Date.now();   // 開いている画面ファイルの日付
 async function checkUpdate() {
@@ -4244,6 +4258,17 @@ async function checkUpdate() {
 setInterval(checkUpdate, 10 * 60000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
 
+/* ── 天気の記録の抜けを埋める（2026-12-24） ──
+   夜の取り込みは、Googleの出口が天気の提供元の「1日の上限」に当たると断られる（12/16から止まっていた）。
+   画面を開いた端末は自分の回線で天気を取れているので、まだ記録のない日の分を受け口に渡す。昨日までの分だけ、1回開くごとに1度だけ */
+let WX_SAVED = null, wxFilled = false;
+function wxFill() {
+  if (wxFilled || !WX_FC || !WX_SAVED || !P.token || !S || !S.session || !P.me || !['guji', 'staff', 'temp'].includes(P.me.role)) return;
+  const rows = Object.keys(WX_FC).filter(k => k < TK && !WX_SAVED.has(k)).sort().map(k => WX_FC[k]);
+  wxFilled = true;
+  if (rows.length) api('weatherFill', { rows, active: false }).then(() => rows.forEach(r => WX_SAVED.add(r[0]))).catch(() => { });   // 失敗しても画面は止めない（次に開いたときにまた渡す）
+}
+
 /* ── 起動 ── */
 async function bootProd() {
   save = prodSave;
@@ -4251,7 +4276,7 @@ async function bootProd() {
   S = { ui: loadUi(), session: null };
   render();
   // 天気（過去45日〜16日先）は最初に読み込む。ログインしたまま開いたときも読み込むように、ここで始める
-  loadWeather().then(ok => { if (ok && S && S.session) render(); });
+  loadWeather().then(ok => { if (ok && S && S.session) render(); wxFill(); });
   if (!P.device) { P.screen = 'register'; render(); return; }
   if (P.token) {
     // 前回のデータがあれば、まずそれで画面を出し、裏で最新を読み込んで差し替える（開いたときに待たない）
@@ -4401,7 +4426,7 @@ if (PROD) Object.assign(ACT, {
       <div class="field"><label for="auRole">種別</label><select class="input" id="auRole" data-chg="auRole" ${groupFixed ? 'disabled' : ''}><option value="temp">臨時職員</option><option value="staff">職員</option></select></div>
       <div class="field" id="auGrpBox" hidden><label for="auGrp">巫女の時期</label><select class="input" id="auGrp" ${groupFixed ? 'disabled' : ''}><option value="reitaisai">例大祭</option><option value="shichigosan" ${group === 'shichigosan' ? 'selected' : ''}>七五三</option></select><div class="small muted">複数の時期に入る人は、時期ごとに同じ名前で登録してください（同じ人として扱われます）</div></div>
       <div class="field" id="auDaysBox" hidden><label>出られる曜日</label><div class="row" id="auDays">${WD.map((w, i) => `<label class="chip ${i === 0 || i === 6 ? 'on' : ''}" style="cursor:pointer"><input type="checkbox" value="${i}" ${i === 0 || i === 6 ? 'checked' : ''} style="display:none" data-chg="chipToggle">${w}</label>`).join('')}</div></div>
-      <div class="note">${ICON.info}<span>電話番号などの個人情報は、このシステムには入れません。</span></div>
+      <div class="note">${ICON.info}<span>職員・助勤の電話番号や住所は入れません。</span></div>
       <div class="note" style="margin-top:8px">${ICON.info}<span>御朱印・巫女の助勤はログインしません。「助勤」の画面か登録URLで登録します。</span></div>
     </div>
     <div class="modal-f"><button class="btn" data-act="closeModal">やめる</button><button class="btn pri" data-act="admAddSave">登録して暗証番号を出す</button></div>`);
@@ -6267,11 +6292,12 @@ function khKeep() { return !!document.getElementById('khFrame'); }
    祈願（2026-12-22 本人「祈願のところはさっきの用紙を登録するページ」「授与品の下に」）
    - 祈願用紙を撮って登録する画面。別ページ kigan.html（祈願者名簿の見本）を埋め込む。正月・経費と同じ形
    - 名前や住所は神社くん（S）には入れない。保存先は神社くんと分けた祈願者名簿（../20261217_祈願用紙の読み取り_仕様書.md）
-   - 名簿の保存先ができるまでは見本（撮影・読み取り・保存は動かない）。用紙の確認は全員ができる（2026-12-22 本人）ので、宮司・職員・臨時職員に出す
+   - 名簿の保存先ができるまでは見本（撮影・読み取り・保存は動かない）。動くようになるまでは管理者（勝史）だけに出す（2026-12-24 本人「見本が混ざっている」）
+   - 動くようになったら ['guji', 'staff', 'temp'].includes(P.me.role) に戻す。用紙の確認は全員ができる（2026-12-22 本人）
    ========================================================= */
 const KM_VER = 'f8c764ef7b';   // 祈願の画面の版（build.py が中身から作る）
 window.KM_HOST = { theme() { return document.documentElement.getAttribute('data-theme') || ''; } };
-const kmShown = () => !PROD || !!(typeof P !== 'undefined' && P.me && ['guji', 'staff', 'temp'].includes(P.me.role));
+const kmShown = () => !PROD || !!(typeof P !== 'undefined' && P.me && P.me.isAdmin);
 function vKigan() {
   return `<div class="sg-wrap"><iframe id="kmFrame" class="sg-frame" src="kigan.html${KM_VER ? '?v=' + KM_VER : ''}" title="祈願"></iframe></div>`;
 }
