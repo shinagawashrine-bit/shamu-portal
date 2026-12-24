@@ -2465,7 +2465,9 @@ async function apiInit() {
       else { S.goMembers.push({ id: p.id, name: p.name, team }); S.goAvail[p.id] = {}; if (p.sent) S.goSent[p.id] = p.sent; }
     });
     DAYS = buildDays(); render();
-  } catch (e) { v.innerHTML = apiCard('<h2>読み込めませんでした</h2><p class="in-note">電波のよいところで、もう一度開いてください。</p><div class="in-btns"><button class="in-btn pri" id="apiRetry">もう一度</button></div>'); }
+  } catch (e) {
+    if (e.code === 'closed') { v.innerHTML = apiCard('<h2>受付は終わりました</h2><p class="in-note">' + esc(e.message) + '</p>'); return; }   // 登録URLを止めているとき（2026-12-24 本人）
+    v.innerHTML = apiCard('<h2>読み込めませんでした</h2><p class="in-note">電波のよいところで、もう一度開いてください。</p><div class="in-btns"><button class="in-btn pri" id="apiRetry">もう一度</button></div>'); }
 }
 /* 巫女の基本情報：直した内容は送信のときにまとめて送る（受け口で置き換える）。はじめての人は仮の id「_new」 */
 function apiSaveInfo(f) {
