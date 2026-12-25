@@ -501,6 +501,7 @@ $('#whoSeg').addEventListener('click',e=>{ const b=e.target.closest('[data-who]'
 function renderTabs(){
   const t=$('#tabs');
   $('.top').hidden = PROD && me!==APPROVER;
+  try{ if(HOST&&HOST.wait) HOST.wait(me===APPROVER ? db.items.filter(i=>i.state==='申請中').length : 0); }catch(e){}   // メニューの「経費」の数
   if(me!==APPROVER){ t.hidden=true; return; }
   t.hidden=false;
   const wait=db.items.filter(i=>i.state==='申請中').length;
@@ -942,6 +943,7 @@ function askReason(btnId,fn,no){
 let tt; function toast(m){ let t=document.querySelector('.toast'); if(!t){ t=document.createElement('div'); t.className='toast'; t.setAttribute('role','status'); document.body.appendChild(t); } t.textContent=m; clearTimeout(tt); tt=setTimeout(()=>t.remove(),2400); }
 
 if(PROD){
+  window.KH_RELOAD=()=>{ const a=document.activeElement; if(layer.innerHTML || document.querySelector('.busy') || (a && ['INPUT','TEXTAREA','SELECT'].includes(a.tagName))) return; run('list',{},true).then(r=>{ if(r && !layer.innerHTML) render(); }); };   // 新しい申請が届いたとき
   main.innerHTML='<div class="empty" style="padding:40px 0"><span class="spin"></span> 読み込み中</div>';
   run('list',{},true).then(r=>{ if(r) render(); else main.innerHTML='<div class="empty" style="padding:40px 0">読み込めませんでした</div>'; });
 } else render();

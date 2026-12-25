@@ -1662,16 +1662,31 @@ function navItems() {
   if (typeof P !== 'undefined' && P.me && P.me.isAdmin) list.push(['admin', '管理', ICON.lock]);
   return list;
 }
+/* メニューに出す件数（2026-12-25 本人「誰かが申請してきたら左の経費のところに通知的なのが来るように」「日報とかも」）
+   掲示板＝まだ確認していない投稿／日報＝上の帯の「お知らせ」と同じ数／経費＝承認待ち（承認する人にだけ受け口から届く） */
+let KH_WAIT = 0;
+const navTabs = () => [['home', 'ホーム', ICON.home], ['board', '掲示板', ICON.board], PROD && hiddenRoutes().includes('keihi') ? ['diary', '日報', ICON.diary] : ['keihi', '経費', ICON.keihi], PROD ? null : ['tasks', 'タスク', ICON.task], ['menu', 'その他', ICON.more]].filter(Boolean);
+function navCount(r) {
+  if (r === 'board') return unreadFor(S.me).length;
+  if (r === 'diary') return PROD ? dyUnread().length : 0;
+  if (r === 'keihi') return KH_WAIT;
+  if (r === 'menu') { const t = navTabs().map(x => x[0]); return ['board', 'diary', 'keihi'].filter(x => !t.includes(x) && !(PROD && hiddenRoutes().includes(x))).reduce((s, x) => s + navCount(x), 0); }   // スマホ：下の並びにない分は「その他」に出す
+  return 0;
+}
+const navBadge = r => { const n = navCount(r); return n ? `<span class="badge">${n}</span>` : ''; };
+/* 画面を作り直さずに件数だけ合わせる（経費・正月・祈願は、入力中の内容を消さないため画面を作り直さない） */
+function navSync() {
+  document.querySelectorAll('[data-nb]').forEach(a => { const n = navCount(a.dataset.nb); let b = a.querySelector('.badge'); if (!n) { if (b) b.remove(); return; } if (!b) { b = document.createElement('span'); b.className = 'badge'; a.appendChild(b); } b.textContent = n; });
+}
 function shell(route, body) {
-  const ub = unreadFor(S.me).length;
   const nav = navItems().map(n => {
     if (n[0] === 'g') return `<div class="nav-g">${n[1]}</div>`;
     const on = route === n[0];
-    const badge = n[0] === 'board' && ub ? `<span class="badge">${ub}</span>` : n[0] === 'ujiko' ? '<span class="ext">別システム</span>' : n[0] === 'kigan' ? '<span class="ext">見本</span>' : '';
-    return `<a href="#/${n[0]}" class="${on ? 'on' : ''}${n[0] === 'board' && ub ? ' has-badge' : ''}" title="${n[1]}">${n[2]}<span class="lbl">${n[1]}</span>${badge}</a>`;
+    const badge = navBadge(n[0]) || (n[0] === 'ujiko' ? '<span class="ext">別システム</span>' : n[0] === 'kigan' ? '<span class="ext">見本</span>' : '');
+    return `<a href="#/${n[0]}" class="${on ? 'on' : ''}" data-nb="${n[0]}" title="${n[1]}">${n[2]}<span class="lbl">${n[1]}</span>${badge}</a>`;
   }).join('');
   // スマホの下の並び：ホーム・掲示板・経費・その他（2026-12-02 本人：日報はPC、経費はスマホで申請する）。経費を使わない人は日報
-  const tabs = [['home', 'ホーム', ICON.home], ['board', '掲示板', ICON.board], PROD && hiddenRoutes().includes('keihi') ? ['diary', '日報', ICON.diary] : ['keihi', '経費', ICON.keihi], PROD ? null : ['tasks', 'タスク', ICON.task], ['menu', 'その他', ICON.more]].filter(Boolean);
+  const tabs = navTabs();
   return `
   <div class="app">
     <aside class="side">
@@ -1685,7 +1700,7 @@ function shell(route, body) {
     </aside>
     <header class="topbar"><span class="brand" style="padding:0"><img class="mark" src="${ICON_MARK}" alt="" style="width:28px;height:28px;font-size:13px"></span><b>神社くん</b>${PROD ? '' : '<span class="demo-pill">デモ</span>'}<span class="sp"></span><span class="small" style="font-weight:600">${me().name}</span>${avatar(me().name, me().color, true)}</header>
     <main class="main">${body}</main>
-    <nav class="tabbar" style="grid-template-columns:repeat(${tabs.length},1fr)">${tabs.map(t => `<a href="#/${t[0]}" class="${route === t[0] ? 'on' : ''}" ${t[0] === 'menu' ? 'data-act="menu"' : ''}>${t[2]}${t[0] === 'board' && ub ? `<span class="badge">${ub}</span>` : ''}${t[1]}</a>`).join('')}</nav>
+    <nav class="tabbar" style="grid-template-columns:repeat(${tabs.length},1fr)">${tabs.map(t => `<a href="#/${t[0]}" class="${route === t[0] ? 'on' : ''}" data-nb="${t[0]}" ${t[0] === 'menu' ? 'data-act="menu"' : ''}>${t[2]}${navBadge(t[0])}${t[1]}</a>`).join('')}</nav>
   </div>`;
 }
 
@@ -3328,7 +3343,7 @@ function closeModal() {
 function toast(msg) { document.querySelector('.toast')?.remove(); const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2400); }
 function menuModal() {
   modal(`<div class="modal-h"><h3>メニュー</h3><span class="sp"></span><button class="icon-btn" data-act="closeModal">${ICON.x}</button></div>
-  <div class="modal-b"><nav class="nav">${navItems().map(n => n[0] === 'g' ? `<div class="nav-g">${n[1]}</div>` : `<a href="#/${n[0]}" data-act="closeModal">${n[2]}<span class="lbl">${n[1]}</span></a>`).join('')}</nav>
+  <div class="modal-b"><nav class="nav">${navItems().map(n => n[0] === 'g' ? `<div class="nav-g">${n[1]}</div>` : `<a href="#/${n[0]}" data-act="closeModal" data-nb="${n[0]}">${n[2]}<span class="lbl">${n[1]}</span>${navBadge(n[0])}</a>`).join('')}</nav>
   <div class="row" style="margin-top:14px">${avatar(me().name, me().color, true)}<b>${me().name}</b><span class="small muted">ログイン中</span><span class="sp"></span><button class="btn" data-act="logout">ログアウト</button></div>
   ${PROD ? '' : '<div class="row" style="margin-top:8px"><button class="btn ghost sm" data-act="reset">仮データに戻す（デモ）</button></div>'}</div>`);
 }
@@ -3346,9 +3361,9 @@ function render() {
   if (r === 'diary' && p) diaryDay = p > TK ? TK : p;
   if (PROD && hiddenRoutes().includes(r)) { location.hash = '#/home'; return; }
   const V = { admin: () => typeof vAdmin === 'function' ? vAdmin() : '', home: vHome, diary: vDiary, board: vBoard, manual: vManual, kigan: vKigan, juyo: () => vJuyo(p), baito: vBaito, shogatsu: vShogatsu, keihi: vKeihi, tasks: vTasks, analytics: vAnalytics, seasons: vSeasons, ujiko: vUjiko };
-  if (r === 'shogatsu' && sgKeep()) return;   // 正月を開いたままなら埋め込みはそのまま
-  if (r === 'kigan' && kmKeep()) return;      // 祈願（用紙の登録）も同じ
-  if (r === 'keihi' && khKeep()) return;      // 経費も同じ（入力中の内容を消さない）
+  if (r === 'shogatsu' && sgKeep()) return navSync();   // 正月を開いたままなら埋め込みはそのまま
+  if (r === 'kigan' && kmKeep()) return navSync();      // 祈願（用紙の登録）も同じ
+  if (r === 'keihi' && khKeep()) return navSync();      // 経費も同じ（入力中の内容を消さない）
   const y = window.scrollY;
   root.innerHTML = shell(r, (V[r] || vHome)());
   window.scrollTo(0, y);
@@ -4009,6 +4024,7 @@ function fromServer(d, me) {
   st.seasonMembers = { reitaisai: [], shichigosan: [], shogatsu: [] };
   members.filter(u => st.seasonMembers[u.team] && u.team !== 'shogatsu').forEach(u => st.seasonMembers[u.team].push({ id: u.id, name: u.name, kana: u.kana || '', tel: u.tel || '', note: u.note || '', color: u.color || '#9c545b', at: num(u.at), legacy: !!u.legacy }));
   st.jkNotes = (d.jkNotes || []).map(r => ({ id: r.id, team: r.team || 'all', body: r.body || '', by: r.by || '', at: num(r.at) || 0, until: r.until || '' }));   // 助勤への伝達事項（レジのiPadに出る）
+  KH_WAIT = num(d.khWait) || 0; khFresh();   // 経費の承認待ち（承認する人だけ。2026-12-25）
   st.leaves = (d.leaves || []).map(r => ({ id: r.id, staff: r.staff, date: r.date, memo: r.memo || '' }));
   st.tempWork = (d.tempWork || []).map(r => ({ id: r.id, staff: r.staff, date: r.date }));
   // 時刻は「11:00」の形だけ受け取る（形が違う値は画面に組み込まない。2026-11-12 Codex指摘）
@@ -4240,7 +4256,7 @@ async function afterLogin(r) {
 }
 
 /* ── 新しい版が出たら自動で読み直す（ホーム画面に追加した神社くんも、開き直したときに新しくなる） ── */
-const BUILD = '20261225105732';
+const BUILD = '20261225174246';
 const REJI_PAGE = true;   // レジ専用の入口（reji.html）のとき true。build.py が書き換える
 const pageStamp = Date.parse(document.lastModified) || Date.now();   // 開いている画面ファイルの日付
 async function checkUpdate() {
@@ -6274,16 +6290,24 @@ function sgKeep() {
      ＝ほかの職員の申請が届かない。承認者（勝史）にだけ全員の分が届く
    ========================================================= */
 const KH_PAGE = PROD ? 'keihi.html' : 'keihi-demo.html';
-const KH_VER = 'bd13f0e64a';   // 経費の画面の版（build.py が中身から作る）
+const KH_VER = '8077ef873d';   // 経費の画面の版（build.py が中身から作る）
 window.KH_HOST = {
   prod: PROD,
   api(op, body) {
     return api('keihi', Object.assign({}, body || {}, { op })).catch(e => { if (e.code === 'session' || e.code === 'must_change') expired(e.message); throw e; });
   },
   touch() { if (typeof P !== 'undefined') P.lastInput = Date.now(); },
+  wait(n) { KH_WAIT = n; khShown = n; if (S && S.session) navSync(); },   // 埋め込んだ画面の「承認」の数と、メニューの数を合わせる（2026-12-25）
   theme() { return document.documentElement.getAttribute('data-theme') || ''; }
 };
+/* 経費を開いたままのとき、新しい申請が届いたら一覧も読み直す（申請の入力中・詳しい画面を開いているときは、画面の側で見送る） */
+let khShown = null;
+function khFresh() {
+  const f = document.getElementById('khFrame'); if (!f || khShown === null || khShown === KH_WAIT) return;
+  try { if (f.contentWindow.KH_RELOAD) f.contentWindow.KH_RELOAD(); } catch (e) { }
+}
 function vKeihi() {
+  khShown = null;
   return `<div class="sg-wrap"><iframe id="khFrame" class="sg-frame" src="${KH_PAGE}${KH_VER ? '?v=' + KH_VER : ''}" title="経費"></iframe></div>`;
 }
 function khKeep() { return !!document.getElementById('khFrame'); }
